@@ -9,21 +9,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.data.AuthManager
+import com.astroveda.app.data.Wallet
 
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
     onOpenSettings: () -> Unit = {},
+    onOpenWallet: () -> Unit = {},
+    onOpenAuth: () -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -33,44 +39,48 @@ fun ProfileScreen(
     ) {
         Text("Profile", style = MaterialTheme.typography.headlineMedium)
 
+        // -- Account ------------------------------------------------------
+        val signedIn = AuthManager.isSignedIn
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Guest", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Sign in to save your charts and chat history.",
+                    if (signedIn) AuthManager.displayName() else "Guest",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    if (signedIn) "Signed in."
+                    else "Sign in to save your charts and chat history.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        Button(onClick = { }, modifier = Modifier.fillMaxWidth()) { Text("Sign in") }
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onOpenSettings),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(Icons.Filled.Settings, contentDescription = null)
-                Text(
-                    "Settings",
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    "Ayanamsa · chart style",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        if (signedIn) {
+            OutlinedButton(onClick = { AuthManager.signOut() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Sign out")
             }
+        } else {
+            Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth()) { Text("Sign in") }
         }
 
+        // -- Wallet -------------------------------------------------------
+        NavRow(
+            icon = Icons.Filled.AccountBalanceWallet,
+            title = "Wallet",
+            trailing = "₹${Wallet.balanceRupees().toLong()}",
+            onClick = onOpenWallet,
+        )
+
+        // -- Settings -----------------------------------------------------
+        NavRow(
+            icon = Icons.Filled.Settings,
+            title = "Settings",
+            trailing = "Ayanamsa · chart style",
+            onClick = onOpenSettings,
+        )
+
+        // -- About --------------------------------------------------------
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("About", style = MaterialTheme.typography.titleSmall)
@@ -85,7 +95,41 @@ fun ProfileScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Text(
+                    "Open source — AGPL-3.0.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun NavRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    trailing: String,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(icon, contentDescription = null)
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(
+                trailing,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
     }
 }

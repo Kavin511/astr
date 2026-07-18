@@ -57,7 +57,10 @@ private val ONLINE = Color(0xFF2E9E5B)
 private val ScreenGutter = 12.dp
 
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    onOpenWallet: () -> Unit = {},
+) {
     var category by rememberSaveable { mutableStateOf("All") }
     var chatWith by remember { mutableStateOf<Persona?>(null) }
     var detail by remember { mutableStateOf<Persona?>(null) }
@@ -65,7 +68,12 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
     val chatting = chatWith
     if (chatting != null) {
-        ChatScreen(persona = chatting, onBack = { chatWith = null }, modifier = modifier)
+        ChatScreen(
+            persona = chatting,
+            onBack = { chatWith = null },
+            onRecharge = onOpenWallet,
+            modifier = modifier,
+        )
         return
     }
 

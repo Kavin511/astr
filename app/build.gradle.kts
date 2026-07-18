@@ -60,6 +60,8 @@ dependencies {
   // AI "intelligence" via Firebase AI Logic (Gemini) — no server needed for v1.
   implementation(platform(libs.firebase.bom))
   implementation(libs.firebase.ai)
+  // Auth (phone OTP / Google sign-in)
+  implementation(libs.firebase.auth)
   // App Check protects the AI endpoint from abuse.
   implementation(libs.firebase.appcheck.playintegrity)
   debugImplementation(libs.firebase.appcheck.debug)
