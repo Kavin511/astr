@@ -42,13 +42,16 @@ import com.astroveda.core.DashaPeriod
 import com.astroveda.core.Placement
 import com.astroveda.core.VimshottariDasha
 import com.astroveda.app.data.Astro
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
-import com.astroveda.app.ui.chart.NorthIndianChart
+import com.astroveda.app.ui.chart.VedicChart
 import java.time.Instant
 
 class KundliViewModel : ViewModel() {
-    var chart by mutableStateOf<Chart?>(null)
+    // Seed from the saved kundli so returning users see their chart on this tab
+    // without re-casting (the birth form stays available to cast a new one).
+    var chart by mutableStateOf(com.astroveda.app.data.UserProfile.chart)
         private set
     var error by mutableStateOf<String?>(null)
         private set
@@ -115,6 +118,7 @@ fun KundliScreen(
         viewModel.error?.let { ErrorCard(it) }
 
         viewModel.chart?.let { ChartCard(it) }
+        viewModel.chart?.let { VargaSection(it) }
         viewModel.chart?.let { DashaCard(it) }
     }
 }
@@ -142,13 +146,17 @@ private fun ChartCard(chart: Chart) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "Ayanamsa ${"%.4f".format(chart.ayanamsa)}° (Lahiri)",
+                    "Ayanamsa ${"%.4f".format(chart.ayanamsa)}° (${AstroSettings.ayanamsa.label})",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            NorthIndianChart(chart = chart, modifier = Modifier.fillMaxWidth())
+            VedicChart(
+                chart = chart,
+                style = AstroSettings.chartStyle,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             HorizontalDivider(
                 color = MaterialTheme.colorScheme.outlineVariant,
