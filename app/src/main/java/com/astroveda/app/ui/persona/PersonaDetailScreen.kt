@@ -136,11 +136,7 @@ private fun Header(p: Persona) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LargeAvatar(p)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(p.name, style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.width(8.dp))
-            AiBadge()
-        }
+        Text(p.name, style = MaterialTheme.typography.headlineSmall)
         Text(
             p.tagline,
             style = MaterialTheme.typography.bodyMedium,

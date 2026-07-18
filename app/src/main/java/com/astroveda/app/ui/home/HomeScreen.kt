@@ -97,7 +97,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "AI astrology companions",
+                "Vedic astrology companions",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -169,8 +169,6 @@ private fun PersonaCard(p: Persona, onOpen: () -> Unit, onChat: () -> Unit) {
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Spacer(Modifier.width(8.dp))
-                        AiBadge()
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
