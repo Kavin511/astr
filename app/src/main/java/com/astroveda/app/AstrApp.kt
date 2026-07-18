@@ -2,6 +2,7 @@ package com.astroveda.app
 
 import android.app.Application
 import android.content.pm.ApplicationInfo
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ProfileStore
 import com.google.firebase.FirebaseApp
@@ -14,6 +15,7 @@ class AstrApp : Application() {
         super.onCreate()
         ProfileStore.init(this)  // restore the saved kundli on launch
         Cities.init(this)        // decompress + open the bundled India atlas
+        AstroSettings.init(this) // restore ayanamsa / chart-style preferences
         installAppCheck()
     }
 
