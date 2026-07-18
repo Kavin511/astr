@@ -101,10 +101,21 @@ class ChatViewModel(private val persona: Persona) : ViewModel() {
 fun ChatScreen(
     persona: Persona,
     onBack: () -> Unit,
+    onRecharge: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ChatViewModel = viewModel { ChatViewModel(persona) },
 ) {
     val listState = rememberLazyListState()
+
+    // Per-minute consultation metering: free minutes first, then debit the
+    // wallet each paid minute; a paywall replaces the input when funds run out.
+    val billing = remember(persona) { com.astroveda.app.billing.ChatBillingController(persona) }
+    LaunchedEffect(billing) {
+        while (true) {
+            kotlinx.coroutines.delay(1_000L)
+            billing.onTick()
+        }
+    }
 
     // Auto-scroll to the latest message as new content arrives (message added
     // or streaming delta appended to the tail bubble).
@@ -162,11 +173,15 @@ fun ChatScreen(
             }
         }
 
-        InputBar(
-            enabled = !viewModel.streaming,
-            streaming = viewModel.streaming,
-            onSend = { viewModel.send(it) },
-        )
+        if (billing.isPaywalled) {
+            com.astroveda.app.ui.wallet.Paywall(persona = persona, onRecharge = onRecharge)
+        } else {
+            InputBar(
+                enabled = !viewModel.streaming && billing.canSend(),
+                streaming = viewModel.streaming,
+                onSend = { viewModel.send(it) },
+            )
+        }
     }
 }
 
