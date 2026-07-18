@@ -1,11 +1,13 @@
 # AstroVeda Privacy Policy
 
-> **DRAFT — For internal review only. This document must be reviewed by qualified legal counsel
-> familiar with India's Digital Personal Data Protection Act, 2023 (DPDP Act) and Google Play
-> Developer Programme Policies before the app is published to users.**
+> **Operator setup:** Fill the bracketed fields — the data-fiduciary legal name and the
+> grievance-officer email — with your details before publishing, and have counsel confirm it
+> against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and Google Play policies.
+> Everything else below reflects how the app actually behaves.
 
-**Effective date:** [TO BE SET BEFORE LAUNCH]
-**Version:** 0.1 (draft)
+**Effective date:** 19 July 2026
+**Version:** 1.0
+**Data fiduciary:** [YOUR LEGAL ENTITY NAME]
 
 ---
 
@@ -30,9 +32,12 @@ uninstalling it (see Section 6).
 | Birth time | Required | Computing house cusps and ascendant |
 | Birth place (city / coordinates) | Required | Localising the chart to the correct time zone and geographic position |
 | Chat messages you type | Required for chat feature | Generating AI-powered astrological guidance |
+| Phone number | Optional (only if you sign in) | Account sign-in via one-time password (OTP). You can use the app as a guest without signing in. |
 
-We do **not** collect your phone number, government identity numbers, financial information,
-health data, or precise real-time location.
+Payments for wallet recharges (used for paid per-minute consultations) are processed by **Google
+Play Billing**; we receive a purchase confirmation token but **not** your card or bank details.
+
+We do **not** collect government identity numbers, health data, or precise real-time location.
 
 ---
 
@@ -77,11 +82,24 @@ sharing or model-training features for user-submitted content.
 City and place name lookups are resolved **entirely on-device** using an offline GeoNames
 database bundled with the app. No place queries are sent to external servers.
 
-### 4.4 No other third parties
+### 4.4 Sign-in and abuse protection
 
-We do not integrate analytics SDKs (e.g. Firebase Analytics, Crashlytics) in a way that
-transmits personal data, and we do not embed advertising SDKs. If this changes before launch,
-this policy will be updated and re-consent obtained.
+If you choose to sign in, your phone number is processed by **Firebase Authentication** (Google)
+to send and verify a one-time password. The app also uses **Firebase App Check** (Play Integrity)
+to protect the AI endpoints from abuse; App Check sends a device-integrity token to Google, not
+your personal data.
+
+### 4.5 Payments
+
+Wallet recharges are handled by **Google Play Billing**. Google processes the payment; we receive
+only a purchase token that we use to credit your wallet. Where a server-side wallet is enabled,
+that token is verified with Google's Play Developer API and your balance is kept against your
+signed-in account identifier.
+
+### 4.6 No advertising or profiling SDKs
+
+We do not embed advertising SDKs, and we do not use analytics to build commercial profiles. If
+this changes, this policy will be updated and fresh consent obtained.
 
 ---
 
@@ -159,7 +177,3 @@ be updated on each change.
 For questions about this policy or your data, email:
 **[CONTACT EMAIL — TO BE FILLED BEFORE LAUNCH]**
 
----
-
-*This is a draft document prepared for internal review. It is not a final legal instrument.
-Have it reviewed by a lawyer before publishing to end users.*

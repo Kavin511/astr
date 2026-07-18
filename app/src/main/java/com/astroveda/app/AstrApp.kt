@@ -10,7 +10,7 @@ import com.astroveda.app.data.ProfileStore
 import com.astroveda.app.data.Wallet
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
+import com.google.firebase.appcheck.AppCheckProviderFactory
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 
 class AstrApp : Application() {
@@ -35,10 +35,17 @@ class AstrApp : Application() {
         runCatching {
             if (FirebaseApp.getApps(this).isEmpty()) return
             val debuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
-                if (debuggable) DebugAppCheckProviderFactory.getInstance()
-                else PlayIntegrityAppCheckProviderFactory.getInstance(),
-            )
+            // The debug provider lives in a debugImplementation-only dependency,
+            // so it's absent from release builds — load it reflectively to keep
+            // the release variant compiling and lean.
+            val factory: AppCheckProviderFactory = if (debuggable) {
+                Class.forName("com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory")
+                    .getMethod("getInstance")
+                    .invoke(null) as AppCheckProviderFactory
+            } else {
+                PlayIntegrityAppCheckProviderFactory.getInstance()
+            }
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(factory)
         }
     }
 }

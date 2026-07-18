@@ -1,5 +1,8 @@
 package com.astroveda.app.ui.wallet
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -35,14 +39,18 @@ import com.astroveda.app.data.RechargePacks
 import com.astroveda.app.data.StubPaymentProvider
 import com.astroveda.app.data.Wallet
 import com.astroveda.app.theme.MyApplicationTheme
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 /**
  * Wallet screen: shows the user's current balance and a list of recharge packs.
  *
- * Tapping a pack button calls [StubPaymentProvider.purchase] in a coroutine,
- * then credits [Wallet] on success. Loading and error states are handled inline.
+ * Tapping a pack button invokes [RechargePacks.paymentProvider] to obtain the
+ * appropriate [com.astroveda.app.data.PaymentProvider] for the current build
+ * type, then calls [com.astroveda.app.data.PaymentProvider.purchase] in a
+ * coroutine and credits [Wallet] on success. Loading and error states are
+ * handled inline.
  *
  * Navigation: reach this screen from the Profile tab via a "Wallet" row (see
  * integration notes in the companion KDoc / README). Pass [onBack] from your
@@ -64,7 +72,10 @@ fun WalletScreen(
     // Which pack (by index) is currently being purchased; null = idle.
     var loadingPackIndex by remember { mutableStateOf<Int?>(null) }
 
-    val provider = remember { StubPaymentProvider() }
+    // Resolve the Activity so PlayBillingProvider can launch the purchase sheet.
+    // Falls back to StubPaymentProvider in debuggable builds (see RechargePacks.paymentProvider).
+    val activity = LocalContext.current.findActivity()
+    val provider = remember(activity) { RechargePacks.paymentProvider(activity) }
 
     // The snackbar is shown at the bottom via a scaffold-free approach; we
     // keep the host near the top-level composable so it overlays the content.
@@ -100,9 +111,18 @@ fun WalletScreen(
                                 )
                             },
                             onFailure = { error ->
-                                snackbarHostState.showSnackbar(
-                                    "Payment failed: ${error.message ?: "Unknown error"}"
-                                )
+                                // Show a friendly message for user-initiated cancellation;
+                                // surface the billing library's debug message for other errors.
+                                val message = when {
+                                    error is CancellationException ||
+                                        error.message?.contains("cancelled", ignoreCase = true) == true ->
+                                        "Purchase cancelled."
+                                    error.message?.contains("not available", ignoreCase = true) == true ->
+                                        "This recharge pack is not available right now. Please try again later."
+                                    else ->
+                                        "Payment failed. Please try again."
+                                }
+                                snackbarHostState.showSnackbar(message)
                             },
                         )
                         loadingPackIndex = null
@@ -229,6 +249,24 @@ private fun RechargeRow(
 }
 
 // --- Helpers -----------------------------------------------------------------
+
+/**
+ * Walk the [ContextWrapper] chain to find the underlying [Activity].
+ *
+ * This is the standard pattern for obtaining an Activity from a Compose
+ * [LocalContext] in a composable tree. Throws [IllegalStateException] if no
+ * Activity is found (e.g. in a Preview context — the Preview uses
+ * [StubPaymentProvider] via the debuggable flag, so this path is never reached
+ * for real previews).
+ */
+private fun Context.findActivity(): Activity {
+    var ctx = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    error("WalletScreen must be hosted inside an Activity (no Activity found in the Context chain).")
+}
 
 /**
  * Format a paise amount as a rupee string, e.g. 25000 → "₹250".
