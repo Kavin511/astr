@@ -1,5 +1,8 @@
 package com.astroveda.app.data
 
+import android.app.Activity
+import android.content.pm.ApplicationInfo
+import com.astroveda.app.billing.PlayBillingProvider
 import kotlinx.coroutines.delay
 
 /**
@@ -80,4 +83,40 @@ object RechargePacks {
         500 * 100,   // ₹500
         1_000 * 100, // ₹1,000
     )
+
+    /**
+     * Returns the Google Play in-app product ID for the given [paise] amount.
+     *
+     * Convention: `"recharge_"` followed by the whole-rupee amount.
+     * Examples:
+     *   - 10 000 paise (₹100)   → `"recharge_100"`
+     *   - 25 000 paise (₹250)   → `"recharge_250"`
+     *   - 50 000 paise (₹500)   → `"recharge_500"`
+     *   - 1 00 000 paise (₹1000) → `"recharge_1000"`
+     *
+     * **Play Console setup:** create a one-time (non-subscription) in-app product
+     * in Play Console for each pack, using exactly these IDs and setting the INR
+     * price to the equivalent rupee amount. Activate each product before testing.
+     */
+    fun productId(paise: Int): String = "recharge_${paise / 100}"
+
+    /**
+     * Factory that returns the correct [PaymentProvider] for the build type.
+     *
+     * - **Debuggable builds** (local development, UI tests): returns [StubPaymentProvider]
+     *   so purchases succeed immediately without requiring real Play products.
+     * - **Non-debuggable builds** (release, internal track, production): returns
+     *   [PlayBillingProvider] backed by real Google Play Billing.
+     *
+     * Usage in a Composable:
+     * ```kotlin
+     * val activity = LocalContext.current.findActivity()
+     * val provider = remember(activity) { RechargePacks.paymentProvider(activity) }
+     * ```
+     */
+    fun paymentProvider(activity: Activity): PaymentProvider {
+        val isDebuggable =
+            activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        return if (isDebuggable) StubPaymentProvider() else PlayBillingProvider(activity)
+    }
 }

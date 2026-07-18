@@ -1,0 +1,2920 @@
+[
+  {
+    "label": "moon=Aries saturn=Aries",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Aries, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Aries, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Taurus",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Taurus, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Taurus, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Gemini",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Cancer",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Leo",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Virgo",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Libra",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Scorpio",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Sagittarius",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Capricorn",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Aquarius",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Pisces",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Pisces, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Pisces, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Aries",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Aries, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Aries, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Taurus",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Taurus, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Taurus, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Gemini",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Gemini, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Gemini, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Cancer",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Leo",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Virgo",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Libra",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Scorpio",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Sagittarius",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Capricorn",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Aquarius",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Taurus saturn=Pisces",
+    "natal_moon_sign_index": 1,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 1,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Aries",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Taurus",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Taurus, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Taurus, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Gemini",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Gemini, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Gemini, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Cancer",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Cancer, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Cancer, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Leo",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Virgo",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Libra",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Scorpio",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Sagittarius",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Capricorn",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Aquarius",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Gemini saturn=Pisces",
+    "natal_moon_sign_index": 2,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 2,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Aries",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Taurus",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Gemini",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Gemini, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Gemini, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Cancer",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Cancer, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Cancer, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Leo",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Leo, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Leo, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Virgo",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Libra",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Scorpio",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Sagittarius",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Capricorn",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Aquarius",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Cancer saturn=Pisces",
+    "natal_moon_sign_index": 3,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 3,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Aries",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Taurus",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Gemini",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Cancer",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Cancer, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Cancer, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Leo",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Leo, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Leo, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Virgo",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Virgo, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Virgo, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Libra",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Scorpio",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Sagittarius",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Capricorn",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Aquarius",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Leo saturn=Pisces",
+    "natal_moon_sign_index": 4,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 4,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Aries",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Taurus",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Gemini",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Cancer",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Leo",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Leo, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Leo, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Virgo",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Virgo, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Virgo, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Libra",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Libra, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Libra, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Scorpio",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Sagittarius",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Capricorn",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Aquarius",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Virgo saturn=Pisces",
+    "natal_moon_sign_index": 5,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 5,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Aries",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Taurus",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Gemini",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Cancer",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Leo",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Virgo",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Virgo, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Virgo, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Libra",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Libra, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Libra, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Scorpio",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Scorpio, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Scorpio, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Sagittarius",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Capricorn",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Aquarius",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Libra saturn=Pisces",
+    "natal_moon_sign_index": 6,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 6,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Aries",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Taurus",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Gemini",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Cancer",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Leo",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Virgo",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Libra",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Libra, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Libra, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Scorpio",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Scorpio, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Scorpio, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Sagittarius",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Sagittarius, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Sagittarius, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Capricorn",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Aquarius",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Scorpio saturn=Pisces",
+    "natal_moon_sign_index": 7,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 7,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Aries",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Taurus",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Gemini",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Cancer",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Leo",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Virgo",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Libra",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Scorpio",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Scorpio, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Scorpio, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Sagittarius",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Sagittarius, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Sagittarius, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Capricorn",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Capricorn, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Capricorn, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Aquarius",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Sagittarius saturn=Pisces",
+    "natal_moon_sign_index": 8,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 8,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Aries",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Taurus",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Gemini",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Cancer",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Leo",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Virgo",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Libra",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Scorpio",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Sagittarius",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Sagittarius, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Sagittarius, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Capricorn",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Capricorn, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Capricorn, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Aquarius",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Aquarius, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Aquarius, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Capricorn saturn=Pisces",
+    "natal_moon_sign_index": 9,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 9,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Aries",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Taurus",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Gemini",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Cancer",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Leo",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Virgo",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Libra",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Scorpio",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Sagittarius",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Capricorn",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Capricorn, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Capricorn, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Aquarius",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Aquarius, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Aquarius, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aquarius saturn=Pisces",
+    "natal_moon_sign_index": 10,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 10,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Pisces, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Pisces, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Aries",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 15.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "SETTING",
+      "sade_sati_note": "Sade Sati Setting \u2014 Saturn transiting Aries, your 2nd from Moon. Relief is near; consolidate gains and watch speech/finances.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aries",
+          "house_from_moon": 2,
+          "note": "Saturn transiting Aries, your 2nd from Moon \u2014 review spending and communication."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Taurus",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 45.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Taurus",
+          "house_from_moon": 3,
+          "note": "Saturn in your 3rd from Moon \u2014 sustained effort on skills and short journeys."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Gemini",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 75.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Gemini",
+          "house_from_moon": 4,
+          "note": "Saturn in your 4th from Moon \u2014 domestic responsibilities and property matters."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Cancer",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 105.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Cancer",
+          "house_from_moon": 5,
+          "note": "Saturn in your 5th from Moon \u2014 disciplined approach to children and creativity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Leo",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Leo",
+          "house_from_moon": 6,
+          "note": "Saturn in your 6th from Moon \u2014 excellent for health routines and defeating obstacles."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Virgo",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 165.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Virgo",
+          "house_from_moon": 7,
+          "note": "Saturn in your 7th from Moon \u2014 seriousness in partnerships and business dealings."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Libra",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 195.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Libra",
+          "house_from_moon": 8,
+          "note": "Saturn in your 8th from Moon \u2014 transformation; handle joint finances carefully."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Scorpio",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 225.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Scorpio",
+          "house_from_moon": 9,
+          "note": "Saturn in your 9th from Moon \u2014 testing of beliefs, travel plans may be delayed."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Sagittarius",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 255.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Sagittarius",
+          "house_from_moon": 10,
+          "note": "Saturn in your 10th from Moon \u2014 hard work brings lasting career advancement."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Capricorn",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 285.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Capricorn",
+          "house_from_moon": 11,
+          "note": "Saturn in your 11th from Moon \u2014 slow but steady gains through networks."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Aquarius",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 315.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Aquarius, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Aquarius",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Aquarius, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Pisces saturn=Pisces",
+    "natal_moon_sign_index": 11,
+    "transit_longitudes": {
+      "Saturn": 345.0
+    },
+    "result": {
+      "natal_moon_sign_index": 11,
+      "sade_sati": "PEAK",
+      "sade_sati_note": "Sade Sati Peak \u2014 Saturn transiting Pisces, your 1st from Moon. The most intense phase; discipline and perseverance are key.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 1,
+          "note": "Saturn transiting Pisces, your 1st from Moon \u2014 restructuring of self and identity."
+        }
+      ]
+    }
+  },
+  {
+    "label": "moon=Aries empty",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {},
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "NONE",
+      "sade_sati_note": "",
+      "hits": []
+    }
+  },
+  {
+    "label": "moon=Aries saturn=Pisces jupiter=Leo",
+    "natal_moon_sign_index": 0,
+    "transit_longitudes": {
+      "Saturn": 345.0,
+      "Jupiter": 135.0
+    },
+    "result": {
+      "natal_moon_sign_index": 0,
+      "sade_sati": "RISING",
+      "sade_sati_note": "Sade Sati Rising \u2014 Saturn transiting Pisces, your 12th from Moon. A period calling for patience and inner preparation.",
+      "hits": [
+        {
+          "planet": "Saturn",
+          "transit_sign": "Pisces",
+          "house_from_moon": 12,
+          "note": "Saturn transiting Pisces, your 12th from Moon \u2014 retreat, spiritual focus, hidden costs."
+        },
+        {
+          "planet": "Jupiter",
+          "transit_sign": "Leo",
+          "house_from_moon": 5,
+          "note": "Jupiter transiting your 5th from Moon \u2014 creative peak; favourable for children and romance."
+        }
+      ]
+    }
+  }
+]

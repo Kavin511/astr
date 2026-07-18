@@ -2,15 +2,18 @@
 
 Endpoints
 ---------
-* ``POST /chat``            — streaming SSE chat with an AI astrologer persona.
-* ``GET  /personas``        — list personas (id, name, specialties, languages,
-                              price_per_min, free_minutes).
-* ``POST /wallet/verify``   — STUB Google Play purchase verification.
-* ``GET  /wallet/{user_id}``— STUB coin balance.
-* ``GET  /health``          — liveness probe.
+* ``POST /chat``                        — streaming SSE chat with an AI astrologer persona.
+* ``GET  /personas``                    — list personas (id, name, specialties, languages,
+                                          price_per_min, free_minutes).
+* ``GET  /wallet/{uid}``                — server-authoritative paise balance.
+* ``POST /wallet/{uid}/verify-purchase``— verify a Google Play purchase and credit balance.
+* ``POST /wallet/{uid}/debit``          — atomically debit balance (server metering).
+* ``GET  /wallet/{uid}/transactions``   — recent ledger entries for a user.
+* ``GET  /health``                      — liveness probe.
 
 Run with:  ``uvicorn app.main:app --reload``
 Requires:  ``ANTHROPIC_API_KEY`` in the environment (see .env.example).
+See backend/WALLET.md for wallet-specific env vars and integration notes.
 """
 
 from __future__ import annotations
@@ -18,14 +21,21 @@ from __future__ import annotations
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 
-from . import chat, wallet
+from . import chat
 from .personas import PersonaPublic, get_persona, list_personas
+from .wallet import router as wallet_router
 
 app = FastAPI(
     title="Astr Chat Backend",
-    version="0.1.0",
-    description="Proxies AI astrologer chat to Claude and stubs a coin wallet.",
+    version="0.2.0",
+    description=(
+        "Proxies AI astrologer chat to Claude and provides a server-authoritative "
+        "coin wallet with Google Play purchase verification."
+    ),
 )
+
+# Mount the wallet router — all wallet routes live under /wallet/{uid}/…
+app.include_router(wallet_router)
 
 
 @app.get("/health")
@@ -59,15 +69,3 @@ async def post_chat(req: chat.ChatRequest) -> StreamingResponse:
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
-
-
-@app.post("/wallet/verify", response_model=wallet.VerifyResponse)
-def post_wallet_verify(req: wallet.VerifyRequest) -> wallet.VerifyResponse:
-    """STUB: verify a Google Play purchase token and credit coins."""
-    return wallet.verify_purchase(req)
-
-
-@app.get("/wallet/{user_id}", response_model=wallet.BalanceResponse)
-def get_wallet(user_id: str) -> wallet.BalanceResponse:
-    """STUB: return a user's coin balance."""
-    return wallet.get_balance(user_id)
