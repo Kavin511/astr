@@ -1,0 +1,59 @@
+package com.astroveda.app.data
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.astroveda.core.BirthInput
+import com.astroveda.core.Chart
+import com.astroveda.core.VimshottariDasha
+import java.time.Instant
+
+/**
+ * App-wide holder for the user's current kundli, so the chat can be grounded in
+ * it. [chart] is Compose-observable (UI reacts when it loads/changes).
+ *
+ * Persistence: the source of truth is the [BirthInput]; it's saved to DataStore
+ * via [ProfileStore] and the chart is recomputed on launch (see AstrApp).
+ */
+object UserProfile {
+    var chart by mutableStateOf<Chart?>(null)
+        private set
+    var birth: BirthInput? = null
+        private set
+
+    /** Set the current chart and persist the birth details. */
+    fun set(birth: BirthInput, chart: Chart) {
+        this.birth = birth
+        this.chart = chart
+        ProfileStore.persist(birth)
+    }
+
+    /** Restore path (from DataStore) — updates memory without re-persisting. */
+    internal fun restore(birth: BirthInput, chart: Chart) {
+        this.birth = birth
+        this.chart = chart
+    }
+
+    /** A compact chart summary for the AI prompt, or null if no chart is set. */
+    fun chartSummary(): String? {
+        val c = chart ?: return null
+        val moon = c.planets.firstOrNull { it.name == "Moon" }
+        val sun = c.planets.firstOrNull { it.name == "Sun" }
+        return buildString {
+            append("Lagna (ascendant): ${c.ascendant.signEn}, ${c.ascendant.nakshatra} nakshatra.\n")
+            if (moon != null) append("Moon: ${moon.signEn} (${moon.nakshatra} nakshatra). ")
+            if (sun != null) append("Sun: ${sun.signEn}.")
+            append("\nPlanet placements (sign, house):\n")
+            c.planets.forEach { p ->
+                append("- ${p.name}: ${p.signEn}, house ${p.house}")
+                if (p.retrograde) append(" (retrograde)")
+                append("\n")
+            }
+            runCatching {
+                VimshottariDasha.compute(c, Instant.now()).current?.let {
+                    append("Current Vimshottari Maha Dasha: ${it.maha.lord}.")
+                }
+            }
+        }.trim()
+    }
+}

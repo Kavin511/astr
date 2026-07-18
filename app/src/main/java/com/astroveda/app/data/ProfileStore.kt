@@ -1,0 +1,82 @@
+package com.astroveda.app.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.astroveda.core.BirthInput
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+private val Context.dataStore by preferencesDataStore("astr_profile")
+
+/**
+ * Persists the user's birth details to DataStore and restores them on launch.
+ * The chart is recomputed from the birth details via [Astro], so stored state
+ * always matches the current engine.
+ */
+object ProfileStore {
+    private val K_YEAR = intPreferencesKey("year")
+    private val K_MONTH = intPreferencesKey("month")
+    private val K_DAY = intPreferencesKey("day")
+    private val K_HOUR = intPreferencesKey("hour")
+    private val K_MIN = intPreferencesKey("minute")
+    private val K_SEC = intPreferencesKey("second")
+    private val K_TZ = stringPreferencesKey("tz")
+    private val K_LAT = doublePreferencesKey("lat")
+    private val K_LON = doublePreferencesKey("lon")
+    private val K_NAME = stringPreferencesKey("name")
+
+    private lateinit var appContext: Context
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Call once from Application.onCreate — kicks off async restore. */
+    fun init(context: Context) {
+        appContext = context.applicationContext
+        scope.launch { restore() }
+    }
+
+    fun persist(birth: BirthInput) {
+        if (!::appContext.isInitialized) return
+        scope.launch {
+            appContext.dataStore.edit { p ->
+                p[K_YEAR] = birth.year
+                p[K_MONTH] = birth.month
+                p[K_DAY] = birth.day
+                p[K_HOUR] = birth.hour
+                p[K_MIN] = birth.minute
+                p[K_SEC] = birth.second
+                p[K_TZ] = birth.tz
+                p[K_LAT] = birth.lat
+                p[K_LON] = birth.lon
+                p[K_NAME] = birth.name
+            }
+        }
+    }
+
+    private suspend fun restore() {
+        val p = appContext.dataStore.data.first()
+        val year = p[K_YEAR] ?: return  // nothing saved yet
+        val birth = BirthInput(
+            year = year,
+            month = p[K_MONTH] ?: return,
+            day = p[K_DAY] ?: return,
+            hour = p[K_HOUR] ?: return,
+            minute = p[K_MIN] ?: return,
+            second = p[K_SEC] ?: 0,
+            tz = p[K_TZ] ?: return,
+            lat = p[K_LAT] ?: return,
+            lon = p[K_LON] ?: return,
+            name = p[K_NAME] ?: "",
+        )
+        runCatching {
+            val chart = Astro.engine.computeChart(birth)
+            UserProfile.restore(birth, chart)
+        }
+    }
+}

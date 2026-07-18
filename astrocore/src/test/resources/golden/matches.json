@@ -1,0 +1,230 @@
+[
+  {
+    "groom": "Groom 1",
+    "bride": "Bride 1",
+    "groom_moon": {
+      "sign_index": 10,
+      "nakshatra_index": 22
+    },
+    "bride_moon": {
+      "sign_index": 8,
+      "nakshatra_index": 18
+    },
+    "groom_mars_house": 9,
+    "bride_mars_house": 10,
+    "result": {
+      "total": 29.5,
+      "maximum": 36.0,
+      "verdict": "Good (25\u201331)",
+      "kootas": [
+        {
+          "name": "Varna",
+          "score": 0.0,
+          "max": 1.0,
+          "detail": "groom rank 1 vs bride rank 3"
+        },
+        {
+          "name": "Vashya",
+          "score": 2.0,
+          "max": 2.0,
+          "detail": "groups 1/1"
+        },
+        {
+          "name": "Tara",
+          "score": 1.5,
+          "max": 3.0,
+          "detail": "nakshatra count both ways"
+        },
+        {
+          "name": "Yoni",
+          "score": 2.0,
+          "max": 4.0,
+          "detail": "Lion / Dog"
+        },
+        {
+          "name": "Graha Maitri",
+          "score": 3.0,
+          "max": 5.0,
+          "detail": "lords Saturn(N) / Jupiter(N)"
+        },
+        {
+          "name": "Gana",
+          "score": 6.0,
+          "max": 6.0,
+          "detail": "Rakshasa / Rakshasa"
+        },
+        {
+          "name": "Bhakoot",
+          "score": 7.0,
+          "max": 7.0,
+          "detail": "compatible (axis 11-3)"
+        },
+        {
+          "name": "Nadi",
+          "score": 8.0,
+          "max": 8.0,
+          "detail": "Madhya / Aadi"
+        }
+      ],
+      "mangal": {
+        "groom_manglik": false,
+        "bride_manglik": false,
+        "groom_mars_house": 9,
+        "bride_mars_house": 10,
+        "verdict": "Neither manglik \u2014 no dosha."
+      }
+    }
+  },
+  {
+    "groom": "Groom 2",
+    "bride": "Bride 2",
+    "groom_moon": {
+      "sign_index": 1,
+      "nakshatra_index": 2
+    },
+    "bride_moon": {
+      "sign_index": 6,
+      "nakshatra_index": 13
+    },
+    "groom_mars_house": 3,
+    "bride_mars_house": 12,
+    "result": {
+      "total": 24.5,
+      "maximum": 36.0,
+      "verdict": "Acceptable / average (18\u201324)",
+      "kootas": [
+        {
+          "name": "Varna",
+          "score": 1.0,
+          "max": 1.0,
+          "detail": "groom rank 2 vs bride rank 1"
+        },
+        {
+          "name": "Vashya",
+          "score": 1.0,
+          "max": 2.0,
+          "detail": "groups 0/1"
+        },
+        {
+          "name": "Tara",
+          "score": 1.5,
+          "max": 3.0,
+          "detail": "nakshatra count both ways"
+        },
+        {
+          "name": "Yoni",
+          "score": 2.0,
+          "max": 4.0,
+          "detail": "Sheep / Tiger"
+        },
+        {
+          "name": "Graha Maitri",
+          "score": 5.0,
+          "max": 5.0,
+          "detail": "lords Venus(F) / Venus(F)"
+        },
+        {
+          "name": "Gana",
+          "score": 6.0,
+          "max": 6.0,
+          "detail": "Rakshasa / Rakshasa"
+        },
+        {
+          "name": "Bhakoot",
+          "score": 0.0,
+          "max": 7.0,
+          "detail": "dosha (axis 6-8)"
+        },
+        {
+          "name": "Nadi",
+          "score": 8.0,
+          "max": 8.0,
+          "detail": "Antya / Madhya"
+        }
+      ],
+      "mangal": {
+        "groom_manglik": false,
+        "bride_manglik": true,
+        "groom_mars_house": 3,
+        "bride_mars_house": 12,
+        "verdict": "Bride manglik, partner not \u2014 dosha present, remedies advised."
+      }
+    }
+  },
+  {
+    "groom": "Groom 3",
+    "bride": "Bride 3",
+    "groom_moon": {
+      "sign_index": 5,
+      "nakshatra_index": 13
+    },
+    "bride_moon": {
+      "sign_index": 5,
+      "nakshatra_index": 12
+    },
+    "groom_mars_house": 8,
+    "bride_mars_house": 4,
+    "result": {
+      "total": 29.0,
+      "maximum": 36.0,
+      "verdict": "Good (25\u201331)",
+      "kootas": [
+        {
+          "name": "Varna",
+          "score": 1.0,
+          "max": 1.0,
+          "detail": "groom rank 2 vs bride rank 2"
+        },
+        {
+          "name": "Vashya",
+          "score": 2.0,
+          "max": 2.0,
+          "detail": "groups 1/1"
+        },
+        {
+          "name": "Tara",
+          "score": 3.0,
+          "max": 3.0,
+          "detail": "nakshatra count both ways"
+        },
+        {
+          "name": "Yoni",
+          "score": 2.0,
+          "max": 4.0,
+          "detail": "Tiger / Buffalo"
+        },
+        {
+          "name": "Graha Maitri",
+          "score": 5.0,
+          "max": 5.0,
+          "detail": "lords Mercury(F) / Mercury(F)"
+        },
+        {
+          "name": "Gana",
+          "score": 1.0,
+          "max": 6.0,
+          "detail": "Rakshasa / Deva"
+        },
+        {
+          "name": "Bhakoot",
+          "score": 7.0,
+          "max": 7.0,
+          "detail": "compatible (axis 1-1)"
+        },
+        {
+          "name": "Nadi",
+          "score": 8.0,
+          "max": 8.0,
+          "detail": "Madhya / Aadi"
+        }
+      ],
+      "mangal": {
+        "groom_manglik": true,
+        "bride_manglik": true,
+        "groom_mars_house": 8,
+        "bride_mars_house": 4,
+        "verdict": "Both manglik \u2014 dosha cancelled, compatible."
+      }
+    }
+  }
+]

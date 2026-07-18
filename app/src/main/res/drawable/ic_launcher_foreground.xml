@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Crescent moon (amber). evenOdd subtracts the offset inner circle from
+         the outer circle to carve the crescent, opening toward the upper-right. -->
+    <path
+        android:fillColor="#F5B800"
+        android:fillType="evenOdd"
+        android:pathData="M54,26 a28,28 0 1,0 0,56 a28,28 0 1,0 0,-56 Z M65,23 a25,25 0 1,0 0,50 a25,25 0 1,0 0,-50 Z" />
+    <!-- Four-point sparkle beside the moon. -->
+    <path
+        android:fillColor="#F5B800"
+        android:pathData="M75,29 C76,36 78,38 85,39 C78,40 76,42 75,49 C74,42 72,40 65,39 C72,38 74,36 75,29 Z" />
+</vector>

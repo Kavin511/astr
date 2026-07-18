@@ -1,0 +1,87 @@
+package com.astroveda.core
+
+import de.thmac.swisseph.SweConst
+import de.thmac.swisseph.SweDate
+import de.thmac.swisseph.SwissEph
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+
+/**
+ * Swiss Ephemeris backend for [Ephemeris], using the pure-Java port
+ * (de.thmac.swisseph) with the Moshier analytical ephemeris — no data files, so
+ * it runs fully on-device.
+ *
+ * ====================================================================
+ * TRUST-CRITICAL CONFIG — the on-device mirror of engine/kundli/engine.py.
+ *   Ayanamsa : Lahiri by default (SE_SIDM_LAHIRI); selectable via [ChartConfig]
+ *   Zodiac   : sidereal (SEFLG_SIDEREAL)
+ *   Node     : mean node (SE_MEAN_NODE) for Rahu; Ketu derived upstream
+ *   Houses   : whole-sign ('W')
+ *   Source   : Moshier (SEFLG_MOSEPH) — arcsecond-accurate, self-contained
+ * ====================================================================
+ *
+ * The default (no-arg) constructor keeps the exact golden-validated setup.
+ */
+class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeris {
+
+    private val swe = SwissEph().apply { swe_set_sid_mode(sidMode(config.ayanamsa)) }
+
+    private val calcFlags =
+        SweConst.SEFLG_SIDEREAL or SweConst.SEFLG_SPEED or SweConst.SEFLG_MOSEPH
+
+    private val houseCode: Int = when (config.houseSystem) {
+        HouseSystem.WHOLE_SIGN -> 'W'.code
+    }
+
+    private fun ipl(body: Body): Int = when (body) {
+        Body.SUN -> SweConst.SE_SUN
+        Body.MOON -> SweConst.SE_MOON
+        Body.MARS -> SweConst.SE_MARS
+        Body.MERCURY -> SweConst.SE_MERCURY
+        Body.JUPITER -> SweConst.SE_JUPITER
+        Body.VENUS -> SweConst.SE_VENUS
+        Body.SATURN -> SweConst.SE_SATURN
+        Body.RAHU_MEAN -> SweConst.SE_MEAN_NODE
+    }
+
+    override fun julianDayUt(birth: BirthInput): Double {
+        // Local wall-clock -> UTC (applies historical DST via the tz database).
+        val utc = ZonedDateTime
+            .of(birth.year, birth.month, birth.day, birth.hour, birth.minute, birth.second, 0,
+                ZoneId.of(birth.tz))
+            .withZoneSameInstant(ZoneOffset.UTC)
+        val hourDecimal = utc.hour + utc.minute / 60.0 + utc.second / 3600.0
+        return SweDate.getJulDay(utc.year, utc.monthValue, utc.dayOfMonth, hourDecimal, SweDate.SE_GREG_CAL)
+    }
+
+    override fun ayanamsa(jdUt: Double): Double = swe.swe_get_ayanamsa_ut(jdUt)
+
+    override fun ascendantSidereal(jdUt: Double, lat: Double, lon: Double): Double {
+        // 37 = documented max cusp array size (Gauquelin sectors); this port
+        // indexes past 13 even for simpler systems, so allocate the safe max.
+        val cusps = DoubleArray(37)
+        val ascmc = DoubleArray(10)
+        val rc = swe.swe_houses(
+            jdUt, SweConst.SEFLG_SIDEREAL, lat, lon, houseCode, cusps, ascmc,
+        )
+        require(rc >= 0) { "swe_houses failed for jd=$jdUt lat=$lat lon=$lon" }
+        return ascmc[SweConst.SE_ASC]  // SE_ASC == 0
+    }
+
+    override fun bodySidereal(jdUt: Double, body: Body): BodyPosition {
+        val xx = DoubleArray(6)
+        val serr = StringBuffer()
+        val rc = swe.swe_calc_ut(jdUt, ipl(body), calcFlags, xx, serr)
+        require(rc >= 0) { "swe_calc_ut failed for ${body.displayName}: $serr" }
+        return BodyPosition(longitude = xx[0], speed = xx[3])
+    }
+
+    private companion object {
+        fun sidMode(a: Ayanamsa): Int = when (a) {
+            Ayanamsa.LAHIRI -> SweConst.SE_SIDM_LAHIRI
+            Ayanamsa.RAMAN -> SweConst.SE_SIDM_RAMAN
+            Ayanamsa.KP -> SweConst.SE_SIDM_KRISHNAMURTI
+        }
+    }
+}
