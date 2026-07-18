@@ -1,0 +1,51 @@
+{
+  "note": "Guna Milan validation fixtures. Fill each `expected` block from AstroSage's Kundli Matching tool (https://www.astrosage.com/horoscopematching/) using the SAME two births. Assert per-koota score, total, and manglik flags. Leave a field null to have the harness print our value as UNVERIFIED. Focus first on the LOOKUP-MATRIX kootas (Vashya, Yoni, Graha Maitri, Gana) — that's where vendor tables differ.",
+  "pairs": [
+    {
+      "label": "Pair 1 — demo",
+      "groom": {
+        "name": "Groom 1", "year": 1990, "month": 1, "day": 1,
+        "hour": 12, "minute": 0, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 28.6139, "lon": 77.2090
+      },
+      "bride": {
+        "name": "Bride 1", "year": 1992, "month": 6, "day": 15,
+        "hour": 9, "minute": 30, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 19.0760, "lon": 72.8777
+      },
+      "expected": {
+        "source": "AstroSage",
+        "kootas": {
+          "Varna": null, "Vashya": null, "Tara": null, "Yoni": null,
+          "Graha Maitri": null, "Gana": null, "Bhakoot": null, "Nadi": null
+        },
+        "total": null,
+        "groom_manglik": null,
+        "bride_manglik": null
+      }
+    },
+    {
+      "label": "Pair 2 — evening births",
+      "groom": {
+        "name": "Groom 2", "year": 1988, "month": 3, "day": 22,
+        "hour": 20, "minute": 10, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 13.0827, "lon": 80.2707
+      },
+      "bride": {
+        "name": "Bride 2", "year": 1991, "month": 11, "day": 5,
+        "hour": 6, "minute": 45, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 22.5726, "lon": 88.3639
+      },
+      "expected": {
+        "source": "AstroSage",
+        "kootas": {
+          "Varna": null, "Vashya": null, "Tara": null, "Yoni": null,
+          "Graha Maitri": null, "Gana": null, "Bhakoot": null, "Nadi": null
+        },
+        "total": null,
+        "groom_manglik": null,
+        "bride_manglik": null
+      }
+    }
+  ]
+}

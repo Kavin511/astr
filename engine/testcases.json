@@ -1,0 +1,97 @@
+{
+  "note": "Validation fixtures. The `input` blocks are real births chosen to stress-test the engine (different eras, morning/evening lagnas, historical timezone). The `expected` blocks MUST be filled from AstroSage's free kundli tool (https://www.astrosage.com/kundli/) — NOT from this engine, or the check is circular. Use exactly the same birth data. Leave a field null to have the harness print our computed value as UNVERIFIED. Compare sign + nakshatra + pada (discrete, unambiguous); degrees will differ by rounding and are not asserted.",
+  "cases": [
+    {
+      "input": {
+        "name": "Case 1 — New Delhi, midday",
+        "year": 1990, "month": 1, "day": 1,
+        "hour": 12, "minute": 0, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 28.6139, "lon": 77.2090
+      },
+      "expected": {
+        "source": "AstroSage",
+        "ascendant": { "sign": null, "nakshatra": null, "pada": null },
+        "planets": {
+          "Sun":     { "sign": null, "nakshatra": null, "pada": null, "retrograde": false },
+          "Moon":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": false },
+          "Mars":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mercury": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Jupiter": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Venus":   { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Saturn":  { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Rahu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true },
+          "Ketu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true }
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "Case 2 — Mumbai, pre-dawn (lagna stress)",
+        "year": 1985, "month": 7, "day": 15,
+        "hour": 3, "minute": 30, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 19.0760, "lon": 72.8777
+      },
+      "expected": {
+        "source": "AstroSage",
+        "ascendant": { "sign": null, "nakshatra": null, "pada": null },
+        "planets": {
+          "Sun":     { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Moon":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mars":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mercury": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Jupiter": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Venus":   { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Saturn":  { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Rahu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true },
+          "Ketu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true }
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "Case 3 — Chennai, evening",
+        "year": 2000, "month": 11, "day": 20,
+        "hour": 18, "minute": 45, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 13.0827, "lon": 80.2707
+      },
+      "expected": {
+        "source": "AstroSage",
+        "ascendant": { "sign": null, "nakshatra": null, "pada": null },
+        "planets": {
+          "Sun":     { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Moon":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mars":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mercury": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Jupiter": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Venus":   { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Saturn":  { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Rahu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true },
+          "Ketu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true }
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "Case 4 — Kolkata 1940 (historical timezone stress)",
+        "year": 1940, "month": 3, "day": 10,
+        "hour": 9, "minute": 15, "second": 0,
+        "tz": "Asia/Kolkata", "lat": 22.5726, "lon": 88.3639
+      },
+      "expected": {
+        "source": "AstroSage",
+        "ascendant": { "sign": null, "nakshatra": null, "pada": null },
+        "planets": {
+          "Sun":     { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Moon":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mars":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Mercury": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Jupiter": { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Venus":   { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Saturn":  { "sign": null, "nakshatra": null, "pada": null, "retrograde": null },
+          "Rahu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true },
+          "Ketu":    { "sign": null, "nakshatra": null, "pada": null, "retrograde": true }
+        }
+      }
+    }
+  ]
+}

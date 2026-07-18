@@ -1,0 +1,32 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# All module build outputs
+build/
+*.apk
+*.ap_
+*.aab
+*.keystore
+
+# Firebase (contains an API key; add with -f if you want it tracked)
+google-services.json
+
+# Python (reference engine + backend)
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
