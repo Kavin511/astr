@@ -305,7 +305,7 @@ private fun ScreenHeader() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Predictions", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "AI-generated forecasts grounded in your Vedic chart.",
+            "Forecasts grounded in your Vedic chart.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -509,7 +509,6 @@ private fun AiReadingCard(
                     color      = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier   = Modifier.weight(1f),
                 )
-                AiBadge()
             }
 
             HorizontalDivider(
@@ -606,7 +605,7 @@ private fun AiBadge() {
 @Composable
 private fun AiDisclaimer() {
     Text(
-        text      = "Predictions are AI-generated based on Vedic astrology factors and are " +
+        text      = "Predictions are based on Vedic astrology factors and are " +
                     "for reflective guidance only — not certainties.",
         style     = MaterialTheme.typography.labelSmall,
         color     = MaterialTheme.colorScheme.onSurfaceVariant,

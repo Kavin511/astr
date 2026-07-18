@@ -197,15 +197,11 @@ private fun ChatHeader(persona: Persona, onBack: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            persona.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        AiBadge()
-                    }
+                    Text(
+                        persona.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                     Text(
                         "First ${persona.freeMinutes} min free · ₹${persona.pricePerMin}/min",
                         style = MaterialTheme.typography.labelSmall,
