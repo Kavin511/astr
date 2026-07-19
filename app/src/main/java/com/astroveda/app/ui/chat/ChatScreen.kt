@@ -333,7 +333,10 @@ private fun MessageBubble(m: UiMsg, showTyping: Boolean) {
                 } else {
                     Text(
                         text = m.text,
-                        style = MaterialTheme.typography.bodyMedium,
+                        // System font so messages render in any Indian script.
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                        ),
                     )
                 }
             }

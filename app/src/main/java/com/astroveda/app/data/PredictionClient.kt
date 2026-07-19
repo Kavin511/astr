@@ -71,6 +71,7 @@ class PredictionClient(private val modelName: String = DEFAULT_MODEL) {
         transitSummary: String,
     ): String = buildString {
         append(systemInstruction(period))
+        append(AstroSettings.languageInstruction())
         append("\n\n")
 
         append("NATAL CHART:\n")

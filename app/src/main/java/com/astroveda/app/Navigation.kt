@@ -4,14 +4,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,8 +33,8 @@ import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.home.HomeScreen
 import com.astroveda.app.ui.kundli.KundliScreen
 import com.astroveda.app.ui.match.MatchScreen
-import com.astroveda.app.ui.predictions.PredictionsScreen
 import com.astroveda.app.ui.profile.ProfileScreen
+import com.astroveda.app.ui.reports.ReportsScreen
 import com.astroveda.app.ui.settings.SettingsScreen
 import com.astroveda.app.ui.wallet.WalletScreen
 
@@ -44,9 +44,9 @@ private enum class Tab(
     val icon: ImageVector,
 ) {
     HOME("Astrologers", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
-    KUNDLI("Kundli", Icons.Filled.GridView, Icons.Outlined.GridView),
-    PREDICT("Predict", Icons.Filled.Insights, Icons.Outlined.Insights),
+    REPORTS("Readings", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
     MATCH("Match", Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+    KUNDLI("Kundli", Icons.Filled.GridView, Icons.Outlined.GridView),
     PROFILE("Profile", Icons.Filled.Person, Icons.Outlined.Person),
 }
 
@@ -103,8 +103,8 @@ fun MainNavigation() {
                 Overlay.SETTINGS -> SettingsScreen(onBack = { overlay = null })
                 null -> when (tab) {
                     Tab.HOME -> HomeScreen(onOpenWallet = { overlay = Overlay.WALLET })
+                    Tab.REPORTS -> ReportsScreen()
                     Tab.KUNDLI -> KundliScreen()
-                    Tab.PREDICT -> PredictionsScreen()
                     Tab.MATCH -> MatchScreen()
                     Tab.PROFILE -> ProfileScreen(
                         onOpenSettings = { overlay = Overlay.SETTINGS },
