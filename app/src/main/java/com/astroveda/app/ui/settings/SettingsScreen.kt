@@ -53,9 +53,79 @@ fun SettingsScreen(
         onBack?.let { TextButton(onClick = it) { Text("← Back") } }
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
 
+        LanguageCard()
+
         AyanamsaCard()
 
         ChartStyleCard()
+    }
+}
+
+// -- Language selector --------------------------------------------------------
+
+@Composable
+private fun LanguageCard() {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text("Language", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Your readings, chat and horoscope are written in this language.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HorizontalDivider(
+                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+            Column(modifier = Modifier.selectableGroup()) {
+                AstroSettings.Language.entries.forEach { option ->
+                    LanguageRow(
+                        option = option,
+                        selected = AstroSettings.language == option,
+                        onSelect = { AstroSettings.language = option },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageRow(
+    option: AstroSettings.Language,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            colors = RadioButtonDefaults.colors(selectedColor = MaterialTheme.colorScheme.primary),
+        )
+        // Native label uses the system font so every Indian script renders
+        // (the brand fonts are Latin-only).
+        Text(
+            text = option.nativeLabel,
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+        )
+        if (option.nativeLabel != option.label) {
+            Text(
+                text = "· ${option.label}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

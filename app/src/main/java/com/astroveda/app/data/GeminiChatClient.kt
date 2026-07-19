@@ -54,6 +54,7 @@ class GeminiChatClient(private val modelName: String = DEFAULT_MODEL) {
         chartSummary: String?,
     ): String = buildString {
         append(systemInstruction(persona))
+        append(AstroSettings.languageInstruction())
         append("\n\n")
         if (!chartSummary.isNullOrBlank()) {
             append("The user's Vedic birth chart (use it to personalize your guidance ")

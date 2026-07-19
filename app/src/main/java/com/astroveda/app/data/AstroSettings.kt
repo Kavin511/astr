@@ -25,14 +25,35 @@ object AstroSettings {
         EAST("East Indian"),
     }
 
+    /**
+     * App/content language. [nativeLabel] is shown in the language picker in its
+     * own script; [promptName] tells the AI which language to write readings in.
+     * ENGLISH is the default and needs no instruction.
+     */
+    enum class Language(val label: String, val nativeLabel: String, val promptName: String) {
+        ENGLISH("English", "English", "English"),
+        HINDI("Hindi", "हिन्दी", "Hindi"),
+        BENGALI("Bengali", "বাংলা", "Bengali"),
+        TELUGU("Telugu", "తెలుగు", "Telugu"),
+        MARATHI("Marathi", "मराठी", "Marathi"),
+        TAMIL("Tamil", "தமிழ்", "Tamil"),
+        GUJARATI("Gujarati", "ગુજરાતી", "Gujarati"),
+        KANNADA("Kannada", "ಕನ್ನಡ", "Kannada"),
+        MALAYALAM("Malayalam", "മലയാളം", "Malayalam"),
+        PUNJABI("Punjabi", "ਪੰਜਾਬੀ", "Punjabi"),
+        ODIA("Odia", "ଓଡ଼ିଆ", "Odia"),
+    }
+
     private const val PREFS = "astro_settings"
     private const val KEY_AYANAMSA = "ayanamsa"
     private const val KEY_STYLE = "chart_style"
+    private const val KEY_LANGUAGE = "language"
 
     private var prefs: SharedPreferences? = null
 
     private var ayanamsaState by mutableStateOf(Ayanamsa.LAHIRI)
     private var chartStyleState by mutableStateOf(ChartStyle.NORTH)
+    private var languageState by mutableStateOf(Language.ENGLISH)
 
     /** Ayanamsa (sidereal zero-point). Changing it re-casts with a new config. */
     var ayanamsa: Ayanamsa
@@ -50,12 +71,32 @@ object AstroSettings {
             prefs?.edit()?.putString(KEY_STYLE, value.name)?.apply()
         }
 
+    /** Language for AI-generated readings, chat and predictions. */
+    var language: Language
+        get() = languageState
+        set(value) {
+            languageState = value
+            prefs?.edit()?.putString(KEY_LANGUAGE, value.name)?.apply()
+        }
+
+    /**
+     * Instruction appended to AI prompts so readings/chat come back in the user's
+     * language. Empty for English (the model's default). Kept here so every AI
+     * client (chat, predictions, readings) stays consistent.
+     */
+    fun languageInstruction(): String =
+        if (language == Language.ENGLISH) ""
+        else "\n\nIMPORTANT: Write your entire reply in ${language.promptName} " +
+            "(${language.nativeLabel}), in simple everyday language a non-expert can follow. " +
+            "Keep proper nouns/planet names understandable to a ${language.promptName} speaker."
+
     /** Load saved preferences. Safe to call once at startup. */
     fun init(context: Context) {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
         p.getString(KEY_AYANAMSA, null)?.let { runCatching { ayanamsaState = Ayanamsa.valueOf(it) } }
         p.getString(KEY_STYLE, null)?.let { runCatching { chartStyleState = ChartStyle.valueOf(it) } }
+        p.getString(KEY_LANGUAGE, null)?.let { runCatching { languageState = Language.valueOf(it) } }
     }
 
     /** Calculation config derived from the current settings. */
