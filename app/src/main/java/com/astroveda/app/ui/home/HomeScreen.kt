@@ -98,14 +98,14 @@ fun HomeScreen(
                 .padding(top = 8.dp, bottom = 16.dp),
         ) {
             Text(
-                "AstroVeda",
+                "Talk to an astrologer",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Vedic astrology companions",
+                "Warm, honest guidance — in your language.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

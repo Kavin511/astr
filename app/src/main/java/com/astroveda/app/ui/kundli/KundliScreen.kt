@@ -1,6 +1,7 @@
 package com.astroveda.app.ui.kundli
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,10 +19,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -75,6 +79,8 @@ fun KundliScreen(
     viewModel: KundliViewModel = viewModel { KundliViewModel() },
 ) {
     val state = rememberBirthEntryState()
+    val chart = viewModel.chart
+    var showForm by remember { mutableStateOf(chart == null) }
 
     Column(
         modifier = modifier
@@ -86,88 +92,164 @@ fun KundliScreen(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Kundli", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Enter birth details to cast your natal chart.",
+                "Your Vedic birth chart, in detail.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        BirthEntry(state = state, title = "Birth details")
+        if (chart != null && !showForm) {
+            // -- Result: basics hero + tabbed detail ------------------------
+            TextButton(onClick = { showForm = true }) { Text("✎  Edit birth details") }
+            BasicsCard(chart)
+            KundliTabs(chart)
+        } else {
+            // -- Birth-details form -----------------------------------------
+            BirthEntry(state = state, title = "Birth details")
 
-        val birth = state.toBirthInput()
-        Button(
-            onClick = { birth?.let { viewModel.cast(it) } },
-            enabled = birth != null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 52.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-        ) {
-            Text(
-                "Cast Kundli",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
+            val birth = state.toBirthInput()
+            Button(
+                onClick = { birth?.let { viewModel.cast(it); showForm = false } },
+                enabled = birth != null,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                ),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+            ) {
+                Text("Cast Kundli", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+            viewModel.error?.let { ErrorCard(it) }
+            if (chart != null) {
+                TextButton(onClick = { showForm = false }) { Text("← Back to chart") }
+            }
         }
-
-        viewModel.error?.let { ErrorCard(it) }
-
-        viewModel.chart?.let { ChartCard(it) }
-        viewModel.chart?.let { VargaSection(it) }
-        viewModel.chart?.let { DashaCard(it) }
     }
 }
 
-// -- Chart card ------------------------------------------------------------
+// -- Basics (hero) ---------------------------------------------------------
 
 @Composable
-private fun ChartCard(chart: Chart) {
+private fun BasicsCard(chart: Chart) {
+    val moon = remember(chart) { runCatching { chart.planet("Moon") }.getOrNull() }
+    val sun = remember(chart) { runCatching { chart.planet("Sun") }.getOrNull() }
+    val asc = chart.ascendant
+    val dashaLord = remember(chart) {
+        runCatching { VimshottariDasha.compute(chart, Instant.now()).current?.maha?.lord }.getOrNull()
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text("Rashi chart", style = MaterialTheme.typography.titleMedium)
-
-            val asc = chart.ascendant
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    "Lagna: ${asc.signEn} ${"%.1f".format(asc.degreesInSign)}° · ${asc.nakshatra} pada ${asc.pada}",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    "Ayanamsa ${"%.4f".format(chart.ayanamsa)}° (${AstroSettings.ayanamsa.label})",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("Your basics", style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BasicItem("Ascendant (Lagna)", asc.signEn, Modifier.weight(1f))
+                BasicItem("Moon sign (Rashi)", moon?.signEn ?: "—", Modifier.weight(1f))
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BasicItem("Birth star (Nakshatra)", moon?.nakshatra ?: "—", Modifier.weight(1f))
+                BasicItem("Sun sign", sun?.signEn ?: "—", Modifier.weight(1f))
+            }
+            dashaLord?.let {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Current period", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        "$it Mahadasha",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+    }
+}
 
-            VedicChart(
-                chart = chart,
-                style = AstroSettings.chartStyle,
-                modifier = Modifier.fillMaxWidth(),
+@Composable
+private fun BasicItem(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+// -- Tabbed detail ---------------------------------------------------------
+
+private enum class KundliTab(val label: String) {
+    CHART("Chart"), PLANETS("Planets"), DASHA("Dasha"), VARGAS("Divisional")
+}
+
+@Composable
+private fun KundliTabs(chart: Chart) {
+    var tab by remember { mutableStateOf(KundliTab.CHART) }
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        KundliTab.entries.forEach { t ->
+            FilterChip(
+                selected = tab == t,
+                onClick = { tab = t },
+                label = { Text(t.label) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                ),
             )
+        }
+    }
+    when (tab) {
+        KundliTab.CHART -> ChartTabCard(chart)
+        KundliTab.PLANETS -> PlanetsCard(chart)
+        KundliTab.DASHA -> DashaCard(chart)
+        KundliTab.VARGAS -> VargaSection(chart)
+    }
+}
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant,
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
-
+@Composable
+private fun ChartTabCard(chart: Chart) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val asc = chart.ascendant
             Text(
-                "Planets",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 4.dp),
+                "Lagna: ${asc.signEn} ${"%.1f".format(asc.degreesInSign)}° · ${asc.nakshatra} pada ${asc.pada}",
+                style = MaterialTheme.typography.bodyMedium,
             )
+            VedicChart(chart = chart, style = AstroSettings.chartStyle, modifier = Modifier.fillMaxWidth())
+            Text(
+                "Ayanamsa ${"%.4f".format(chart.ayanamsa)}° (${AstroSettings.ayanamsa.label})",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlanetsCard(chart: Chart) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Planets", style = MaterialTheme.typography.titleMedium)
             PlanetTable(planets = chart.planets)
         }
     }

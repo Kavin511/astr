@@ -4,16 +4,26 @@ import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,6 +42,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.astroveda.app.audio.TtsReader
+import com.astroveda.app.audio.rememberTtsReader
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ReadingClient
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.UserProfile
@@ -129,6 +142,10 @@ fun ReportDetailScreen(
         factory = ReportDetailViewModelFactory(topic),
     )
 
+    // rememberTtsReader() creates one TtsReader per composition and shuts it
+    // down automatically via DisposableEffect when this screen leaves.
+    val tts = rememberTtsReader()
+
     // Trigger the fetch the first time this composable enters composition.
     LaunchedEffect(topic.id) { viewModel.fetchIfNeeded() }
 
@@ -155,7 +172,7 @@ fun ReportDetailScreen(
             )
         }
 
-        ReadingContent(state = viewModel.state, onRetry = { viewModel.retry() })
+        ReadingContent(state = viewModel.state, tts = tts, onRetry = { viewModel.retry() })
 
         ReadingDisclaimer()
     }
@@ -166,10 +183,10 @@ fun ReportDetailScreen(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ReadingContent(state: ReadingState, onRetry: () -> Unit) {
+private fun ReadingContent(state: ReadingState, tts: TtsReader, onRetry: () -> Unit) {
     when (state) {
         is ReadingState.Loading -> ReadingLoadingCard()
-        is ReadingState.Ready   -> ReadingTextCard(text = state.text)
+        is ReadingState.Ready   -> ReadingTextCard(text = state.text, tts = tts)
         is ReadingState.Error   -> ReadingErrorCard(message = state.message, onRetry = onRetry)
     }
 }
@@ -200,7 +217,7 @@ private fun ReadingLoadingCard() {
 }
 
 @Composable
-private fun ReadingTextCard(text: String) {
+private fun ReadingTextCard(text: String, tts: TtsReader) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -209,16 +226,70 @@ private fun ReadingTextCard(text: String) {
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+
+            // -- Listen / Stop control ----------------------------------------
+            ListenButton(tts = tts, text = text)
+
+            // Show a non-blocking warning when the device has no voice data for
+            // the chosen language. The user must install it from device settings.
+            if (!tts.available) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Audio isn't available for this language on your device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+
+            // -- Reading body -------------------------------------------------
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    lineHeight = 28.sp,
+                    // System font so readings render in any Indian script (brand
+                    // fonts are Latin-only).
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                ),
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        }
+    }
+}
+
+/**
+ * A [FilledTonalButton] that toggles TTS playback for [text].
+ *
+ * - Shows "Listen" (volume icon) when idle.
+ * - Shows "Stop" (stop icon) while the engine is speaking.
+ * - Reads [AstroSettings.language] directly; because that property is backed
+ *   by [androidx.compose.runtime.mutableStateOf] this composable recomposes
+ *   whenever the user changes the language in Settings.
+ */
+@Composable
+private fun ListenButton(tts: TtsReader, text: String) {
+    val language = AstroSettings.language   // Compose-observable read
+    val speaking = tts.isSpeaking
+
+    FilledTonalButton(
+        onClick = {
+            if (speaking) tts.stop() else tts.speak(text, language)
+        },
+    ) {
+        Icon(
+            imageVector = if (speaking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+            contentDescription = if (speaking) "Stop audio" else "Listen to reading",
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                lineHeight = 28.sp,
-                // System font so readings render in any Indian script (brand
-                // fonts are Latin-only).
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-            ),
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(20.dp),
+            text = if (speaking) "Stop" else "Listen",
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }
