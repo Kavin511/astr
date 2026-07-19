@@ -48,12 +48,14 @@ object AstroSettings {
     private const val KEY_AYANAMSA = "ayanamsa"
     private const val KEY_STYLE = "chart_style"
     private const val KEY_LANGUAGE = "language"
+    private const val KEY_LANG_CHOSEN = "language_chosen"
 
     private var prefs: SharedPreferences? = null
 
     private var ayanamsaState by mutableStateOf(Ayanamsa.LAHIRI)
     private var chartStyleState by mutableStateOf(ChartStyle.NORTH)
     private var languageState by mutableStateOf(Language.ENGLISH)
+    private var languageChosenState by mutableStateOf(false)
 
     /** Ayanamsa (sidereal zero-point). Changing it re-casts with a new config. */
     var ayanamsa: Ayanamsa
@@ -79,6 +81,14 @@ object AstroSettings {
             prefs?.edit()?.putString(KEY_LANGUAGE, value.name)?.apply()
         }
 
+    /** True once the user has picked a language in first-run onboarding. */
+    val languageChosen: Boolean get() = languageChosenState
+
+    fun markLanguageChosen() {
+        languageChosenState = true
+        prefs?.edit()?.putBoolean(KEY_LANG_CHOSEN, true)?.apply()
+    }
+
     /**
      * Instruction appended to AI prompts so readings/chat come back in the user's
      * language. Empty for English (the model's default). Kept here so every AI
@@ -97,6 +107,7 @@ object AstroSettings {
         p.getString(KEY_AYANAMSA, null)?.let { runCatching { ayanamsaState = Ayanamsa.valueOf(it) } }
         p.getString(KEY_STYLE, null)?.let { runCatching { chartStyleState = ChartStyle.valueOf(it) } }
         p.getString(KEY_LANGUAGE, null)?.let { runCatching { languageState = Language.valueOf(it) } }
+        languageChosenState = p.getBoolean(KEY_LANG_CHOSEN, false)
     }
 
     /** Calculation config derived from the current settings. */

@@ -1,7 +1,11 @@
 package com.astroveda.app
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
@@ -19,18 +23,24 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.ui.auth.AuthScreen
 import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.home.HomeScreen
+import com.astroveda.app.ui.language.LanguageSwitchButton
+import com.astroveda.app.ui.onboarding.OnboardingLanguageScreen
 import com.astroveda.app.ui.kundli.KundliScreen
 import com.astroveda.app.ui.match.MatchScreen
 import com.astroveda.app.ui.profile.ProfileScreen
@@ -55,7 +65,12 @@ private enum class Overlay { AUTH, WALLET, SETTINGS }
 
 @Composable
 fun MainNavigation() {
-    // First-run privacy consent gate (DPDP / Play). hasConsented is observable.
+    // First-run: choose a language before anything else (India-first).
+    if (!AstroSettings.languageChosen) {
+        OnboardingLanguageScreen(onDone = { AstroSettings.markLanguageChosen() })
+        return
+    }
+    // Then the privacy-consent gate (DPDP / Play). Both flags are observable.
     if (!ConsentStore.hasConsented) {
         ConsentScreen(onAgree = {})
         return
@@ -65,6 +80,25 @@ fun MainNavigation() {
     var overlay by remember { mutableStateOf<Overlay?>(null) }
 
     Scaffold(
+        topBar = {
+            // Slim toolbar with the wordmark and a language switcher, on the
+            // main tabs only (overlays carry their own back header).
+            if (overlay == null) {
+                Surface(color = MaterialTheme.colorScheme.surface) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("AstroVeda", style = MaterialTheme.typography.titleLarge)
+                        LanguageSwitchButton()
+                    }
+                }
+            }
+        },
         bottomBar = {
             NavigationBar {
                 Tab.entries.forEach { t ->
