@@ -2,48 +2,94 @@ package com.astroveda.app.ui.birth
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.astroveda.core.BirthInput
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.City
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
-/** Hoisted state for a [BirthEntry] form; [toBirthInput] returns null until valid. */
+/**
+ * Hoisted state for a [BirthEntry] form.
+ *
+ * Uses real [LocalDate]/[LocalTime] values (populated by Material date/time
+ * pickers) rather than free-text numbers, so an impossible date such as 31 Feb
+ * can never be constructed. [toBirthInput] returns null until the required
+ * fields (date + place) are set.
+ *
+ * Birth time is often unknown for Indian users. When [timeUnknown] is true the
+ * chart is cast for solar noon — the Moon sign, nakshatra and dasha stay usable,
+ * while ascendant/house-based details are approximate. The UI warns about this.
+ */
 class BirthEntryState {
     var name by mutableStateOf("")
-    var day by mutableStateOf("")
-    var month by mutableStateOf("")
-    var year by mutableStateOf("")
-    var hour by mutableStateOf("")
-    var minute by mutableStateOf("")
+    var date by mutableStateOf<LocalDate?>(null)
+    var time by mutableStateOf<LocalTime?>(null)
+    var timeUnknown by mutableStateOf(false)
     var city by mutableStateOf<City?>(null)
 
+    /** True when every field required to cast a chart is present. */
+    val isComplete: Boolean
+        get() = date != null && city != null && (timeUnknown || time != null)
+
     fun toBirthInput(): BirthInput? {
-        val d = day.toIntOrNull() ?: return null
-        val mo = month.toIntOrNull() ?: return null
-        val y = year.toIntOrNull() ?: return null
-        val h = hour.toIntOrNull() ?: return null
-        val mi = minute.toIntOrNull() ?: return null
+        val d = date ?: return null
         val c = city ?: return null
-        if (y !in 1900..2100 || mo !in 1..12 || d !in 1..31 || h !in 0..23 || mi !in 0..59) return null
+        // Solar-noon fallback keeps sign/nakshatra/dasha meaningful when the exact
+        // time is unknown; otherwise use the entered wall-clock time.
+        val t = if (timeUnknown) LocalTime.NOON else (time ?: return null)
         return BirthInput(
-            year = y, month = mo, day = d, hour = h, minute = mi, second = 0,
-            tz = c.tz, lat = c.lat, lon = c.lon, name = name.ifBlank { "Chart" },
+            year = d.year, month = d.monthValue, day = d.dayOfMonth,
+            hour = t.hour, minute = t.minute, second = 0,
+            tz = c.tz, lat = c.lat, lon = c.lon,
+            name = name.ifBlank { "Chart" },
         )
     }
 }
@@ -51,16 +97,22 @@ class BirthEntryState {
 @Composable
 fun rememberBirthEntryState(): BirthEntryState = remember { BirthEntryState() }
 
+private val dateFormat: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
 @Composable
 fun BirthEntry(
     state: BirthEntryState,
     title: String,
     modifier: Modifier = Modifier,
 ) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
+
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium)
 
@@ -72,71 +124,313 @@ fun BirthEntry(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text("Date of birth", style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField(state.day, { state.day = it }, "Day", Modifier.weight(1f))
-                NumberField(state.month, { state.month = it }, "Month", Modifier.weight(1f))
-                NumberField(state.year, { state.year = it }, "Year", Modifier.weight(1.4f))
+            // -- Date of birth ------------------------------------------------
+            PickerField(
+                label = "Date of birth",
+                value = state.date?.format(dateFormat),
+                placeholder = "Select date",
+                leadingIcon = Icons.Filled.CalendarMonth,
+                onClick = { showDatePicker = true },
+            )
+
+            // -- Time of birth ------------------------------------------------
+            PickerField(
+                label = "Time of birth",
+                value = when {
+                    state.timeUnknown -> "Time unknown (using noon)"
+                    else -> state.time?.let { formatTime12(it) }
+                },
+                placeholder = "Select time",
+                leadingIcon = Icons.Filled.Schedule,
+                enabled = !state.timeUnknown,
+                onClick = { showTimePicker = true },
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { state.timeUnknown = !state.timeUnknown },
+            ) {
+                Checkbox(
+                    checked = state.timeUnknown,
+                    onCheckedChange = { state.timeUnknown = it },
+                )
+                Text(
+                    "I don't know my exact birth time",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (state.timeUnknown) {
+                Text(
+                    "We'll use noon. Your Moon sign, nakshatra and life predictions " +
+                        "stay accurate — only the ascendant and house details become " +
+                        "approximate.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
-            Text("Time of birth (24h)", style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NumberField(state.hour, { state.hour = it }, "Hour", Modifier.weight(1f))
-                NumberField(state.minute, { state.minute = it }, "Min", Modifier.weight(1f))
-            }
-
+            // -- Place of birth -----------------------------------------------
             CityPicker(state)
+        }
+    }
+
+    if (showDatePicker) {
+        BirthDatePickerDialog(
+            initial = state.date,
+            onDismiss = { showDatePicker = false },
+            onConfirm = { state.date = it; showDatePicker = false },
+        )
+    }
+    if (showTimePicker) {
+        BirthTimePickerDialog(
+            initial = state.time,
+            onDismiss = { showTimePicker = false },
+            onConfirm = { state.time = it; state.timeUnknown = false; showTimePicker = false },
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Field affordance — a tappable outlined card that reads like a text field.
+// ---------------------------------------------------------------------------
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PickerField(
+    label: String,
+    value: String?,
+    placeholder: String,
+    leadingIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    OutlinedCard(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = leadingIcon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = value ?: placeholder,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (value != null) MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Date picker
+// ---------------------------------------------------------------------------
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BirthDatePickerDialog(
+    initial: LocalDate?,
+    onDismiss: () -> Unit,
+    onConfirm: (LocalDate) -> Unit,
+) {
+    val todayMillis = remember { LocalDate.now().toEpochDay() * 86_400_000L }
+    val pickerState = rememberDatePickerState(
+        initialSelectedDateMillis = initial?.let { it.toEpochDay() * 86_400_000L },
+        yearRange = 1900..LocalDate.now().year,
+        // Birth dates cannot be in the future.
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMillis
+            override fun isSelectableYear(year: Int) = year <= LocalDate.now().year
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        onConfirm(
+                            Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate(),
+                        )
+                    }
+                },
+                enabled = pickerState.selectedDateMillis != null,
+            ) { Text("OK") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    ) {
+        DatePicker(state = pickerState, colors = DatePickerDefaults.colors())
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Time picker (12-hour with AM/PM — matches how most users think of birth time)
+// ---------------------------------------------------------------------------
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BirthTimePickerDialog(
+    initial: LocalTime?,
+    onDismiss: () -> Unit,
+    onConfirm: (LocalTime) -> Unit,
+) {
+    val pickerState = rememberTimePickerState(
+        initialHour = initial?.hour ?: 12,
+        initialMinute = initial?.minute ?: 0,
+        is24Hour = false,
+    )
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(
+                    "Time of birth",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TimePicker(state = pickerState)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
+                    TextButton(onClick = onDismiss) { Text("Cancel") }
+                    TextButton(
+                        onClick = { onConfirm(LocalTime.of(pickerState.hour, pickerState.minute)) },
+                    ) { Text("OK") }
+                }
+            }
+        }
+    }
+}
+
+private fun formatTime12(t: LocalTime): String =
+    t.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
+
+// ---------------------------------------------------------------------------
+// City picker — debounced search over the bundled India atlas
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun CityPicker(state: BirthEntryState) {
+    var query by remember { mutableStateOf(state.city?.label ?: "") }
+    var results by remember { mutableStateOf<List<City>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+
+    // Debounce: only hit the atlas after the user pauses typing, and never while
+    // a city is already chosen. Runs off the main thread via Cities.search.
+    LaunchedEffect(query, state.city) {
+        if (state.city != null || query.isBlank() || query.length < 2) {
+            results = emptyList()
+            searching = false
+            return@LaunchedEffect
+        }
+        searching = true
+        kotlinx.coroutines.delay(220)
+        results = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            Cities.search(query)
+        }
+        searching = false
+    }
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = { query = it; state.city = null },
+        label = { Text("Place of birth") },
+        placeholder = { Text("City, town or village") },
+        singleLine = true,
+        leadingIcon = {
+            Icon(Icons.Filled.LocationOn, contentDescription = null)
+        },
+        trailingIcon = {
+            when {
+                state.city != null -> Icon(
+                    Icons.Filled.Check,
+                    contentDescription = "Selected",
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                query.isNotBlank() -> TextButton(onClick = { query = ""; state.city = null }) {
+                    Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                }
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
+
+    if (state.city == null && query.length >= 2) {
+        Card(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            when {
+                searching -> ResultHint("Searching…")
+                results.isEmpty() -> ResultHint("No matching place found. Try a nearby larger town.")
+                else -> Column {
+                    results.forEach { c ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    state.city = c
+                                    query = c.label
+                                }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                        ) {
+                            Text(c.name, style = MaterialTheme.typography.bodyLarge)
+                            if (c.state.isNotBlank()) {
+                                Text(
+                                    c.state,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun NumberField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { new -> onValueChange(new.filter { it.isDigit() }) },
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun CityPicker(state: BirthEntryState) {
-    var query by remember { mutableStateOf(state.city?.label ?: "") }
-    var showList by remember { mutableStateOf(false) }
-
-    OutlinedTextField(
-        value = query,
-        onValueChange = { query = it; state.city = null; showList = true },
-        label = { Text("Place of birth") },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-
-    if (showList && state.city == null && query.isNotBlank()) {
-        val results = Cities.search(query)
-        Column {
-            results.forEach { c ->
-                Text(
-                    text = c.label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            state.city = c
-                            query = c.label
-                            showList = false
-                        }
-                        .padding(vertical = 10.dp, horizontal = 4.dp),
-                )
-            }
-        }
+private fun ResultHint(text: String) {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.Normal,
+        )
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,8 +66,21 @@ import kotlinx.coroutines.withContext
  * background dispatcher, matching [KundliViewModel.cast] precedent.
  */
 @Composable
-fun ReportsScreen(modifier: Modifier = Modifier) {
+fun ReportsScreen(
+    modifier: Modifier = Modifier,
+    initialTopic: ReadingTopic? = null,
+    onConsumeInitialTopic: () -> Unit = {},
+) {
     var openTopic by remember { mutableStateOf<ReadingTopic?>(null) }
+
+    // Deep-link: when the caller (e.g. the Home daily-horoscope card) requests a
+    // topic, open it once and clear the request so back-navigation returns here.
+    LaunchedEffect(initialTopic) {
+        if (initialTopic != null) {
+            openTopic = initialTopic
+            onConsumeInitialTopic()
+        }
+    }
 
     // When a topic is selected, hand off to the detail screen and bail out.
     openTopic?.let { topic ->

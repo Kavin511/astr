@@ -1,6 +1,7 @@
 package com.astroveda.app.data
 
 import android.util.Log
+import com.astroveda.app.BuildConfig
 import com.astroveda.core.Chart
 import com.astroveda.core.ChartInsights
 import com.astroveda.core.VimshottariDasha
@@ -8,6 +9,18 @@ import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.GenerativeBackend
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.TextStyle
+import java.util.Locale
+
+/**
+ * Thrown when a reading cannot be produced (model not configured, network error,
+ * empty response). Carries a user-safe [message] so the UI can show it directly
+ * and offer "Try again". Debug builds fall back to [MockAstroContent] instead of
+ * throwing, so the full UX is testable without a live backend.
+ */
+class ReadingUnavailable(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Topic catalogue
@@ -152,13 +165,11 @@ enum class ReadingTopic(
  * Firebase AI Logic; chart-specific factors are extracted by [ChartInsights] and
  * embedded verbatim in the prompt so the model cannot hallucinate chart details.
  *
- * Mirrors [PredictionClient]: same Firebase initialisation pattern, same log-tag
- * convention, same guard/catch strategy, same honest-AI framing in the system
- * instruction.
- *
  * SETUP: Firebase must be configured (google-services.json + Firebase AI Logic
- * enabled) before real readings are returned. Without it, [generate] returns a
- * friendly placeholder message rather than crashing.
+ * enabled) before real readings are returned. In release builds [generate]
+ * throws [ReadingUnavailable] on any failure so the UI can offer "Try again";
+ * in debug builds it falls back to [MockAstroContent] so the UX is testable
+ * without a live backend.
  *
  * Topics that include dasha/transit factors in the prompt:
  *   - All HOROSCOPE topics (TODAY, WEEK, MONTH, YEAR): dasha + transit factors.
@@ -185,27 +196,34 @@ class ReadingClient(private val modelName: String = DEFAULT_MODEL) {
             Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(modelName)
         } catch (t: Throwable) {
             Log.e(TAG, "model init failed", t)
-            return NOT_CONFIGURED_MESSAGE
+            if (BuildConfig.DEBUG) return MockAstroContent.reading(topic, chart)
+            throw ReadingUnavailable(
+                "AI readings aren't available yet. Please try again shortly.", t,
+            )
         }
 
         val prompt = buildPrompt(topic, chart)
         Log.i(TAG, "reading request: topic=${topic.id}, prompt=${prompt.length} chars")
 
-        return try {
-            val response = model.generateContent(prompt)
-            val text = response.text?.trim().orEmpty()
-            if (text.isEmpty()) {
-                Log.w(TAG, "Gemini returned empty text for topic=${topic.id}")
-                "Your reading couldn't be prepared right now — please try again in a moment."
-            } else {
-                text
-            }
+        val text = try {
+            model.generateContent(prompt).text?.trim().orEmpty()
         } catch (t: Throwable) {
             Log.e(TAG, "reading generation failed for topic=${topic.id}", t)
-            "Could not fetch your ${topic.title.lowercase()} reading: " +
-                "${t.message ?: "an unexpected error occurred."}. " +
-                "Please check your connection and try again."
+            if (BuildConfig.DEBUG) return MockAstroContent.reading(topic, chart)
+            throw ReadingUnavailable(
+                "Could not fetch your ${topic.title.lowercase()} reading. " +
+                    "Please check your connection and try again.", t,
+            )
         }
+
+        if (text.isEmpty()) {
+            Log.w(TAG, "Gemini returned empty text for topic=${topic.id}")
+            if (BuildConfig.DEBUG) return MockAstroContent.reading(topic, chart)
+            throw ReadingUnavailable(
+                "Your reading couldn't be prepared right now — please try again.",
+            )
+        }
+        return text
     }
 
     // -------------------------------------------------------------------------
@@ -224,6 +242,17 @@ class ReadingClient(private val modelName: String = DEFAULT_MODEL) {
         append("ASTROLOGICAL FACTORS FOR THIS READING:\n")
         append(ChartInsights.factorsFor(chart, topic.id))
         append("\n")
+
+        // Horoscope topics are time-sensitive: anchor them to today's actual date
+        // so "Today", "This Week", etc. read differently across the calendar and
+        // don't collapse into one generic dasha-only outlook.
+        if (topic.group == ReadingGroup.HOROSCOPE) {
+            val today = LocalDate.now(ZoneId.of("Asia/Kolkata"))
+            val dayName = today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+            val month = today.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+            append("CURRENT DATE: $dayName, ${today.dayOfMonth} $month ${today.year}.\n")
+            append("Write specifically for this ${horoscopePeriod(topic)}, not a generic outlook.\n")
+        }
 
         // Horoscope and dosha-period topics also receive dasha / transit context.
         if (topic.needsDashaTransitContext()) {
@@ -311,10 +340,16 @@ class ReadingClient(private val modelName: String = DEFAULT_MODEL) {
     companion object {
         const val DEFAULT_MODEL = "gemini-flash-latest"
         private const val TAG = "AstroReading"
-        private const val NOT_CONFIGURED_MESSAGE =
-            "AI readings aren't available yet — Firebase needs to be configured " +
-            "(see FIREBASE_SETUP.md). Your dasha and chart factors are shown above."
     }
+}
+
+/** Human phrase for the horoscope window, used in the date-anchored prompt. */
+private fun horoscopePeriod(topic: ReadingTopic): String = when (topic) {
+    ReadingTopic.TODAY -> "day"
+    ReadingTopic.WEEK -> "week"
+    ReadingTopic.MONTH -> "month"
+    ReadingTopic.YEAR -> "year"
+    else -> "period"
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -59,6 +59,28 @@ object ProfileStore {
         }
     }
 
+    /**
+     * Wipe the persisted birth details. Called by account deletion so the on-disk
+     * copy in DataStore is removed even after the in-memory [UserProfile] is
+     * cleared. Fire-and-forget on the IO scope; safe if [init] was never called.
+     */
+    fun clear() {
+        if (!::appContext.isInitialized) return
+        scope.launch {
+            appContext.dataStore.edit { it.clear() }
+        }
+    }
+
+    /**
+     * Like [clear] but suspends until the on-disk wipe is committed. Used by
+     * account deletion so we never report success while birth details could
+     * still be flushed to disk if the process is killed.
+     */
+    suspend fun clearAndAwait() {
+        if (!::appContext.isInitialized) return
+        appContext.dataStore.edit { it.clear() }
+    }
+
     private suspend fun restore() {
         val p = appContext.dataStore.data.first()
         val year = p[K_YEAR] ?: return  // nothing saved yet

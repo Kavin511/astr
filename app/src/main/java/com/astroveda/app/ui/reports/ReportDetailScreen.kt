@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.reports
 
+import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,7 +48,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.app.audio.TtsReader
 import com.astroveda.app.audio.rememberTtsReader
+import androidx.compose.ui.platform.LocalContext
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.ReadingCache
 import com.astroveda.app.data.ReadingClient
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.UserProfile
@@ -81,9 +87,9 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
     private val client = ReadingClient()
 
     /**
-     * Triggers the reading fetch exactly once.  Subsequent calls are no-ops
-     * because [state] will already be [ReadingState.Ready] or
-     * [ReadingState.Error].
+     * Triggers the reading fetch exactly once. Serves a persisted reading from
+     * [ReadingCache] instantly when present (no network call, survives rotation
+     * and back-navigation); otherwise generates once and caches the result.
      */
     fun fetchIfNeeded() {
         if (state !is ReadingState.Loading) return
@@ -91,10 +97,15 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
             state = ReadingState.Error("Birth details are required to generate this reading.")
             return
         }
+        val key = ReadingCache.key(topic, chart, AstroSettings.language)
+        ReadingCache.get(key)?.let {
+            state = ReadingState.Ready(it)
+            return
+        }
         viewModelScope.launch {
             val result = runCatching { client.generate(topic, chart) }
             state = result.fold(
-                onSuccess = { ReadingState.Ready(it) },
+                onSuccess = { ReadingCache.put(key, it); ReadingState.Ready(it) },
                 onFailure = {
                     Log.e("ReportDetail", "generate() threw for ${topic.id}", it)
                     ReadingState.Error(it.message ?: "Something went wrong. Please try again.")
@@ -104,6 +115,14 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
     }
 
     fun retry() {
+        state = ReadingState.Loading
+        fetchIfNeeded()
+    }
+
+    /** Discards the cached reading and generates a fresh one on demand. */
+    fun regenerate() {
+        val chart = UserProfile.chart ?: return
+        ReadingCache.remove(ReadingCache.key(topic, chart, AstroSettings.language))
         state = ReadingState.Loading
         fetchIfNeeded()
     }
@@ -172,7 +191,13 @@ fun ReportDetailScreen(
             )
         }
 
-        ReadingContent(state = viewModel.state, tts = tts, onRetry = { viewModel.retry() })
+        ReadingContent(
+            state = viewModel.state,
+            tts = tts,
+            topicTitle = topic.title,
+            onRetry = { viewModel.retry() },
+            onRegenerate = { viewModel.regenerate() },
+        )
 
         ReadingDisclaimer()
     }
@@ -183,10 +208,21 @@ fun ReportDetailScreen(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ReadingContent(state: ReadingState, tts: TtsReader, onRetry: () -> Unit) {
+private fun ReadingContent(
+    state: ReadingState,
+    tts: TtsReader,
+    topicTitle: String,
+    onRetry: () -> Unit,
+    onRegenerate: () -> Unit,
+) {
     when (state) {
         is ReadingState.Loading -> ReadingLoadingCard()
-        is ReadingState.Ready   -> ReadingTextCard(text = state.text, tts = tts)
+        is ReadingState.Ready   -> ReadingTextCard(
+            text = state.text,
+            tts = tts,
+            topicTitle = topicTitle,
+            onRegenerate = onRegenerate,
+        )
         is ReadingState.Error   -> ReadingErrorCard(message = state.message, onRetry = onRetry)
     }
 }
@@ -217,7 +253,13 @@ private fun ReadingLoadingCard() {
 }
 
 @Composable
-private fun ReadingTextCard(text: String, tts: TtsReader) {
+private fun ReadingTextCard(
+    text: String,
+    tts: TtsReader,
+    topicTitle: String,
+    onRegenerate: () -> Unit,
+) {
+    val context = LocalContext.current
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -228,8 +270,37 @@ private fun ReadingTextCard(text: String, tts: TtsReader) {
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
 
-            // -- Listen / Stop control ----------------------------------------
-            ListenButton(tts = tts, text = text)
+            // -- Action row: Listen · Share · Regenerate ----------------------
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ListenButton(tts = tts, text = text)
+                IconButton(onClick = {
+                    val share = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "$topicTitle — my reading from AstroVeda:\n\n$text",
+                        )
+                    }
+                    context.startActivity(Intent.createChooser(share, "Share reading"))
+                }) {
+                    Icon(
+                        imageVector = Icons.Filled.Share,
+                        contentDescription = "Share reading",
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                IconButton(onClick = onRegenerate) {
+                    Icon(
+                        imageVector = Icons.Filled.Refresh,
+                        contentDescription = "Regenerate reading",
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
 
             // Show a non-blocking warning when the device has no voice data for
             // the chosen language. The user must install it from device settings.

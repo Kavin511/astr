@@ -43,10 +43,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.Icon
 import com.astroveda.app.data.Persona
 import com.astroveda.app.data.Personas
+import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.data.UserProfile
 import com.astroveda.app.ui.chat.ChatScreen
 import com.astroveda.app.ui.persona.PersonaDetailScreen
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 // Green "online" indicator — kept as a named constant so availability rows across
 // the discovery card and the detail screen share the exact same accent.
@@ -60,6 +69,7 @@ private val ScreenGutter = 12.dp
 fun HomeScreen(
     modifier: Modifier = Modifier,
     onOpenWallet: () -> Unit = {},
+    onOpenReadings: (ReadingTopic?) -> Unit = {},
 ) {
     var category by rememberSaveable { mutableStateOf("All") }
     var chatWith by remember { mutableStateOf<Persona?>(null) }
@@ -145,9 +155,79 @@ fun HomeScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "daily_horoscope") {
+                val hasChart = UserProfile.chart != null
+                DailyHoroscopeCard(
+                    hasChart = hasChart,
+                    onClick = { onOpenReadings(if (hasChart) ReadingTopic.TODAY else null) },
+                )
+            }
             items(personas, key = { it.id }) { p ->
                 PersonaCard(p, onOpen = { detail = p }, onChat = { chatWith = p })
             }
+        }
+    }
+}
+
+/**
+ * The daily-habit hook: a warm, always-present card inviting the user to read
+ * today's horoscope. Tapping deep-links into the TODAY reading (or, if no birth
+ * chart exists yet, into the readings tab to add birth details). This is the
+ * free surface that gives users a reason to open the app every morning.
+ */
+@Composable
+private fun DailyHoroscopeCard(hasChart: Boolean, onClick: () -> Unit) {
+    val today = remember {
+        LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH))
+    }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.WbSunny,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Today's horoscope",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    if (hasChart) today else "Add your birth details to unlock your daily reading",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
     }
 }
