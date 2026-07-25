@@ -108,14 +108,14 @@ fun HomeScreen(
                 .padding(top = 8.dp, bottom = 16.dp),
         ) {
             Text(
-                "Talk to an astrologer",
+                com.astroveda.app.ui.strings().homeTitle,
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                "Warm, honest guidance — in your language.",
+                com.astroveda.app.ui.strings().homeSubtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -211,14 +211,14 @@ private fun DailyHoroscopeCard(hasChart: Boolean, onClick: () -> Unit) {
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    "Today's horoscope",
+                    com.astroveda.app.ui.strings().todaysHoroscope,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    if (hasChart) today else "Add your birth details to unlock your daily reading",
+                    if (hasChart) today else com.astroveda.app.ui.strings().addBirthToUnlock,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )

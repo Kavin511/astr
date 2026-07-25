@@ -144,14 +144,10 @@ fun AuthScreen(
             .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        onBack?.let {
-            TextButton(onClick = it, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("← Back")
-            }
-        }
+        onBack?.let { com.astroveda.app.ui.BackButton(onBack = it) }
 
         Text(
-            text = "Sign in",
+            text = com.astroveda.app.ui.strings().signIn,
             style = MaterialTheme.typography.headlineMedium,
         )
 

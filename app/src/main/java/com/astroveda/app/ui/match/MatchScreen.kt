@@ -83,7 +83,7 @@ fun MatchScreen(
     ) {
         // Screen header — mirrors HomeScreen tone.
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Kundli Matching", style = MaterialTheme.typography.headlineMedium)
+            Text(com.astroveda.app.ui.strings().matchTitle, style = MaterialTheme.typography.headlineMedium)
             Text(
                 "Ashtakoota Guna Milan · Mangal Dosha check",
                 style = MaterialTheme.typography.bodyMedium,

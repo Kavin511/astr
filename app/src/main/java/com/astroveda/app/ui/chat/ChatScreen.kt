@@ -241,12 +241,7 @@ private fun ChatHeader(persona: Persona, onBack: () -> Unit) {
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Back affordance — plain TextButton to avoid experimental
-                // TopAppBar opt-in (matches PersonaDetailScreen).
-                TextButton(
-                    onClick = onBack,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("← Back") }
+                com.astroveda.app.ui.BackButton(onBack = onBack)
 
                 Spacer(Modifier.width(4.dp))
                 PersonaAvatar(persona = persona, size = 40.dp)

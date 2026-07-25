@@ -50,8 +50,8 @@ fun SettingsScreen(
             .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        onBack?.let { TextButton(onClick = it) { Text("← Back") } }
-        Text("Settings", style = MaterialTheme.typography.headlineMedium)
+        onBack?.let { com.astroveda.app.ui.BackButton(onBack = it) }
+        Text(com.astroveda.app.ui.strings().settings, style = MaterialTheme.typography.headlineMedium)
 
         LanguageCard()
 

@@ -175,9 +175,7 @@ fun ReportDetailScreen(
             .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TextButton(onClick = onBack) {
-            Text("← Back", style = MaterialTheme.typography.labelLarge)
-        }
+        com.astroveda.app.ui.BackButton(onBack = onBack)
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(

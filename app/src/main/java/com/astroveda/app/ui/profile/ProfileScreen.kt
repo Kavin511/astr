@@ -67,7 +67,8 @@ fun ProfileScreen(
             .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Profile", style = MaterialTheme.typography.headlineMedium)
+        val s = com.astroveda.app.ui.strings()
+        Text(s.profileTitle, style = MaterialTheme.typography.headlineMedium)
 
         // -- Account ------------------------------------------------------
         val signedIn = AuthManager.isSignedIn
@@ -88,10 +89,10 @@ fun ProfileScreen(
 
         if (signedIn) {
             OutlinedButton(onClick = { AuthManager.signOut() }, modifier = Modifier.fillMaxWidth()) {
-                Text("Sign out")
+                Text(s.signOut)
             }
         } else {
-            Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth()) { Text("Sign in") }
+            Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth()) { Text(s.signIn) }
         }
 
         // -- Wallet -------------------------------------------------------
