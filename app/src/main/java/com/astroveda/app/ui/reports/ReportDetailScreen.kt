@@ -98,7 +98,16 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
             val transit = if (topic.needsTransit()) {
                 runCatching { TransitProvider.current() }.getOrNull()
             } else null
-            VedicInterpreter.interpret(chart, topic.id, transit).text()
+            // Current age from the saved birth date makes readings life-stage aware.
+            val age = UserProfile.birth?.let { b ->
+                runCatching {
+                    java.time.Period.between(
+                        java.time.LocalDate.of(b.year, b.month, b.day),
+                        java.time.LocalDate.now(),
+                    ).years
+                }.getOrNull()?.takeIf { it in 0..120 }
+            }
+            VedicInterpreter.interpret(chart, topic.id, transit, age).text()
         }.fold(
             onSuccess = { ReadingState.Ready(it) },
             onFailure = {
