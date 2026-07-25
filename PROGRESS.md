@@ -33,6 +33,11 @@ Three parallel audits ran over the engine, the readings flow, and chat/wallet/au
 
 - The Kundli page now **leads with a "Predictions" tab** (default), showing your Life predictions (Personality, Career, Love, Marriage, Wealth, Health, Family, Education, Remedies) and Chart Highlights (Dasha, Sade Sati, Mangal Dosha) as cards right under the chart basics. Tapping any one opens the full reading, grounded in the chart above. Chart/Planets/Dasha/Divisional tabs follow. **Verified on device** (Personality opened, chart-grounded).
 
+## Iteration 4 — UI fixes (your feedback) [committed d955492]
+- **Back arrow now clearly visible** — a shared `BackButton` with a Material `ArrowBack` icon in the accent colour, replacing the faint "← Back" glyph, across all sub-screens.
+- **Modern toolbar** — replaced the always-pinned bar with a Material3 `TopAppBar` that collapses on scroll (`enterAlwaysScrollBehavior`).
+- **Language switch now takes effect** — added a Compose-native localization layer (`ui/Strings.kt`) driven by the observable language setting, so the chrome changes **instantly** on switch (no restart, no theme risk). Wired nav bar, screen headers, birth form, Kundli tabs, common actions. English + Hindi verified live on device; remaining 9 Indian languages being filled in. (Reading *content* — topic titles, persona data — still English pending content localization.)
+
 ## Iteration 3 — Chat conversion
 - **Starter-prompt chips** on the empty chat state ("What does my career hold this year?", etc.) — one tap to begin, lifts first-message conversion into the paid chat. Verified on device.
 
