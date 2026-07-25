@@ -7,7 +7,6 @@ import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.ProfileStore
-import com.astroveda.app.data.ReadingCache
 import com.astroveda.app.data.Wallet
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
@@ -22,7 +21,6 @@ class AstrApp : Application() {
         AstroSettings.init(this) // restore ayanamsa / chart-style preferences
         ConsentStore.init(this)  // restore privacy-consent flag
         Wallet.init(this)        // restore wallet balance + free-minute usage
-        ReadingCache.init(this)  // persistent cache for generated AI readings
         AuthManager.init()       // attach the Firebase auth-state listener
         installAppCheck()
     }
