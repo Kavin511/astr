@@ -106,18 +106,19 @@ fun ReportsScreen(
         if (chart == null) {
             BirthOnboardingSection()
         } else {
+            val s = com.astroveda.app.ui.strings()
             ReadingSection(
-                label = "Horoscope",
+                label = s.secHoroscope,
                 topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HOROSCOPE },
                 onTopicClick = { openTopic = it },
             )
             ReadingSection(
-                label = "Your life",
+                label = s.secYourLife,
                 topics = ReadingTopic.entries.filter { it.group == ReadingGroup.LIFE },
                 onTopicClick = { openTopic = it },
             )
             ReadingSection(
-                label = "Highlights",
+                label = s.secHighlights,
                 topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HIGHLIGHTS },
                 onTopicClick = { openTopic = it },
             )
@@ -132,10 +133,11 @@ fun ReportsScreen(
 
 @Composable
 private fun ReportsHeader() {
+    val s = com.astroveda.app.ui.strings()
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Your readings", style = MaterialTheme.typography.headlineMedium)
+        Text(s.readingsTitle, style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Personalised guidance drawn from your Vedic birth chart.",
+            s.readingsSubtitle,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

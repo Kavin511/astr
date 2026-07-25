@@ -103,10 +103,11 @@ fun KundliScreen(
             .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        val s = com.astroveda.app.ui.strings()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Kundli", style = MaterialTheme.typography.headlineMedium)
+            Text(s.kundliTitle, style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Your Vedic birth chart, in detail.",
+                s.kundliSubtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -114,12 +115,12 @@ fun KundliScreen(
 
         if (chart != null && !showForm) {
             // -- Result: basics hero + tabbed detail ------------------------
-            TextButton(onClick = { showForm = true }) { Text("✎  Edit birth details") }
+            TextButton(onClick = { showForm = true }) { Text("✎  ${s.editBirthDetails}") }
             BasicsCard(chart)
             KundliTabs(chart, onOpenReading = { openReading = it })
         } else {
             // -- Birth-details form -----------------------------------------
-            BirthEntry(state = state, title = "Birth details")
+            BirthEntry(state = state, title = s.birthDetails)
 
             val birth = state.toBirthInput()
             Button(
@@ -133,11 +134,11 @@ fun KundliScreen(
                 ),
                 contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
             ) {
-                Text("Cast Kundli", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(s.castKundli, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             viewModel.error?.let { ErrorCard(it) }
             if (chart != null) {
-                TextButton(onClick = { showForm = false }) { Text("← Back to chart") }
+                com.astroveda.app.ui.BackButton(onBack = { showForm = false })
             }
         }
     }
@@ -160,7 +161,7 @@ private fun BasicsCard(chart: Chart) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("Your basics", style = MaterialTheme.typography.titleMedium)
+            Text(com.astroveda.app.ui.strings().yourBasics, style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BasicItem("Ascendant (Lagna)", asc.signEn, Modifier.weight(1f))
                 BasicItem("Moon sign (Rashi)", moon?.signEn ?: "—", Modifier.weight(1f))
@@ -205,6 +206,7 @@ private enum class KundliTab(val label: String) {
 
 @Composable
 private fun KundliTabs(chart: Chart, onOpenReading: (ReadingTopic) -> Unit) {
+    val s = com.astroveda.app.ui.strings()
     // Predictions lead — most consumers want the interpretation first; the raw
     // chart, planets, dasha and vargas follow for those who want the detail.
     var tab by remember { mutableStateOf(KundliTab.PREDICTIONS) }
@@ -213,10 +215,17 @@ private fun KundliTabs(chart: Chart, onOpenReading: (ReadingTopic) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         KundliTab.entries.forEach { t ->
+            val tabLabel = when (t) {
+                KundliTab.PREDICTIONS -> s.tabPredictions
+                KundliTab.CHART -> s.tabChart
+                KundliTab.PLANETS -> s.tabPlanets
+                KundliTab.DASHA -> s.tabDasha
+                KundliTab.VARGAS -> s.tabDivisional
+            }
             FilterChip(
                 selected = tab == t,
                 onClick = { tab = t },
-                label = { Text(t.label) },
+                label = { Text(tabLabel) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
@@ -242,14 +251,15 @@ private fun KundliTabs(chart: Chart, onOpenReading: (ReadingTopic) -> Unit) {
 
 @Composable
 private fun PredictionsTab(onOpenReading: (ReadingTopic) -> Unit) {
+    val s = com.astroveda.app.ui.strings()
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         PredictionGroup(
-            label = "Life predictions",
+            label = s.lifePredictions,
             topics = ReadingTopic.entries.filter { it.group == ReadingGroup.LIFE },
             onOpenReading = onOpenReading,
         )
         PredictionGroup(
-            label = "Chart highlights",
+            label = s.chartHighlights,
             topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HIGHLIGHTS },
             onOpenReading = onOpenReading,
         )

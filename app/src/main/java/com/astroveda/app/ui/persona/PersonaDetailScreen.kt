@@ -58,7 +58,7 @@ fun PersonaDetailScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onBack) { Text("← Back") }
+            com.astroveda.app.ui.BackButton(onBack = onBack)
         }
 
         Column(

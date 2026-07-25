@@ -17,14 +17,16 @@ import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +35,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.ui.AppStrings
+import com.astroveda.app.ui.strings
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.ReadingTopic
@@ -50,20 +55,29 @@ import com.astroveda.app.ui.settings.SettingsScreen
 import com.astroveda.app.ui.wallet.WalletScreen
 
 private enum class Tab(
-    val label: String,
     val selectedIcon: ImageVector,
     val icon: ImageVector,
 ) {
-    HOME("Astrologers", Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
-    REPORTS("Readings", Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
-    MATCH("Match", Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
-    KUNDLI("Kundli", Icons.Filled.GridView, Icons.Outlined.GridView),
-    PROFILE("Profile", Icons.Filled.Person, Icons.Outlined.Person),
+    HOME(Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
+    REPORTS(Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
+    MATCH(Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
+    KUNDLI(Icons.Filled.GridView, Icons.Outlined.GridView),
+    PROFILE(Icons.Filled.Person, Icons.Outlined.Person),
+}
+
+/** Localized bottom-nav label for [tab]. */
+private fun Tab.label(s: AppStrings): String = when (this) {
+    Tab.HOME -> s.navAstrologers
+    Tab.REPORTS -> s.navReadings
+    Tab.MATCH -> s.navMatch
+    Tab.KUNDLI -> s.navKundli
+    Tab.PROFILE -> s.navProfile
 }
 
 /** Full-screen sub-destinations reached from Profile / a paywall. */
 private enum class Overlay { AUTH, WALLET, SETTINGS }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainNavigation() {
     // First-run: choose a language before anything else (India-first).
@@ -77,30 +91,33 @@ fun MainNavigation() {
         return
     }
 
+    val s = strings()
     var tab by remember { mutableStateOf(Tab.HOME) }
     var overlay by remember { mutableStateOf<Overlay?>(null) }
     // When set, the Readings tab opens straight into this topic (used by the
     // Home daily-horoscope card to deep-link into today's reading).
     var pendingReadingTopic by remember { mutableStateOf<ReadingTopic?>(null) }
 
+    // Modern collapsing top bar: it scrolls away as the user scrolls content
+    // down and returns on scroll up, instead of staying permanently pinned.
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     Scaffold(
+        modifier = if (overlay == null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+                   else Modifier,
         topBar = {
-            // Slim toolbar with the wordmark and a language switcher, on the
-            // main tabs only (overlays carry their own back header).
+            // Wordmark + language switcher on the main tabs only (overlays carry
+            // their own back header). Collapses on scroll via scrollBehavior.
             if (overlay == null) {
-                Surface(color = MaterialTheme.colorScheme.surface) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("AstroVeda", style = MaterialTheme.typography.titleLarge)
-                        LanguageSwitchButton()
-                    }
-                }
+                TopAppBar(
+                    title = { Text("AstroVeda", style = MaterialTheme.typography.titleLarge) },
+                    actions = { LanguageSwitchButton() },
+                    scrollBehavior = scrollBehavior,
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                    ),
+                )
             }
         },
         bottomBar = {
@@ -113,10 +130,10 @@ fun MainNavigation() {
                         icon = {
                             Icon(
                                 imageVector = if (selected) t.selectedIcon else t.icon,
-                                contentDescription = t.label,
+                                contentDescription = t.label(s),
                             )
                         },
-                        label = { Text(t.label) },
+                        label = { Text(t.label(s)) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             indicatorColor = MaterialTheme.colorScheme.primaryContainer,

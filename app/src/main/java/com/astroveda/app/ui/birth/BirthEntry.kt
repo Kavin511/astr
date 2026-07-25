@@ -108,6 +108,7 @@ fun BirthEntry(
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
+    val s = com.astroveda.app.ui.strings()
 
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -119,28 +120,28 @@ fun BirthEntry(
             OutlinedTextField(
                 value = state.name,
                 onValueChange = { state.name = it },
-                label = { Text("Name (optional)") },
+                label = { Text(s.nameOptional) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             // -- Date of birth ------------------------------------------------
             PickerField(
-                label = "Date of birth",
+                label = s.dateOfBirth,
                 value = state.date?.format(dateFormat),
-                placeholder = "Select date",
+                placeholder = s.selectDate,
                 leadingIcon = Icons.Filled.CalendarMonth,
                 onClick = { showDatePicker = true },
             )
 
             // -- Time of birth ------------------------------------------------
             PickerField(
-                label = "Time of birth",
+                label = s.timeOfBirth,
                 value = when {
                     state.timeUnknown -> "Time unknown (using noon)"
                     else -> state.time?.let { formatTime12(it) }
                 },
-                placeholder = "Select time",
+                placeholder = s.selectTime,
                 leadingIcon = Icons.Filled.Schedule,
                 enabled = !state.timeUnknown,
                 onClick = { showTimePicker = true },
@@ -156,7 +157,7 @@ fun BirthEntry(
                     onCheckedChange = { state.timeUnknown = it },
                 )
                 Text(
-                    "I don't know my exact birth time",
+                    s.dontKnowTime,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -361,7 +362,7 @@ private fun CityPicker(state: BirthEntryState) {
     OutlinedTextField(
         value = query,
         onValueChange = { query = it; state.city = null },
-        label = { Text("Place of birth") },
+        label = { Text(com.astroveda.app.ui.strings().placeOfBirth) },
         placeholder = { Text("City, town or village") },
         singleLine = true,
         leadingIcon = {

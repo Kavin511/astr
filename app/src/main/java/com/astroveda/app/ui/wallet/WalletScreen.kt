@@ -88,9 +88,9 @@ fun WalletScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Back navigation — matches SettingsScreen/ProfileScreen convention.
-            onBack?.let { TextButton(onClick = it) { Text("← Back") } }
+            onBack?.let { com.astroveda.app.ui.BackButton(onBack = it) }
 
-            Text("Wallet", style = MaterialTheme.typography.headlineMedium)
+            Text(com.astroveda.app.ui.strings().wallet, style = MaterialTheme.typography.headlineMedium)
 
             // --- Balance card ------------------------------------------------
             BalanceCard()
