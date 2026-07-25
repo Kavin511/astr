@@ -92,6 +92,20 @@ object Wallet {
         prefs?.edit()?.putInt(KEY_BALANCE_PAISE, _balancePaise)?.apply()
     }
 
+    /**
+     * Reset the wallet to a pristine state: zero balance and cleared free-minute
+     * ledger for every persona. Used by account deletion (Google Play policy
+     * requires that in-app deletion also wipes locally-stored user data).
+     *
+     * Persists immediately so the reset survives process death.
+     */
+    fun reset() {
+        _balancePaise = 0
+        // Clear every key in the wallet prefs — balance and every
+        // KEY_FREE_SECONDS_PREFIX + personaId entry in one commit.
+        prefs?.edit()?.clear()?.apply()
+    }
+
     // --- Free-minute tracking ------------------------------------------------
 
     /**

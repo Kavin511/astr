@@ -1,9 +1,11 @@
 package com.astroveda.app.data
 
 import android.util.Log
+import com.astroveda.app.BuildConfig
 import com.google.firebase.Firebase
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.ai
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -30,6 +32,10 @@ class GeminiChatClient(private val modelName: String = DEFAULT_MODEL) {
             Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(modelName)
         } catch (t: Throwable) {
             Log.e(TAG, "model init failed", t)
+            if (BuildConfig.DEBUG) {
+                emitMockReply(messages, chartSummary)
+                return@flow
+            }
             emit(ChatEvent.Failed("AI isn't configured yet — add Firebase (see FIREBASE_SETUP.md)."))
             return@flow
         }
@@ -44,8 +50,32 @@ class GeminiChatClient(private val modelName: String = DEFAULT_MODEL) {
             emit(ChatEvent.Done)
         } catch (t: Throwable) {
             Log.e(TAG, "stream failed", t)
+            if (BuildConfig.DEBUG) {
+                emitMockReply(messages, chartSummary)
+                return@flow
+            }
             emit(ChatEvent.Failed(t.message ?: "The astrologer ran into an error."))
         }
+    }
+
+    /**
+     * Debug-only: streams a plausible reply word-by-word so the chat UX (typing
+     * indicator, auto-scroll, metering) is testable without a live backend.
+     * Never invoked in release builds.
+     */
+    private suspend fun kotlinx.coroutines.flow.FlowCollector<ChatEvent>.emitMockReply(
+        messages: List<ChatMessage>,
+        chartSummary: String?,
+    ) {
+        val reply = MockAstroContent.chatReply(
+            userMessage = messages.lastOrNull()?.content.orEmpty(),
+            hasChart = !chartSummary.isNullOrBlank(),
+        )
+        for (word in reply.split(" ")) {
+            emit(ChatEvent.Delta("$word "))
+            delay(35)
+        }
+        emit(ChatEvent.Done)
     }
 
     private fun buildPrompt(

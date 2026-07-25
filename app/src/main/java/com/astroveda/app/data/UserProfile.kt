@@ -34,6 +34,16 @@ object UserProfile {
         this.chart = chart
     }
 
+    /**
+     * Forget the current chart and birth details. Used by account deletion —
+     * the in-memory state is dropped here and the persisted copy in DataStore
+     * is cleared via [ProfileStore.clear].
+     */
+    fun clear() {
+        this.birth = null
+        this.chart = null
+    }
+
     /** A compact chart summary for the AI prompt, or null if no chart is set. */
     fun chartSummary(): String? {
         val c = chart ?: return null

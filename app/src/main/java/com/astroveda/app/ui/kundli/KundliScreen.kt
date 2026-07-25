@@ -19,9 +19,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,9 +50,12 @@ import com.astroveda.core.Placement
 import com.astroveda.core.VimshottariDasha
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.ReadingGroup
+import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 import com.astroveda.app.ui.chart.VedicChart
+import com.astroveda.app.ui.reports.ReportDetailScreen
 import java.time.Instant
 
 class KundliViewModel : ViewModel() {
@@ -81,6 +87,14 @@ fun KundliScreen(
     val state = rememberBirthEntryState()
     val chart = viewModel.chart
     var showForm by remember { mutableStateOf(chart == null) }
+    var openReading by remember { mutableStateOf<ReadingTopic?>(null) }
+
+    // A prediction was tapped — hand off to the full reading detail (which owns
+    // its own generation, caching, audio and share), then return here on back.
+    openReading?.let { topic ->
+        ReportDetailScreen(topic = topic, onBack = { openReading = null }, modifier = modifier)
+        return
+    }
 
     Column(
         modifier = modifier
@@ -102,7 +116,7 @@ fun KundliScreen(
             // -- Result: basics hero + tabbed detail ------------------------
             TextButton(onClick = { showForm = true }) { Text("✎  Edit birth details") }
             BasicsCard(chart)
-            KundliTabs(chart)
+            KundliTabs(chart, onOpenReading = { openReading = it })
         } else {
             // -- Birth-details form -----------------------------------------
             BirthEntry(state = state, title = "Birth details")
@@ -186,12 +200,14 @@ private fun BasicItem(label: String, value: String, modifier: Modifier = Modifie
 // -- Tabbed detail ---------------------------------------------------------
 
 private enum class KundliTab(val label: String) {
-    CHART("Chart"), PLANETS("Planets"), DASHA("Dasha"), VARGAS("Divisional")
+    PREDICTIONS("Predictions"), CHART("Chart"), PLANETS("Planets"), DASHA("Dasha"), VARGAS("Divisional")
 }
 
 @Composable
-private fun KundliTabs(chart: Chart) {
-    var tab by remember { mutableStateOf(KundliTab.CHART) }
+private fun KundliTabs(chart: Chart, onOpenReading: (ReadingTopic) -> Unit) {
+    // Predictions lead — most consumers want the interpretation first; the raw
+    // chart, planets, dasha and vargas follow for those who want the detail.
+    var tab by remember { mutableStateOf(KundliTab.PREDICTIONS) }
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -209,10 +225,80 @@ private fun KundliTabs(chart: Chart) {
         }
     }
     when (tab) {
+        KundliTab.PREDICTIONS -> PredictionsTab(onOpenReading)
         KundliTab.CHART -> ChartTabCard(chart)
         KundliTab.PLANETS -> PlanetsCard(chart)
         KundliTab.DASHA -> DashaCard(chart)
         KundliTab.VARGAS -> VargaSection(chart)
+    }
+}
+
+// -- Predictions tab -------------------------------------------------------
+//
+// Surfaces the interpretive readings for THIS chart directly on the Kundli
+// page. Each card opens the full reading (personality, career, love, etc.),
+// grounded in the chart above. Horoscopes stay on the Readings tab; here we
+// show the life-long "Your life" predictions and chart highlights.
+
+@Composable
+private fun PredictionsTab(onOpenReading: (ReadingTopic) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        PredictionGroup(
+            label = "Life predictions",
+            topics = ReadingTopic.entries.filter { it.group == ReadingGroup.LIFE },
+            onOpenReading = onOpenReading,
+        )
+        PredictionGroup(
+            label = "Chart highlights",
+            topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HIGHLIGHTS },
+            onOpenReading = onOpenReading,
+        )
+    }
+}
+
+@Composable
+private fun PredictionGroup(
+    label: String,
+    topics: List<ReadingTopic>,
+    onOpenReading: (ReadingTopic) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            label,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+        topics.forEach { topic ->
+            Card(
+                onClick = { onOpenReading(topic) },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(topic.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            topic.blurb,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = "Open ${topic.title} prediction",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -54,6 +54,7 @@ import com.astroveda.app.data.ChatEvent
 import com.astroveda.app.data.ChatMessage
 import com.astroveda.app.data.GeminiChatClient
 import com.astroveda.app.data.Persona
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -68,9 +69,18 @@ class ChatViewModel(private val persona: Persona) : ViewModel() {
 
     private val client = GeminiChatClient()
 
-    fun send(text: String) {
+    // Handle to the in-flight stream so it can be cancelled if the wallet
+    // runs dry mid-reply (see [cancelStream]).
+    private var streamJob: Job? = null
+
+    /**
+     * Start a chat exchange. If [canSend] returns false (e.g. paywalled), the
+     * request is silently dropped — the UI should already be showing a paywall.
+     */
+    fun send(text: String, canSend: () -> Boolean = { true }) {
         val trimmed = text.trim()
         if (streaming || trimmed.isEmpty()) return
+        if (!canSend()) return
         error = null
         messages.add(UiMsg("user", trimmed))
         val assistantIndex = messages.size
@@ -79,7 +89,7 @@ class ChatViewModel(private val persona: Persona) : ViewModel() {
 
         val history = messages.subList(0, assistantIndex).map { ChatMessage(it.role, it.text) }
         val chartSummary = com.astroveda.app.data.UserProfile.chartSummary()
-        viewModelScope.launch {
+        streamJob = viewModelScope.launch {
             client.stream(persona, history, chartSummary).collect { ev ->
                 when (ev) {
                     is ChatEvent.Delta ->
@@ -93,7 +103,18 @@ class ChatViewModel(private val persona: Persona) : ViewModel() {
                 }
             }
             streaming = false
+            streamJob = null
         }
+    }
+
+    /**
+     * Cancel the currently streaming reply, if any. Used when billing flips to
+     * paywalled mid-stream so we do not deliver unpaid content.
+     */
+    fun cancelStream() {
+        streamJob?.cancel()
+        streamJob = null
+        if (streaming) streaming = false
     }
 }
 
@@ -110,11 +131,28 @@ fun ChatScreen(
     // Per-minute consultation metering: free minutes first, then debit the
     // wallet each paid minute; a paywall replaces the input when funds run out.
     val billing = remember(persona) { com.astroveda.app.billing.ChatBillingController(persona) }
-    LaunchedEffect(billing) {
+
+    // Only meter while a chat exchange is actually active — i.e. a request is
+    // in flight or the reply is streaming. When not streaming, this effect is
+    // cancelled and neither free seconds nor wallet paise are consumed.
+    LaunchedEffect(billing, viewModel.streaming) {
+        if (!viewModel.streaming) return@LaunchedEffect
         while (true) {
             kotlinx.coroutines.delay(1_000L)
             billing.onTick()
         }
+    }
+
+    // If the wallet runs dry mid-reply, cancel the in-flight stream so we do
+    // not deliver unpaid content. The billing controller sets isPaywalled from
+    // onTick() when a debit fails.
+    LaunchedEffect(billing, viewModel.streaming) {
+        if (!viewModel.streaming) return@LaunchedEffect
+        snapshotFlow { billing.isPaywalled }
+            .distinctUntilChanged()
+            .collect { paywalled ->
+                if (paywalled && viewModel.streaming) viewModel.cancelStream()
+            }
     }
 
     // Auto-scroll to the latest message as new content arrives (message added
@@ -136,7 +174,10 @@ fun ChatScreen(
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (viewModel.messages.isEmpty()) {
-                EmptyState(persona = persona)
+                EmptyState(
+                    persona = persona,
+                    onQuickPrompt = { viewModel.send(it, canSend = { billing.canSend() }) },
+                )
             } else {
                 LazyColumn(
                     state = listState,
@@ -179,7 +220,7 @@ fun ChatScreen(
             InputBar(
                 enabled = !viewModel.streaming && billing.canSend(),
                 streaming = viewModel.streaming,
-                onSend = { viewModel.send(it) },
+                onSend = { viewModel.send(it, canSend = { billing.canSend() }) },
             )
         }
     }
@@ -266,8 +307,17 @@ private fun AiBadge() {
 
 // -- Empty state ----------------------------------------------------------
 
+// Starter prompts shown on the empty chat state — a one-tap way to begin,
+// which lifts first-message conversion (and thus the paid-chat funnel).
+private val STARTER_PROMPTS = listOf(
+    "What does my career hold this year?",
+    "When is a good time for marriage?",
+    "How will my finances be?",
+    "What are my key strengths?",
+)
+
 @Composable
-private fun EmptyState(persona: Persona) {
+private fun EmptyState(persona: Persona, onQuickPrompt: (String) -> Unit) {
     val grounded = com.astroveda.app.data.UserProfile.chart != null
     Column(
         modifier = Modifier
@@ -301,6 +351,38 @@ private fun EmptyState(persona: Persona) {
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
+        Spacer(Modifier.size(24.dp))
+        Text(
+            "Try asking",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.size(8.dp))
+        STARTER_PROMPTS.forEach { prompt ->
+            StarterPromptChip(prompt = prompt, onClick = { onQuickPrompt(prompt) })
+            Spacer(Modifier.size(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun StarterPromptChip(prompt: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(999.dp),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, MaterialTheme.colorScheme.outlineVariant,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = prompt,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
     }
 }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ConsentStore
+import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.ui.auth.AuthScreen
 import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.home.HomeScreen
@@ -78,6 +79,9 @@ fun MainNavigation() {
 
     var tab by remember { mutableStateOf(Tab.HOME) }
     var overlay by remember { mutableStateOf<Overlay?>(null) }
+    // When set, the Readings tab opens straight into this topic (used by the
+    // Home daily-horoscope card to deep-link into today's reading).
+    var pendingReadingTopic by remember { mutableStateOf<ReadingTopic?>(null) }
 
     Scaffold(
         topBar = {
@@ -136,8 +140,17 @@ fun MainNavigation() {
                 Overlay.WALLET -> WalletScreen(onBack = { overlay = null })
                 Overlay.SETTINGS -> SettingsScreen(onBack = { overlay = null })
                 null -> when (tab) {
-                    Tab.HOME -> HomeScreen(onOpenWallet = { overlay = Overlay.WALLET })
-                    Tab.REPORTS -> ReportsScreen()
+                    Tab.HOME -> HomeScreen(
+                        onOpenWallet = { overlay = Overlay.WALLET },
+                        onOpenReadings = { topic ->
+                            pendingReadingTopic = topic
+                            tab = Tab.REPORTS
+                        },
+                    )
+                    Tab.REPORTS -> ReportsScreen(
+                        initialTopic = pendingReadingTopic,
+                        onConsumeInitialTopic = { pendingReadingTopic = null },
+                    )
                     Tab.KUNDLI -> KundliScreen()
                     Tab.MATCH -> MatchScreen()
                     Tab.PROFILE -> ProfileScreen(

@@ -98,6 +98,17 @@ class TtsReader(context: Context) {
      */
     private var pendingSpeech: Pair<String, Locale>? = null
 
+    /**
+     * Utterance id of the LAST chunk enqueued for the current [speak] call.
+     * The progress listener uses this to decide when the queue is truly drained
+     * — [isSpeaking] flips to `false` only when `onDone(utteranceId)` matches
+     * this id, so multi-chunk readings (>[MAX_CHUNK] characters) don't briefly
+     * flip the Listen/Stop button between chunks. `null` means "no speech in
+     * flight" (either nothing has been enqueued yet, or the final chunk has
+     * finished / errored / been stopped).
+     */
+    private var lastUtteranceId: String? = null
+
     // -- Locale map -----------------------------------------------------------
 
     private fun localeFor(language: AstroSettings.Language): Locale = when (language) {
@@ -145,6 +156,9 @@ class TtsReader(context: Context) {
      */
     fun stop() {
         tts?.stop()
+        // Clear the tracked final id — TTS.stop() drains the queue without
+        // firing onDone for pending utterances, so nothing else will clear it.
+        lastUtteranceId = null
         isSpeaking = false
     }
 
@@ -156,6 +170,7 @@ class TtsReader(context: Context) {
         tts?.stop()
         tts?.shutdown()
         tts = null
+        lastUtteranceId = null
         isSpeaking = false
     }
 
@@ -181,6 +196,11 @@ class TtsReader(context: Context) {
     /**
      * Sets the engine language and enqueues the text, chunking if necessary.
      * Must only be called after the engine is ready.
+     *
+     * Each call gets a fresh batch id (a monotonically-increasing counter) so
+     * utterance ids from a previous [speak] can never be mistaken for the
+     * current batch's final id — which is what powers the flicker-free
+     * "listening until the last chunk finishes" behaviour in [progressListener].
      */
     private fun speakNow(text: String, locale: Locale) {
         val engine = tts ?: return
@@ -194,13 +214,24 @@ class TtsReader(context: Context) {
         available = true
 
         val chunks = splitIntoChunks(text)
+        if (chunks.isEmpty()) return
+
+        val batch = ++batchSeq
+        // Only the FINAL chunk's onDone should flip isSpeaking back to false;
+        // record its id now so the listener can compare.
+        val finalId = "astr_chunk_${batch}_${chunks.lastIndex}"
+        lastUtteranceId = finalId
+
         chunks.forEachIndexed { index, chunk ->
             val queueMode = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-            val utteranceId = "astr_chunk_$index"
+            val utteranceId = "astr_chunk_${batch}_$index"
             val params = Bundle()
             engine.speak(chunk, queueMode, params, utteranceId)
         }
     }
+
+    /** Monotonic counter used to namespace utterance ids per [speak] call. */
+    private var batchSeq: Int = 0
 
     /**
      * Splits [text] into chunks no longer than [MAX_CHUNK] characters, always
@@ -240,23 +271,35 @@ class TtsReader(context: Context) {
         }
 
         override fun onDone(utteranceId: String?) {
-            // Only clear isSpeaking on the final chunk (no "astr_chunk_" prefix
-            // means a one-shot utterance; index 0 with no follow-up is also fine
-            // because TTS queues drain in order and onDone fires per utterance).
-            // We treat the last queued utterance as "done" — a simple heuristic:
-            // mark not-speaking on every onDone and let the next onStart re-raise.
-            mainHandler.post { isSpeaking = false }
+            // Only flip isSpeaking → false when the LAST enqueued utterance of
+            // the current batch drains. onDone fires per-chunk, so clearing on
+            // every event caused the Listen/Stop button to flicker between
+            // chunks on long readings (>MAX_CHUNK characters).
+            mainHandler.post {
+                if (utteranceId != null && utteranceId == lastUtteranceId) {
+                    lastUtteranceId = null
+                    isSpeaking = false
+                }
+            }
         }
 
         @Deprecated("Required by UtteranceProgressListener contract")
         override fun onError(utteranceId: String?) {
             Log.e(TAG, "TTS utterance error for $utteranceId")
-            mainHandler.post { isSpeaking = false }
+            // On error we can't count on subsequent chunks producing onDone —
+            // abandon the batch so the button reflects reality.
+            mainHandler.post {
+                lastUtteranceId = null
+                isSpeaking = false
+            }
         }
 
         override fun onError(utteranceId: String?, errorCode: Int) {
             Log.e(TAG, "TTS utterance error for $utteranceId, code=$errorCode")
-            mainHandler.post { isSpeaking = false }
+            mainHandler.post {
+                lastUtteranceId = null
+                isSpeaking = false
+            }
         }
     }
 

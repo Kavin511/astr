@@ -40,6 +40,7 @@ import com.astroveda.core.KootaResult
 import com.astroveda.core.MangalResult
 import com.astroveda.core.MatchResult
 import com.astroveda.app.data.Astro
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 
@@ -51,8 +52,11 @@ class MatchViewModel : ViewModel() {
 
     fun match(groom: BirthInput, bride: BirthInput) {
         try {
-            val g = Astro.engine.computeChart(groom)
-            val b = Astro.engine.computeChart(bride)
+            // Honour the user's chosen ayanamsa (from Settings) instead of the
+            // default Lahiri config — matches the Kundli path in KundliViewModel.
+            val engine = Astro.engine(AstroSettings.chartConfig())
+            val g = engine.computeChart(groom)
+            val b = engine.computeChart(bride)
             result = GunaMilan.computeMatch(g, b)
             error = null
         } catch (e: Exception) {
