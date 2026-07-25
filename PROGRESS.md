@@ -33,6 +33,12 @@ Three parallel audits ran over the engine, the readings flow, and chat/wallet/au
 
 - The Kundli page now **leads with a "Predictions" tab** (default), showing your Life predictions (Personality, Career, Love, Marriage, Wealth, Health, Family, Education, Remedies) and Chart Highlights (Dasha, Sade Sati, Mangal Dosha) as cards right under the chart basics. Tapping any one opens the full reading, grounded in the chart above. Chart/Planets/Dasha/Divisional tabs follow. **Verified on device** (Personality opened, chart-grounded).
 
+## Iteration 5 — Predictions from a deterministic engine, not AI [committed f32e5ac]
+- Built **`VedicInterpreter`** (astrocore): a pure, rule-based Jyotish engine. Readings are composed from classical building blocks — the governing house for the topic, its rashi + lord, the lord's placement and dignity (exaltation/debilitation/own-sign), occupying planets, and the running Vimshottari dasha. **Same chart → same reading, every time. Offline, zero per-reading cost.**
+- **Kundli predictions now render from this engine, not Gemini.** Deleted the AI reading path (`ReadingClient`, `ReadingCache`); Gemini is now used only for the conversational chat. Transit topics (horoscopes, Sade Sati) use today's positions computed on-device via Swiss Ephemeris (`TransitProvider`).
+- Tests: `VedicInterpreterTest` (determinism, chart-specificity, per-topic coverage, Mangal-Dosha correctness) + full astrocore suite pass. Verified on device (Career/Personality show real, chart-specific text).
+- Follow-up: the engine's phrasing is English; the rule *logic* is language-independent, so translating the phrase fragments (like we did for chrome) would give consistent multi-language predictions without AI.
+
 ## Iteration 4 — UI fixes (your feedback) [committed d955492]
 - **Back arrow now clearly visible** — a shared `BackButton` with a Material `ArrowBack` icon in the accent colour, replacing the faint "← Back" glyph, across all sub-screens.
 - **Modern toolbar** — replaced the always-pinned bar with a Material3 `TopAppBar` that collapses on scroll (`enterAlwaysScrollBehavior`).
