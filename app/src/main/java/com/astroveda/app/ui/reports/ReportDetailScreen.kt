@@ -44,17 +44,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.app.audio.TtsReader
 import com.astroveda.app.audio.rememberTtsReader
 import androidx.compose.ui.platform.LocalContext
 import com.astroveda.app.data.AstroSettings
-import com.astroveda.app.data.ReadingCache
-import com.astroveda.app.data.ReadingClient
 import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
-import kotlinx.coroutines.launch
+import com.astroveda.core.VedicInterpreter
 
 // ---------------------------------------------------------------------------
 // ViewModel state
@@ -71,47 +69,43 @@ sealed class ReadingState {
 // ViewModel
 // ---------------------------------------------------------------------------
 
+/** Transit-sensitive topics whose reading depends on today's planetary positions. */
+private fun ReadingTopic.needsTransit(): Boolean = when (this) {
+    ReadingTopic.TODAY, ReadingTopic.WEEK, ReadingTopic.MONTH,
+    ReadingTopic.YEAR, ReadingTopic.SADE_SATI -> true
+    else -> false
+}
+
 /**
- * Fetches and caches the AI reading for a single [ReadingTopic].
- *
- * The result is cached inside the ViewModel lifetime so that navigating back
- * and returning to the same detail screen does not trigger a second network
- * call.  The ViewModel is keyed by [topic.id] via [ReportDetailViewModelFactory]
- * so each topic gets its own instance.
+ * Produces the reading for a single [ReadingTopic] from the deterministic,
+ * on-device [VedicInterpreter] — no network, no AI, no per-reading cost. The
+ * same chart always yields the same reading. Transit-sensitive topics also read
+ * today's planetary positions via [TransitProvider]. Keyed by [topic.id] via
+ * [ReportDetailViewModelFactory] so each topic gets its own instance.
  */
 class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
 
     var state by mutableStateOf<ReadingState>(ReadingState.Loading)
         private set
 
-    private val client = ReadingClient()
-
-    /**
-     * Triggers the reading fetch exactly once. Serves a persisted reading from
-     * [ReadingCache] instantly when present (no network call, survives rotation
-     * and back-navigation); otherwise generates once and caches the result.
-     */
     fun fetchIfNeeded() {
         if (state !is ReadingState.Loading) return
         val chart = UserProfile.chart ?: run {
             state = ReadingState.Error("Birth details are required to generate this reading.")
             return
         }
-        val key = ReadingCache.key(topic, chart, AstroSettings.language)
-        ReadingCache.get(key)?.let {
-            state = ReadingState.Ready(it)
-            return
-        }
-        viewModelScope.launch {
-            val result = runCatching { client.generate(topic, chart) }
-            state = result.fold(
-                onSuccess = { ReadingCache.put(key, it); ReadingState.Ready(it) },
-                onFailure = {
-                    Log.e("ReportDetail", "generate() threw for ${topic.id}", it)
-                    ReadingState.Error(it.message ?: "Something went wrong. Please try again.")
-                },
-            )
-        }
+        state = runCatching {
+            val transit = if (topic.needsTransit()) {
+                runCatching { TransitProvider.current() }.getOrNull()
+            } else null
+            VedicInterpreter.interpret(chart, topic.id, transit).text()
+        }.fold(
+            onSuccess = { ReadingState.Ready(it) },
+            onFailure = {
+                Log.e("ReportDetail", "interpret() failed for ${topic.id}", it)
+                ReadingState.Error("This reading couldn't be prepared. Please try again.")
+            },
+        )
     }
 
     fun retry() {
@@ -119,10 +113,8 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         fetchIfNeeded()
     }
 
-    /** Discards the cached reading and generates a fresh one on demand. */
+    /** Recompute (refreshes dasha/transit-based topics; natal topics are unchanged). */
     fun regenerate() {
-        val chart = UserProfile.chart ?: return
-        ReadingCache.remove(ReadingCache.key(topic, chart, AstroSettings.language))
         state = ReadingState.Loading
         fetchIfNeeded()
     }
