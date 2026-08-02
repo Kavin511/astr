@@ -1,21 +1,42 @@
 package com.astroveda.app
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.notif.DailyReminder
 import com.astroveda.app.theme.MyApplicationTheme
 
 class MainActivity : ComponentActivity() {
+
+  // Deep-link target from a notification tap (e.g. the daily reminder → TODAY).
+  // Compose-observable so a tap while the app is already open re-routes live.
+  private var deepLinkTopic by mutableStateOf<ReadingTopic?>(null)
+
+  private val requestNotifications =
+    registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* best-effort */ }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    deepLinkTopic = topicFromIntent(intent)
+    maybeRequestNotificationPermission()
 
     // App is pinned to a light theme with a white background. Force the system
     // bars to a light appearance (dark icons) regardless of the device's
@@ -39,7 +60,36 @@ class MainActivity : ComponentActivity() {
     setContent {
       // Brand is white-dominant with amber accents — pin light scheme so the
       // identity shows regardless of the device's system dark-mode setting.
-      MyApplicationTheme(darkTheme = false) { Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { MainNavigation() } }
+      MyApplicationTheme(darkTheme = false) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+          MainNavigation(
+            deepLinkTopic = deepLinkTopic,
+            onConsumeDeepLink = { deepLinkTopic = null },
+          )
+        }
+      }
     }
+  }
+
+  // A notification tapped while the app is already running arrives here.
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    topicFromIntent(intent)?.let { deepLinkTopic = it }
+  }
+
+  /** Map a notification intent extra to the reading topic it should open. */
+  private fun topicFromIntent(intent: Intent?): ReadingTopic? =
+    when (intent?.getStringExtra(DailyReminder.EXTRA_OPEN_TOPIC)) {
+      DailyReminder.TOPIC_TODAY -> ReadingTopic.TODAY
+      else -> null
+    }
+
+  private fun maybeRequestNotificationPermission() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val granted = ContextCompat.checkSelfPermission(
+      this, Manifest.permission.POST_NOTIFICATIONS,
+    ) == PackageManager.PERMISSION_GRANTED
+    if (!granted) requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
   }
 }

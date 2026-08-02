@@ -50,6 +50,7 @@ import androidx.compose.material3.Icon
 import com.astroveda.app.data.Persona
 import com.astroveda.app.data.Personas
 import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.UserProfile
 import com.astroveda.app.ui.chat.ChatScreen
 import com.astroveda.app.ui.persona.PersonaDetailScreen
@@ -222,6 +223,18 @@ private fun DailyHoroscopeCard(hasChart: Boolean, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
+                // Reading streak — the retention reward. Reads the observable
+                // StreakStore so it updates the moment today's reading is opened.
+                val streak = StreakStore.current
+                if (hasChart && streak > 0) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "🔥 $streak-day streak" + if (streak >= 3) " — keep it going!" else "",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

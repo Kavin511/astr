@@ -50,6 +50,7 @@ import com.astroveda.app.audio.rememberTtsReader
 import androidx.compose.ui.platform.LocalContext
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
 import com.astroveda.core.VedicInterpreter
@@ -109,6 +110,8 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
             state = ReadingState.Error("Birth details are required to generate this reading.")
             return
         }
+        // Reading today's horoscope is the streak-building event (retention hook).
+        if (topic == ReadingTopic.TODAY) StreakStore.recordVisitToday()
         state = runCatching {
             val transit = if (topic.needsTransit()) {
                 runCatching { TransitProvider.current() }.getOrNull()

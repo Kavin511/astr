@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,7 +80,10 @@ private enum class Overlay { AUTH, WALLET, SETTINGS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainNavigation() {
+fun MainNavigation(
+    deepLinkTopic: ReadingTopic? = null,
+    onConsumeDeepLink: () -> Unit = {},
+) {
     // First-run: choose a language before anything else (India-first).
     if (!AstroSettings.languageChosen) {
         OnboardingLanguageScreen(onDone = { AstroSettings.markLanguageChosen() })
@@ -97,6 +101,18 @@ fun MainNavigation() {
     // When set, the Readings tab opens straight into this topic (used by the
     // Home daily-horoscope card to deep-link into today's reading).
     var pendingReadingTopic by remember { mutableStateOf<ReadingTopic?>(null) }
+
+    // A notification deep-link (e.g. the daily reminder) opens straight into its
+    // topic on the Readings tab. Handled here — after the language/consent gates
+    // — so a tap always lands correctly once the app is usable.
+    LaunchedEffect(deepLinkTopic) {
+        deepLinkTopic?.let {
+            pendingReadingTopic = it
+            tab = Tab.REPORTS
+            overlay = null
+            onConsumeDeepLink()
+        }
+    }
 
     // Modern collapsing top bar: it scrolls away as the user scrolls content
     // down and returns on scroll up, instead of staying permanently pinned.
