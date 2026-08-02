@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,6 +85,8 @@ fun ReportsScreen(
 
     // When a topic is selected, hand off to the detail screen and bail out.
     openTopic?.let { topic ->
+        // System back closes the reading and returns to the list.
+        BackHandler { openTopic = null }
         ReportDetailScreen(
             topic = topic,
             onBack = { openTopic = null },
@@ -208,7 +211,7 @@ private fun BirthOnboardingSection() {
                 val result = runCatching {
                     withContext(Dispatchers.Default) {
                         val chart = Astro.engine(AstroSettings.chartConfig()).computeChart(b)
-                        UserProfile.set(b, chart)
+                        UserProfile.set(b, chart, birthState.city?.label)
                     }
                 }
                 isCasting = false

@@ -21,17 +21,27 @@ object UserProfile {
     var birth: BirthInput? = null
         private set
 
+    /**
+     * Human-readable birth place (e.g. "Chennai, Tamil Nadu"). The engine only
+     * needs lat/lon/tz, so this is kept alongside purely to repopulate the city
+     * field when the user edits their birth details. Null for legacy/unknown.
+     */
+    var cityLabel: String? = null
+        private set
+
     /** Set the current chart and persist the birth details. */
-    fun set(birth: BirthInput, chart: Chart) {
+    fun set(birth: BirthInput, chart: Chart, cityLabel: String? = null) {
         this.birth = birth
         this.chart = chart
-        ProfileStore.persist(birth)
+        this.cityLabel = cityLabel
+        ProfileStore.persist(birth, cityLabel)
     }
 
     /** Restore path (from DataStore) — updates memory without re-persisting. */
-    internal fun restore(birth: BirthInput, chart: Chart) {
+    internal fun restore(birth: BirthInput, chart: Chart, cityLabel: String? = null) {
         this.birth = birth
         this.chart = chart
+        this.cityLabel = cityLabel
     }
 
     /**
@@ -42,6 +52,7 @@ object UserProfile {
     fun clear() {
         this.birth = null
         this.chart = null
+        this.cityLabel = null
     }
 
     /** A compact chart summary for the AI prompt, or null if no chart is set. */

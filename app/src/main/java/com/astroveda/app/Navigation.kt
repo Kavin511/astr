@@ -27,6 +27,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -112,6 +113,15 @@ fun MainNavigation(
             overlay = null
             onConsumeDeepLink()
         }
+    }
+
+    // System back: close an open overlay first, otherwise return to the Home
+    // tab. Nested states (an open reading, the Kundli edit form) install their
+    // own inner BackHandlers, which take priority when active. When neither an
+    // overlay is open nor we're off Home, this is disabled so the OS default
+    // (leave the app) runs.
+    BackHandler(enabled = overlay != null || tab != Tab.HOME) {
+        if (overlay != null) overlay = null else tab = Tab.HOME
     }
 
     // Modern collapsing top bar: it scrolls away as the user scrolls content

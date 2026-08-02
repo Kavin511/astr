@@ -94,8 +94,34 @@ class BirthEntryState {
     }
 }
 
+/** Populate this form state from an existing [BirthInput] (edit flow). */
+fun BirthEntryState.seedFrom(birth: BirthInput, cityLabel: String?) {
+    // toBirthInput() stores a blank name as "Chart"; show it as blank again.
+    name = birth.name.takeUnless { it == "Chart" }.orEmpty()
+    date = LocalDate.of(birth.year, birth.month, birth.day)
+    time = LocalTime.of(birth.hour, birth.minute)
+    timeUnknown = false
+    // The engine only persisted lat/lon/tz; rebuild a City so the place field
+    // shows the saved location (label falls back to coordinates if unknown).
+    city = City(
+        name = cityLabel ?: "%.4f, %.4f".format(birth.lat, birth.lon),
+        lat = birth.lat, lon = birth.lon, tz = birth.tz,
+    )
+}
+
+/**
+ * Remembers a [BirthEntryState], optionally pre-filled from [seed] (the edit
+ * flow). [seed] is read once; callers that need to re-seed on a changing value
+ * should key the surrounding composition. Match's blank groom/bride forms pass
+ * no seed.
+ */
 @Composable
-fun rememberBirthEntryState(): BirthEntryState = remember { BirthEntryState() }
+fun rememberBirthEntryState(
+    seed: BirthInput? = null,
+    cityLabel: String? = null,
+): BirthEntryState = remember {
+    BirthEntryState().apply { seed?.let { seedFrom(it, cityLabel) } }
+}
 
 private val dateFormat: DateTimeFormatter =
     DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)

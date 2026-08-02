@@ -31,6 +31,7 @@ object ProfileStore {
     private val K_LAT = doublePreferencesKey("lat")
     private val K_LON = doublePreferencesKey("lon")
     private val K_NAME = stringPreferencesKey("name")
+    private val K_CITY = stringPreferencesKey("city")  // display label for edit repopulation
 
     private lateinit var appContext: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -41,7 +42,7 @@ object ProfileStore {
         scope.launch { restore() }
     }
 
-    fun persist(birth: BirthInput) {
+    fun persist(birth: BirthInput, cityLabel: String? = null) {
         if (!::appContext.isInitialized) return
         scope.launch {
             appContext.dataStore.edit { p ->
@@ -55,6 +56,7 @@ object ProfileStore {
                 p[K_LAT] = birth.lat
                 p[K_LON] = birth.lon
                 p[K_NAME] = birth.name
+                if (cityLabel != null) p[K_CITY] = cityLabel else p.remove(K_CITY)
             }
         }
     }
@@ -98,7 +100,7 @@ object ProfileStore {
         )
         runCatching {
             val chart = Astro.engine.computeChart(birth)
-            UserProfile.restore(birth, chart)
+            UserProfile.restore(birth, chart, p[K_CITY])
         }
     }
 }
