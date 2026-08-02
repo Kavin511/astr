@@ -44,6 +44,15 @@ data class Phrases(
     val yogaIntro: String = "A few special combinations (yogas) stand out in your chart:",
     /** Per-yoga bullet template: {name} and {desc}. */
     val yogaLine: String = "• {name}: {desc}",
+    /** Benefic drishti onto the topic house: {names}. */
+    val aspectBenefic: String =
+        "The gaze (drishti) of {names} falls on this area — a supportive, steadying influence.",
+    /** Malefic drishti onto the topic house: {names}. */
+    val aspectMalefic: String =
+        "This area also receives a testing aspect (drishti) from {names}, which asks for care and rewards patience.",
+    /** Peak antardasha sub-window within a supportive maha: {lord}{y1}{y2}{topicWord}. */
+    val timingPeak: String =
+        "The peak stretch for {topicWord} is the {lord} sub-period within it, roughly {y1}–{y2}.",
     /** Yoga display names, keyed by [Yogas] keys. */
     val yogaName: Map<String, String> = mapOf(
         "ruchaka" to "Ruchaka Yoga", "bhadra" to "Bhadra Yoga", "hamsa" to "Hamsa Yoga",

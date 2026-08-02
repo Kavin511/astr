@@ -107,6 +107,14 @@ object VimshottariDasha {
     }
 
     /**
+     * Antar (Bhukti) sub-periods for a given Maha [period] — including future
+     * mahas, whose antars aren't precomputed on [Dasha.current]. Used to name a
+     * peak sub-window within a supportive maha.
+     */
+    fun antarsOf(period: DashaPeriod): List<DashaPeriod> =
+        antarDashas(period.lord, OffsetDateTime.parse(period.startDate).toInstant(), period.years)
+
+    /**
      * Convenience: compute from a Chart's Moon placement + birth Julian Day.
      * @param now epoch instant selecting the current running dasha; null skips it.
      */

@@ -152,6 +152,18 @@ object VedicInterpreter {
     private val MARRIAGE_YOGAS =
         setOf("malavya", "chandraMangala", "gajaKesari", "kemadruma", "kemadrumaCancelled")
 
+    /** Benefic/malefic drishti onto [house], or null if none aspect it. */
+    private fun aspectClause(p: Phrases, chart: Chart, house: Int): String? {
+        val asp = runCatching { Aspects.toHouse(chart, house) }.getOrDefault(emptyList())
+        if (asp.isEmpty()) return null
+        val benefics = asp.filter { it.benefic }.map { pname(p, it.planet) }
+        val malefics = asp.filterNot { it.benefic }.map { pname(p, it.planet) }
+        val parts = mutableListOf<String>()
+        if (benefics.isNotEmpty()) parts += p.aspectBenefic.fmt("names" to benefics.joinToString(", "))
+        if (malefics.isNotEmpty()) parts += p.aspectMalefic.fmt("names" to malefics.joinToString(", "))
+        return parts.joinToString(" ").ifBlank { null }
+    }
+
     /**
      * A one-paragraph summary of the notable yogas present, or null if none.
      * When [only] is given, restricts the list to topic-relevant yoga keys.
@@ -203,6 +215,28 @@ object VedicInterpreter {
         return null
     }
 
+    /**
+     * Names the strongest sub-period (antardasha) for a topic: within the current
+     * maha if its lord supports the topic, else within the next supportive maha —
+     * the earliest still-open sub-period ruled by a *different* significator.
+     * Returns null when no such window exists.
+     */
+    private fun peakWindow(p: Phrases, chart: Chart, sigs: Set<String>, topicWord: String): String? {
+        val res = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull() ?: return null
+        val now = Instant.now()
+        val maha = res.current?.maha?.takeIf { it.lord in sigs }
+            ?: res.mahaDashas.firstOrNull { it.lord in sigs && parseIso(it.startDate)?.isAfter(now) == true }
+            ?: return null
+        val antars = runCatching { VimshottariDasha.antarsOf(maha) }.getOrNull() ?: return null
+        val best = antars.firstOrNull {
+            it.lord != maha.lord && it.lord in sigs && parseIso(it.endDate)?.isAfter(now) == true
+        } ?: return null
+        return p.timingPeak.fmt(
+            "topicWord" to topicWord, "lord" to pname(p, best.lord),
+            "y1" to yearOf(best.startDate), "y2" to yearOf(best.endDate),
+        )
+    }
+
     private fun currentDasha(chart: Chart): Pair<String?, String?> {
         val d = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull()
             ?: return null to null
@@ -221,7 +255,7 @@ object VedicInterpreter {
     private fun ageMilestone(p: Phrases, age: Int): String? = when {
         age in 28..31 -> p.saturnReturn1
         age in 57..60 -> p.saturnReturn2
-        age % 12 in 11..12 || age % 12 == 0 -> p.jupiterReturn
+        age % 12 <= 1 || age % 12 == 11 -> p.jupiterReturn  // ±1 yr around each 12-yr return
         else -> null
     }
 
@@ -251,6 +285,7 @@ object VedicInterpreter {
         val paras = mutableListOf<String>()
         paras += houseClause(p, chart, 10, p.labelCareer)
         occupantsClause(p, chart, 10)?.let { paras += it }
+        aspectClause(p, chart, 10)?.let { paras += it }
         paras += planetClause(p, chart, "Saturn", p.leadYour) + p.careerSaturnSuffix
         yogaClause(p, chart, CAREER_YOGAS)?.let { paras += it }
         if (age != null) paras += when {
@@ -259,7 +294,9 @@ object VedicInterpreter {
             age < 50 -> p.careerAgePeak
             else -> p.careerAgeElder
         }.fmt("age" to age.toString())
-        timingFor(p, chart, sigsFor(chart, listOf(10), listOf("Sun", "Saturn", "Mercury")), p.topicCareer)?.let { paras += it }
+        val careerSigs = sigsFor(chart, listOf(10), listOf("Sun", "Saturn", "Mercury"))
+        timingFor(p, chart, careerSigs, p.topicCareer)?.let { paras += it }
+        peakWindow(p, chart, careerSigs, p.topicCareer)?.let { paras += it }
         paras += p.careerClose
         return Reading(p.titleCareer, paras)
     }
@@ -269,6 +306,7 @@ object VedicInterpreter {
         paras += houseClause(p, chart, 5, p.labelLove5)
         paras += planetClause(p, chart, "Venus", p.leadYour) + p.loveVenusSuffix
         occupantsClause(p, chart, 5)?.let { paras += it }
+        aspectClause(p, chart, 5)?.let { paras += it }
         placement(chart, "Moon")?.let { paras += p.loveMoon.fmt("sign" to sname(p, it.signIndex), "trait" to trait(p, it.signIndex)) }
         timingFor(p, chart, sigsFor(chart, listOf(5, 7), listOf("Venus")), p.topicRomance)?.let { paras += it }
         paras += p.loveClose
@@ -279,6 +317,7 @@ object VedicInterpreter {
         val paras = mutableListOf<String>()
         paras += houseClause(p, chart, 7, p.labelMarriage7)
         occupantsClause(p, chart, 7)?.let { paras += it }
+        aspectClause(p, chart, 7)?.let { paras += it }
         paras += planetClause(p, chart, "Venus", p.leadYour) + p.marriageVenusSuffix
         placement(chart, "Mars")?.let { mars ->
             if (mars.house in setOf(1, 2, 4, 7, 8, 12)) paras += p.marriageMangal.fmt("ord" to ord(p, mars.house))
@@ -290,7 +329,9 @@ object VedicInterpreter {
             age < 45 -> p.marriageAgeDepth
             else -> p.marriageAgeCompanion
         }.fmt("age" to age.toString())
-        timingFor(p, chart, sigsFor(chart, listOf(7), listOf("Venus", "Jupiter")), p.topicMarriage)?.let { paras += it }
+        val marriageSigs = sigsFor(chart, listOf(7), listOf("Venus", "Jupiter"))
+        timingFor(p, chart, marriageSigs, p.topicMarriage)?.let { paras += it }
+        peakWindow(p, chart, marriageSigs, p.topicMarriage)?.let { paras += it }
         paras += p.marriageClose
         return Reading(p.titleMarriage, paras)
     }
@@ -300,13 +341,16 @@ object VedicInterpreter {
         paras += houseClause(p, chart, 2, p.labelWealth2)
         paras += houseClause(p, chart, 11, p.labelWealth11)
         occupantsClause(p, chart, 11)?.let { paras += it }
+        aspectClause(p, chart, 11)?.let { paras += it }
         paras += planetClause(p, chart, "Jupiter", p.leadYour) + p.wealthJupiterSuffix
         if (age != null) paras += when {
             age < 30 -> p.wealthAgeYoung
             age < 50 -> p.wealthAgePrime
             else -> p.wealthAgePreserve
         }.fmt("age" to age.toString())
-        timingFor(p, chart, sigsFor(chart, listOf(2, 11), listOf("Jupiter", "Venus")), p.topicFinance)?.let { paras += it }
+        val wealthSigs = sigsFor(chart, listOf(2, 11), listOf("Jupiter", "Venus"))
+        timingFor(p, chart, wealthSigs, p.topicFinance)?.let { paras += it }
+        peakWindow(p, chart, wealthSigs, p.topicFinance)?.let { paras += it }
         paras += p.wealthClose
         return Reading(p.titleWealth, paras)
     }
@@ -316,6 +360,7 @@ object VedicInterpreter {
         paras += houseClause(p, chart, 1, p.labelHealth1)
         val ascLord = ChartInsights.houseLord(chart, 1)
         paras += planetClause(p, chart, ascLord, p.leadYour) + p.healthLordSuffix
+        aspectClause(p, chart, 1)?.let { paras += it }
         paras += houseClause(p, chart, 6, p.labelHealth6)
         if (age != null) paras += when {
             age < 30 -> p.healthAgeYoung
@@ -331,6 +376,7 @@ object VedicInterpreter {
         paras += houseClause(p, chart, 4, p.labelFamily4)
         paras += houseClause(p, chart, 2, p.labelFamily2)
         occupantsClause(p, chart, 4)?.let { paras += it }
+        aspectClause(p, chart, 4)?.let { paras += it }
         paras += planetClause(p, chart, "Moon", p.leadYour) + p.familyMoonSuffix
         timingFor(p, chart, sigsFor(chart, listOf(4, 2), listOf("Moon")), p.topicFamily)?.let { paras += it }
         paras += p.familyClose
@@ -340,6 +386,7 @@ object VedicInterpreter {
     private fun education(p: Phrases, chart: Chart, age: Int?): Reading {
         val paras = mutableListOf<String>()
         paras += houseClause(p, chart, 5, p.labelEdu5)
+        aspectClause(p, chart, 5)?.let { paras += it }
         paras += planetClause(p, chart, "Mercury", p.leadYour) + p.eduMercurySuffix
         paras += planetClause(p, chart, "Jupiter", p.leadYour) + p.eduJupiterSuffix
         if (age != null) paras += when {
@@ -347,7 +394,9 @@ object VedicInterpreter {
             age < 40 -> p.eduAgeMid
             else -> p.eduAgeElder
         }.fmt("age" to age.toString())
-        timingFor(p, chart, sigsFor(chart, listOf(4, 5), listOf("Mercury", "Jupiter")), p.topicStudy)?.let { paras += it }
+        val eduSigs = sigsFor(chart, listOf(4, 5), listOf("Mercury", "Jupiter"))
+        timingFor(p, chart, eduSigs, p.topicStudy)?.let { paras += it }
+        peakWindow(p, chart, eduSigs, p.topicStudy)?.let { paras += it }
         paras += p.eduClose
         return Reading(p.titleEducation, paras)
     }
@@ -377,8 +426,8 @@ object VedicInterpreter {
 
     private fun dasha(p: Phrases, chart: Chart, age: Int?): Reading {
         val d = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull()
-        if (d?.current == null) return Reading(p.titleDasha, listOf(p.dashaClose))
-        val maha = d.current!!.maha
+        val current = d?.current ?: return Reading(p.titleDasha, listOf(p.dashaClose))
+        val maha = current.maha
         val agePart = if (age != null) p.agePartAtAge.fmt("age" to age.toString()) else p.agePartYou
         val paras = mutableListOf<String>()
         paras += p.dashaCurrent.fmt(
