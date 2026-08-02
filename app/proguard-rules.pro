@@ -37,6 +37,15 @@
 # --- Coroutines --------------------------------------------------------------
 -dontwarn kotlinx.coroutines.**
 
+# --- Strip verbose logging from release (no debug/info/verbose logs, incl. the
+# UID/prompt logs flagged in the release audit). Warnings + errors are kept for
+# crash diagnostics. R8 removes these calls (and their arg building) in release.
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}
+
 # Keep line numbers for readable crash reports; hide the original file name.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
