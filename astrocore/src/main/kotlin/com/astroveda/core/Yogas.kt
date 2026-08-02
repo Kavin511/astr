@@ -73,7 +73,7 @@ object Yogas {
         if (dispositor != null && EXALT[dispositor.name] == dispositor.signIndex) return true
         // Rule 3: the planet exalted in this sign is angular.
         val exaltLord = EXALT.entries.firstOrNull { it.value == pl.signIndex }?.key
-        if (angular(place(chart, exaltLord ?: ""))) return true
+        if (exaltLord != null && angular(place(chart, exaltLord))) return true
         return false
     }
 
