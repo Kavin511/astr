@@ -79,12 +79,23 @@ fun HomeScreen(
 
     val chatting = chatWith
     if (chatting != null) {
-        ChatScreen(
-            persona = chatting,
-            onBack = { chatWith = null },
-            onRecharge = onOpenWallet,
-            modifier = modifier,
-        )
+        // Live chat is gated for the free v1 (see Features.CHAT_ENABLED) — it
+        // depends on Firebase App Check + billing + a server wallet. Until then,
+        // show a "coming soon" screen instead of the billing-backed chat.
+        if (com.astroveda.app.data.Features.CHAT_ENABLED) {
+            ChatScreen(
+                persona = chatting,
+                onBack = { chatWith = null },
+                onRecharge = onOpenWallet,
+                modifier = modifier,
+            )
+        } else {
+            com.astroveda.app.ui.chat.ChatComingSoon(
+                persona = chatting,
+                onBack = { chatWith = null },
+                modifier = modifier,
+            )
+        }
         return
     }
 
