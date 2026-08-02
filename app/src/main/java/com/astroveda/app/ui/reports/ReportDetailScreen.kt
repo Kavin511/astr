@@ -1,6 +1,5 @@
 package com.astroveda.app.ui.reports
 
-import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +47,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.app.audio.TtsReader
 import com.astroveda.app.audio.rememberTtsReader
-import androidx.compose.ui.platform.LocalContext
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.StreakStore
@@ -276,7 +275,15 @@ private fun ReadingTextCard(
     topicTitle: String,
     onRegenerate: () -> Unit,
 ) {
-    val context = LocalContext.current
+    var showShareSheet by remember { mutableStateOf(false) }
+    if (showShareSheet) {
+        com.astroveda.app.ui.share.ShareCardSheet(
+            title = topicTitle,
+            text = text,
+            personName = UserProfile.birth?.name?.takeUnless { it == "Chart" },
+            onDismiss = { showShareSheet = false },
+        )
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -294,16 +301,7 @@ private fun ReadingTextCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ListenButton(tts = tts, text = text)
-                IconButton(onClick = {
-                    val share = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(
-                            Intent.EXTRA_TEXT,
-                            "$topicTitle — my reading from AstroVeda:\n\n$text",
-                        )
-                    }
-                    context.startActivity(Intent.createChooser(share, "Share reading"))
-                }) {
+                IconButton(onClick = { showShareSheet = true }) {
                     Icon(
                         imageVector = Icons.Filled.Share,
                         contentDescription = "Share reading",

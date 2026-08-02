@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Shareable card images live in cache/shared_images and are handed to
+         other apps via the FileProvider content:// URI. -->
+    <cache-path name="shared_images" path="shared_images/" />
+</paths>
