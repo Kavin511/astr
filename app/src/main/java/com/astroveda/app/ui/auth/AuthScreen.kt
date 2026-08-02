@@ -250,7 +250,7 @@ fun AuthScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text("← Change number / Resend")
+                Text("Change number / Resend")
             }
         }
 

@@ -20,8 +20,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -127,7 +131,11 @@ fun KundliScreen(
 
         if (chart != null && !showForm) {
             // -- Result: basics hero + tabbed detail ------------------------
-            TextButton(onClick = { showForm = true }) { Text("✎  ${s.editBirthDetails}") }
+            TextButton(onClick = { showForm = true }) {
+                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(s.editBirthDetails)
+            }
             BasicsCard(chart)
             KundliTabs(chart, onOpenReading = { openReading = it })
         } else {
