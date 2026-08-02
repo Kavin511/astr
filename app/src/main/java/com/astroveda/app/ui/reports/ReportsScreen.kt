@@ -27,6 +27,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,49 +90,62 @@ fun ReportsScreen(
         }
     }
 
-    // When a topic is selected, hand off to the detail screen and bail out.
-    openTopic?.let { topic ->
-        // System back closes the reading and returns to the list.
-        BackHandler { openTopic = null }
-        ReportDetailScreen(
-            topic = topic,
-            onBack = { openTopic = null },
-            modifier = modifier,
-        )
-        return
-    }
-
-    val chart = UserProfile.chart
-
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        ReportsHeader()
-
-        if (chart == null) {
-            BirthOnboardingSection()
+    // The reading detail slides in from the right over the list, and back out on
+    // return — a forward/back motion like Google's list→detail screens.
+    AnimatedContent(
+        targetState = openTopic,
+        transitionSpec = {
+            if (targetState != null) {
+                (slideInHorizontally(tween(300)) { it } + fadeIn(tween(200))) togetherWith
+                    (slideOutHorizontally(tween(300)) { -it / 4 } + fadeOut(tween(200)))
+            } else {
+                (slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(200))) togetherWith
+                    (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(200)))
+            }
+        },
+        label = "reading-detail",
+    ) { topic ->
+        if (topic != null) {
+            // System back closes the reading and returns to the list.
+            BackHandler { openTopic = null }
+            ReportDetailScreen(
+                topic = topic,
+                onBack = { openTopic = null },
+                modifier = modifier,
+            )
         } else {
-            val s = com.astroveda.app.ui.strings()
-            ReadingSection(
-                label = s.secHoroscope,
-                topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HOROSCOPE },
-                onTopicClick = { openTopic = it },
-            )
-            ReadingSection(
-                label = s.secYourLife,
-                topics = ReadingTopic.entries.filter { it.group == ReadingGroup.LIFE },
-                onTopicClick = { openTopic = it },
-            )
-            ReadingSection(
-                label = s.secHighlights,
-                topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HIGHLIGHTS },
-                onTopicClick = { openTopic = it },
-            )
-            Spacer(Modifier.height(8.dp))
+            val chart = UserProfile.chart
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                ReportsHeader()
+
+                if (chart == null) {
+                    BirthOnboardingSection()
+                } else {
+                    val s = com.astroveda.app.ui.strings()
+                    ReadingSection(
+                        label = s.secHoroscope,
+                        topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HOROSCOPE },
+                        onTopicClick = { openTopic = it },
+                    )
+                    ReadingSection(
+                        label = s.secYourLife,
+                        topics = ReadingTopic.entries.filter { it.group == ReadingGroup.LIFE },
+                        onTopicClick = { openTopic = it },
+                    )
+                    ReadingSection(
+                        label = s.secHighlights,
+                        topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HIGHLIGHTS },
+                        onTopicClick = { openTopic = it },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+            }
         }
     }
 }

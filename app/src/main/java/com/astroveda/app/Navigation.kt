@@ -28,6 +28,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -175,32 +183,59 @@ fun MainNavigation(
         // Only apply system-bar insets here — each screen owns its own horizontal
         // gutter (a single 12dp), so content isn't double-padded.
         Box(Modifier.padding(inner)) {
-            when (overlay) {
-                Overlay.AUTH -> AuthScreen(
-                    onSignedIn = { overlay = null },
-                    onBack = { overlay = null },
-                )
-                Overlay.WALLET -> WalletScreen(onBack = { overlay = null })
-                Overlay.SETTINGS -> SettingsScreen(onBack = { overlay = null })
-                null -> when (tab) {
-                    Tab.HOME -> HomeScreen(
-                        onOpenWallet = { overlay = Overlay.WALLET },
-                        onOpenReadings = { topic ->
-                            pendingReadingTopic = topic
-                            tab = Tab.REPORTS
+            // Full-screen overlays (Settings/Wallet/Auth) slide up over the tabs
+            // and back down on close; the tab layer underneath fades.
+            AnimatedContent(
+                targetState = overlay,
+                transitionSpec = {
+                    if (targetState != null) {
+                        (slideInVertically(tween(280)) { it / 5 } + fadeIn(tween(200))) togetherWith
+                            fadeOut(tween(140))
+                    } else {
+                        fadeIn(tween(200)) togetherWith
+                            (slideOutVertically(tween(280)) { it / 5 } + fadeOut(tween(200)))
+                    }
+                },
+                label = "overlay",
+            ) { ov ->
+                when (ov) {
+                    Overlay.AUTH -> AuthScreen(
+                        onSignedIn = { overlay = null },
+                        onBack = { overlay = null },
+                    )
+                    Overlay.WALLET -> WalletScreen(onBack = { overlay = null })
+                    Overlay.SETTINGS -> SettingsScreen(onBack = { overlay = null })
+                    null -> AnimatedContent(
+                        targetState = tab,
+                        // Material fade-through between tabs (fade + gentle scale).
+                        transitionSpec = {
+                            (fadeIn(tween(210, delayMillis = 70)) +
+                                scaleIn(tween(210, delayMillis = 70), initialScale = 0.94f)) togetherWith
+                                fadeOut(tween(90))
                         },
-                    )
-                    Tab.REPORTS -> ReportsScreen(
-                        initialTopic = pendingReadingTopic,
-                        onConsumeInitialTopic = { pendingReadingTopic = null },
-                    )
-                    Tab.KUNDLI -> KundliScreen()
-                    Tab.MATCH -> MatchScreen()
-                    Tab.PROFILE -> ProfileScreen(
-                        onOpenSettings = { overlay = Overlay.SETTINGS },
-                        onOpenWallet = { overlay = Overlay.WALLET },
-                        onOpenAuth = { overlay = Overlay.AUTH },
-                    )
+                        label = "tab",
+                    ) { t ->
+                        when (t) {
+                            Tab.HOME -> HomeScreen(
+                                onOpenWallet = { overlay = Overlay.WALLET },
+                                onOpenReadings = { topic ->
+                                    pendingReadingTopic = topic
+                                    tab = Tab.REPORTS
+                                },
+                            )
+                            Tab.REPORTS -> ReportsScreen(
+                                initialTopic = pendingReadingTopic,
+                                onConsumeInitialTopic = { pendingReadingTopic = null },
+                            )
+                            Tab.KUNDLI -> KundliScreen()
+                            Tab.MATCH -> MatchScreen()
+                            Tab.PROFILE -> ProfileScreen(
+                                onOpenSettings = { overlay = Overlay.SETTINGS },
+                                onOpenWallet = { overlay = Overlay.WALLET },
+                                onOpenAuth = { overlay = Overlay.AUTH },
+                            )
+                        }
+                    }
                 }
             }
         }
