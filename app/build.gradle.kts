@@ -96,6 +96,9 @@ dependencies {
   // Persisted user profile (saved kundli survives restarts)
   implementation(libs.androidx.datastore.preferences)
 
+  // Daily-horoscope reminder scheduling (survives reboot; no server / FCM needed)
+  implementation(libs.androidx.work.runtime.ktx)
+
   // Chat backend networking (SSE) — the self-host/scale path (see backend/).
   implementation(libs.okhttp)
   implementation(libs.okhttp.sse)

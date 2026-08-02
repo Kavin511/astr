@@ -1,0 +1,115 @@
+package com.astroveda.app.notif
+
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.astroveda.app.MainActivity
+import com.astroveda.app.R
+import com.astroveda.app.data.UserProfile
+import java.time.Duration
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.util.concurrent.TimeUnit
+
+/**
+ * Local daily-horoscope reminder — the #1 retention lever, delivered with a
+ * WorkManager periodic job (survives reboots, no FCM/backend needed). Fires once
+ * a day around [REMINDER_HOUR] and posts a notification that deep-links into the
+ * TODAY reading via [MainActivity]'s [EXTRA_OPEN_TOPIC] intent extra.
+ */
+object DailyReminder {
+    const val CHANNEL_ID = "daily_horoscope"
+    const val EXTRA_OPEN_TOPIC = "open_topic"
+    const val TOPIC_TODAY = "today"
+
+    private const val NOTIFICATION_ID = 1001
+    private const val WORK_NAME = "daily_horoscope_reminder"
+    private const val REMINDER_HOUR = 9  // 9:00 local
+
+    /** Create the notification channel (no-op below Android O). Safe to re-call. */
+    fun createChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Daily horoscope",
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply { description = "A gentle daily nudge to read today's horoscope." }
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    /** Schedule the once-a-day reminder if not already scheduled (idempotent). */
+    fun schedule(context: Context) {
+        val request = PeriodicWorkRequestBuilder<DailyHoroscopeWorker>(1, TimeUnit.DAYS)
+            .setInitialDelay(initialDelayMillis(), TimeUnit.MILLISECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request,
+        )
+    }
+
+    /** Millis until the next [REMINDER_HOUR]:00 in the device's local zone. */
+    private fun initialDelayMillis(): Long {
+        val zone = ZoneId.systemDefault()
+        val now = LocalDateTime.now(zone)
+        var next = now.toLocalDate().atTime(LocalTime.of(REMINDER_HOUR, 0))
+        if (!next.isAfter(now)) next = next.plusDays(1)
+        return Duration.between(now, next).toMillis()
+    }
+
+    /** Post the reminder now. Public so verification can trigger it on demand. */
+    fun postNow(context: Context) {
+        // Respect the runtime permission on Android 13+.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val name = UserProfile.birth?.name?.takeIf { it.isNotBlank() }
+        val title = if (name != null) "Good morning, $name 🌙" else "Your horoscope is ready 🌙"
+
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_OPEN_TOPIC, TOPIC_TODAY)
+        }
+        val pending = PendingIntent.getActivity(
+            context, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText("Tap to read what the day holds for you.")
+            .setAutoCancel(true)
+            .setContentIntent(pending)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+
+        NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+    }
+}
+
+/** WorkManager job that posts the daily reminder. */
+class DailyHoroscopeWorker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        DailyReminder.postNow(applicationContext)
+        return Result.success()
+    }
+}
