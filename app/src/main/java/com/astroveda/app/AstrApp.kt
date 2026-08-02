@@ -7,6 +7,7 @@ import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.ProfileStore
+import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.Wallet
 import com.astroveda.app.notif.DailyReminder
@@ -24,10 +25,11 @@ class AstrApp : Application() {
         ConsentStore.init(this)  // restore privacy-consent flag
         Wallet.init(this)        // restore wallet balance + free-minute usage
         StreakStore.init(this)   // restore the daily-reading streak
+        ReminderSettings.init(this) // restore daily-reminder on/off + time
         AuthManager.init()       // attach the Firebase auth-state listener
         installAppCheck()
         DailyReminder.createChannel(this) // daily-horoscope reminder channel + job
-        DailyReminder.schedule(this)
+        DailyReminder.apply(this)         // schedule/cancel per ReminderSettings
     }
 
     /**

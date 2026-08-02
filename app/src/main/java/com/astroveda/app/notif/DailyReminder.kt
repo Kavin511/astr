@@ -18,6 +18,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.astroveda.app.MainActivity
 import com.astroveda.app.R
+import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.data.UserProfile
 import java.time.Duration
 import java.time.LocalDateTime
@@ -38,7 +39,6 @@ object DailyReminder {
 
     private const val NOTIFICATION_ID = 1001
     private const val WORK_NAME = "daily_horoscope_reminder"
-    private const val REMINDER_HOUR = 9  // 9:00 local
 
     /** Create the notification channel (no-op below Android O). Safe to re-call. */
     fun createChannel(context: Context) {
@@ -51,21 +51,34 @@ object DailyReminder {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    /** Schedule the once-a-day reminder if not already scheduled (idempotent). */
-    fun schedule(context: Context) {
+    /**
+     * Bring the schedule in line with [ReminderSettings]: schedule (or reschedule
+     * to the new time) when enabled, cancel when disabled. Call after any change.
+     */
+    fun apply(context: Context) {
+        if (ReminderSettings.enabled) schedule(context) else cancel(context)
+    }
+
+    /** (Re)schedule the once-a-day reminder at the configured local time. */
+    private fun schedule(context: Context) {
         val request = PeriodicWorkRequestBuilder<DailyHoroscopeWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(initialDelayMillis(), TimeUnit.MILLISECONDS)
             .build()
+        // UPDATE (not KEEP) so changing the reminder time re-applies immediately.
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request,
+            WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request,
         )
     }
 
-    /** Millis until the next [REMINDER_HOUR]:00 in the device's local zone. */
+    private fun cancel(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+    }
+
+    /** Millis until the next configured reminder time in the device's local zone. */
     private fun initialDelayMillis(): Long {
         val zone = ZoneId.systemDefault()
         val now = LocalDateTime.now(zone)
-        var next = now.toLocalDate().atTime(LocalTime.of(REMINDER_HOUR, 0))
+        var next = now.toLocalDate().atTime(LocalTime.of(ReminderSettings.hour, ReminderSettings.minute))
         if (!next.isAfter(now)) next = next.plusDays(1)
         return Duration.between(now, next).toMillis()
     }

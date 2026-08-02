@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import android.app.TimePickerDialog
+import android.text.format.DateFormat
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -15,17 +18,23 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.ReminderSettings
+import com.astroveda.app.notif.DailyReminder
 import com.astroveda.app.theme.MyApplicationTheme
 import com.astroveda.core.Ayanamsa
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 /**
  * Settings screen for chart-calculation preferences.
@@ -55,9 +64,83 @@ fun SettingsScreen(
 
         LanguageCard()
 
+        DailyReminderCard()
+
         AyanamsaCard()
 
         ChartStyleCard()
+    }
+}
+
+// -- Daily reminder -----------------------------------------------------------
+
+@Composable
+private fun DailyReminderCard() {
+    val context = LocalContext.current
+    val enabled = ReminderSettings.enabled
+    val hour = ReminderSettings.hour
+    val minute = ReminderSettings.minute
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Daily reminder", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "A gentle nudge to read today's horoscope.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = {
+                        ReminderSettings.enabled = it
+                        DailyReminder.apply(context)
+                    },
+                )
+            }
+
+            if (enabled) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            TimePickerDialog(
+                                context,
+                                { _, h, m ->
+                                    ReminderSettings.setTime(h, m)
+                                    DailyReminder.apply(context)
+                                },
+                                hour, minute, DateFormat.is24HourFormat(context),
+                            ).show()
+                        }
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "Reminder time",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = LocalTime.of(hour, minute).format(DateTimeFormatter.ofPattern("h:mm a")),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
     }
 }
 
