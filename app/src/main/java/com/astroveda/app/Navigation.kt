@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.ui.AppStrings
+import com.astroveda.app.ui.PredictiveBackContainer
 import com.astroveda.app.ui.strings
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ConsentStore
@@ -123,14 +124,11 @@ fun MainNavigation(
         }
     }
 
-    // System back: close an open overlay first, otherwise return to the Home
-    // tab. Nested states (an open reading, the Kundli edit form) install their
-    // own inner BackHandlers, which take priority when active. When neither an
-    // overlay is open nor we're off Home, this is disabled so the OS default
+    // System back off the Home tab returns to Home. Overlays and nested detail
+    // screens install their own predictive-back handlers (which peel with the
+    // gesture) and take priority when active. Disabled on Home so the OS default
     // (leave the app) runs.
-    BackHandler(enabled = overlay != null || tab != Tab.HOME) {
-        if (overlay != null) overlay = null else tab = Tab.HOME
-    }
+    BackHandler(enabled = overlay == null && tab != Tab.HOME) { tab = Tab.HOME }
 
     // Modern collapsing top bar: it scrolls away as the user scrolls content
     // down and returns on scroll up, instead of staying permanently pinned.
@@ -199,12 +197,15 @@ fun MainNavigation(
                 label = "overlay",
             ) { ov ->
                 when (ov) {
-                    Overlay.AUTH -> AuthScreen(
-                        onSignedIn = { overlay = null },
-                        onBack = { overlay = null },
-                    )
-                    Overlay.WALLET -> WalletScreen(onBack = { overlay = null })
-                    Overlay.SETTINGS -> SettingsScreen(onBack = { overlay = null })
+                    Overlay.AUTH -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        AuthScreen(onSignedIn = { overlay = null }, onBack = { overlay = null })
+                    }
+                    Overlay.WALLET -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        WalletScreen(onBack = { overlay = null })
+                    }
+                    Overlay.SETTINGS -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        SettingsScreen(onBack = { overlay = null })
+                    }
                     null -> AnimatedContent(
                         targetState = tab,
                         // Material fade-through between tabs (fade + gentle scale).
