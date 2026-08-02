@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.kundli
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -66,11 +67,11 @@ class KundliViewModel : ViewModel() {
     var error by mutableStateOf<String?>(null)
         private set
 
-    fun cast(birth: BirthInput) {
+    fun cast(birth: BirthInput, cityLabel: String? = null) {
         try {
             val c = Astro.engine(com.astroveda.app.data.AstroSettings.chartConfig()).computeChart(birth)
             chart = c
-            com.astroveda.app.data.UserProfile.set(birth, c)  // ground chat + persist
+            com.astroveda.app.data.UserProfile.set(birth, c, cityLabel)  // ground chat + persist
             error = null
         } catch (e: Exception) {
             chart = null
@@ -84,7 +85,12 @@ fun KundliScreen(
     modifier: Modifier = Modifier,
     viewModel: KundliViewModel = viewModel { KundliViewModel() },
 ) {
-    val state = rememberBirthEntryState()
+    // Seed the form from the saved chart so "Edit birth details" opens with the
+    // existing name/date/time/place pre-filled (blank on first run).
+    val state = rememberBirthEntryState(
+        seed = com.astroveda.app.data.UserProfile.birth,
+        cityLabel = com.astroveda.app.data.UserProfile.cityLabel,
+    )
     val chart = viewModel.chart
     var showForm by remember { mutableStateOf(chart == null) }
     var openReading by remember { mutableStateOf<ReadingTopic?>(null) }
@@ -92,9 +98,15 @@ fun KundliScreen(
     // A prediction was tapped — hand off to the full reading detail (which owns
     // its own generation, caching, audio and share), then return here on back.
     openReading?.let { topic ->
+        BackHandler { openReading = null }
         ReportDetailScreen(topic = topic, onBack = { openReading = null }, modifier = modifier)
         return
     }
+
+    // With a chart already cast, system back leaves the edit form rather than
+    // exiting; on first run (no chart) the form is the only content, so let back
+    // fall through to the tab-level handler.
+    BackHandler(enabled = showForm && chart != null) { showForm = false }
 
     Column(
         modifier = modifier
@@ -124,7 +136,7 @@ fun KundliScreen(
 
             val birth = state.toBirthInput()
             Button(
-                onClick = { birth?.let { viewModel.cast(it); showForm = false } },
+                onClick = { birth?.let { viewModel.cast(it, state.city?.label); showForm = false } },
                 enabled = birth != null,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shape = RoundedCornerShape(12.dp),
