@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -106,13 +105,18 @@ fun ReportsScreen(
         label = "reading-detail",
     ) { topic ->
         if (topic != null) {
-            // System back closes the reading and returns to the list.
-            BackHandler { openTopic = null }
-            ReportDetailScreen(
-                topic = topic,
+            // System back (incl. the predictive-back gesture) peels the reading
+            // away and returns to the list.
+            com.astroveda.app.ui.PredictiveBackContainer(
+                enabled = openTopic != null,
                 onBack = { openTopic = null },
-                modifier = modifier,
-            )
+            ) {
+                ReportDetailScreen(
+                    topic = topic,
+                    onBack = { openTopic = null },
+                    modifier = modifier,
+                )
+            }
         } else {
             val chart = UserProfile.chart
             Column(
