@@ -8,6 +8,25 @@ import androidx.compose.runtime.setValue
 import java.time.LocalDate
 
 /**
+ * Pure streak-transition logic, separated from Android/prefs plumbing so it is
+ * unit-testable on the JVM.
+ */
+internal object StreakLogic {
+    const val UNSET = Long.MIN_VALUE
+
+    /** New streak value after a visit on [today], given the prior state. */
+    fun onVisit(lastEpochDay: Long, current: Int, today: Long): Int = when {
+        lastEpochDay == today -> current            // already counted today
+        lastEpochDay == today - 1 -> current + 1     // consecutive day
+        else -> 1                                    // gap or first ever
+    }
+
+    /** True when a stored streak has lapsed (last read before yesterday). */
+    fun hasLapsed(lastEpochDay: Long, today: Long): Boolean =
+        lastEpochDay != UNSET && lastEpochDay < today - 1
+}
+
+/**
  * Tracks the user's daily-horoscope reading streak — the core retention hook.
  * A "visit" is recorded when today's horoscope is opened. Reading on consecutive
  * calendar days grows the streak; a skipped day resets it to 1 on the next read.
@@ -36,14 +55,13 @@ object StreakStore {
     fun init(context: Context) {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
-        lastEpochDay = p.getLong(KEY_LAST, Long.MIN_VALUE)
+        lastEpochDay = p.getLong(KEY_LAST, StreakLogic.UNSET)
         currentState = p.getInt(KEY_CURRENT, 0)
         bestState = p.getInt(KEY_BEST, 0)
         // If the last read was before yesterday, the streak has lapsed — show 0
         // until the user reads again today (the stored value is left intact so
         // [recordVisitToday] can still tell yesterday from earlier).
-        val today = LocalDate.now().toEpochDay()
-        if (lastEpochDay != Long.MIN_VALUE && lastEpochDay < today - 1) {
+        if (StreakLogic.hasLapsed(lastEpochDay, LocalDate.now().toEpochDay())) {
             currentState = 0
         }
     }
@@ -56,7 +74,7 @@ object StreakStore {
         val p = prefs ?: return
         val today = LocalDate.now().toEpochDay()
         if (lastEpochDay == today) return  // already counted today
-        currentState = if (lastEpochDay == today - 1) currentState + 1 else 1
+        currentState = StreakLogic.onVisit(lastEpochDay, currentState, today)
         lastEpochDay = today
         if (currentState > bestState) bestState = currentState
         p.edit()

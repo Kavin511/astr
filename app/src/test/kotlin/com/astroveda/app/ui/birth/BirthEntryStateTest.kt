@@ -1,0 +1,72 @@
+package com.astroveda.app.ui.birth
+
+import com.astroveda.core.BirthInput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
+
+/**
+ * The birth form's state <-> [BirthInput] conversions — the edit-repopulation
+ * round-trip and the incomplete/edge cases.
+ */
+class BirthEntryStateTest {
+
+    private val birth = BirthInput(
+        year = 2000, month = 11, day = 5, hour = 1, minute = 12, second = 0,
+        tz = "Asia/Kolkata", lat = 11.27275, lon = 77.41074, name = "kavin",
+    )
+
+    @Test
+    fun seedThenToBirthInputRoundTrips() {
+        val state = BirthEntryState().apply { seedFrom(birth, "Gobichettipalayam") }
+        assertEquals("kavin", state.name)
+        assertEquals(LocalDate.of(2000, 11, 5), state.date)
+        assertEquals(LocalTime.of(1, 12), state.time)
+        assertEquals("Gobichettipalayam", state.city?.label)
+        assertEquals(11.27275, state.city?.lat!!, 1e-9)
+        assertEquals("Asia/Kolkata", state.city?.tz)
+
+        val out = state.toBirthInput()!!
+        assertEquals(birth.year, out.year)
+        assertEquals(birth.month, out.month)
+        assertEquals(birth.day, out.day)
+        assertEquals(birth.hour, out.hour)
+        assertEquals(birth.minute, out.minute)
+        assertEquals(birth.tz, out.tz)
+        assertEquals(birth.lat, out.lat, 1e-9)
+        assertEquals(birth.lon, out.lon, 1e-9)
+        assertEquals("kavin", out.name)
+    }
+
+    @Test
+    fun blankNamePersistsAsChartAndSeedsBackBlank() {
+        val out = BirthEntryState().apply { seedFrom(birth.copy(name = ""), null) }.toBirthInput()!!
+        assertEquals("Chart", out.name)  // toBirthInput's blank-name fallback
+        // ...and seeding a "Chart" record shows the name field blank again.
+        assertEquals("", BirthEntryState().apply { seedFrom(birth.copy(name = "Chart"), null) }.name)
+    }
+
+    @Test
+    fun missingCityLabelFallsBackToCoordinates() {
+        val state = BirthEntryState().apply { seedFrom(birth, null) }
+        assertTrue("label should show coordinates", state.city!!.label.contains("11.27"))
+    }
+
+    @Test
+    fun timeUnknownUsesNoon() {
+        val state = BirthEntryState().apply {
+            seedFrom(birth, "X")
+            timeUnknown = true
+            time = null
+        }
+        assertEquals(LocalTime.NOON.hour, state.toBirthInput()!!.hour)
+    }
+
+    @Test
+    fun incompleteStateYieldsNull() {
+        assertNull("no date/city -> null", BirthEntryState().toBirthInput())
+    }
+}
