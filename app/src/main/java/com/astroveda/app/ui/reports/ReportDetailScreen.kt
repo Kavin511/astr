@@ -76,6 +76,21 @@ private fun ReadingTopic.needsTransit(): Boolean = when (this) {
     else -> false
 }
 
+/** Language code the interpreter's phrase packs are keyed by. */
+private fun AstroSettings.Language.interpreterCode(): String = when (this) {
+    AstroSettings.Language.ENGLISH -> "en"
+    AstroSettings.Language.HINDI -> "hi"
+    AstroSettings.Language.BENGALI -> "bn"
+    AstroSettings.Language.TELUGU -> "te"
+    AstroSettings.Language.MARATHI -> "mr"
+    AstroSettings.Language.TAMIL -> "ta"
+    AstroSettings.Language.GUJARATI -> "gu"
+    AstroSettings.Language.KANNADA -> "kn"
+    AstroSettings.Language.MALAYALAM -> "ml"
+    AstroSettings.Language.PUNJABI -> "pa"
+    AstroSettings.Language.ODIA -> "or"
+}
+
 /**
  * Produces the reading for a single [ReadingTopic] from the deterministic,
  * on-device [VedicInterpreter] — no network, no AI, no per-reading cost. The
@@ -107,7 +122,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                     ).years
                 }.getOrNull()?.takeIf { it in 0..120 }
             }
-            VedicInterpreter.interpret(chart, topic.id, transit, age).text()
+            VedicInterpreter.interpret(chart, topic.id, transit, age, AstroSettings.language.interpreterCode()).text()
         }.fold(
             onSuccess = { ReadingState.Ready(it) },
             onFailure = {
