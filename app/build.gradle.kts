@@ -79,6 +79,12 @@ android {
       // fatally blocks assembleRelease. Safe to disable.
       disable += "InvalidFragmentVersionForActivityResult"
     }
+
+    testOptions {
+      // Let JVM unit tests hit unstubbed android.jar calls harmlessly (return
+      // defaults) instead of throwing; the app tests target pure logic.
+      unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin {

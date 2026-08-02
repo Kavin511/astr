@@ -75,13 +75,11 @@ object DailyReminder {
     }
 
     /** Millis until the next configured reminder time in the device's local zone. */
-    private fun initialDelayMillis(): Long {
-        val zone = ZoneId.systemDefault()
-        val now = LocalDateTime.now(zone)
-        var next = now.toLocalDate().atTime(LocalTime.of(ReminderSettings.hour, ReminderSettings.minute))
-        if (!next.isAfter(now)) next = next.plusDays(1)
-        return Duration.between(now, next).toMillis()
-    }
+    private fun initialDelayMillis(): Long =
+        nextReminderDelayMillis(
+            LocalDateTime.now(ZoneId.systemDefault()),
+            ReminderSettings.hour, ReminderSettings.minute,
+        )
 
     /** Post the reminder now. Public so verification can trigger it on demand. */
     fun postNow(context: Context) {
@@ -114,6 +112,16 @@ object DailyReminder {
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
     }
+}
+
+/**
+ * Millis from [now] until the next occurrence of [hour]:[minute], rolling to
+ * tomorrow when that time has already passed today. Pure — unit-testable.
+ */
+internal fun nextReminderDelayMillis(now: LocalDateTime, hour: Int, minute: Int): Long {
+    var next = now.toLocalDate().atTime(LocalTime.of(hour, minute))
+    if (!next.isAfter(now)) next = next.plusDays(1)
+    return Duration.between(now, next).toMillis()
 }
 
 /** WorkManager job that posts the daily reminder. */
