@@ -71,6 +71,14 @@ android {
         excludes += "/META-INF/{AL2.0,LGPL2.1}"
       }
     }
+
+    lint {
+      // This app is a ComponentActivity + Compose app with no Fragments, so the
+      // Fragment-version check false-fires on Activity.registerForActivityResult
+      // (used for the notification-permission request in MainActivity) and
+      // fatally blocks assembleRelease. Safe to disable.
+      disable += "InvalidFragmentVersionForActivityResult"
+    }
 }
 
 kotlin {
