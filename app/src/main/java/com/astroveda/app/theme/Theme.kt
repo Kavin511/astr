@@ -42,8 +42,13 @@ private val DarkColorScheme =
         onSurface = OnInk95,
         surfaceVariant = Ink20,
         onSurfaceVariant = OnInk80,
+        // Full container stack so Card/Surface defaults use the ink neutrals
+        // rather than Material's baseline (purple-tinted) fallback.
+        surfaceContainerLowest = Ink10,
+        surfaceContainerLow = Ink15,
         surfaceContainer = Ink20,
         surfaceContainerHigh = Ink25,
+        surfaceContainerHighest = Ink30,
         outline = OnInk60,
         outlineVariant = Ink30,
         error = VedicError80,
@@ -75,8 +80,14 @@ private val LightColorScheme =
         onSurface = OnSnow10,
         surfaceVariant = Snow97,
         onSurfaceVariant = OnSnow30,
+        // Full container stack so Card/Surface defaults land on the warm-white
+        // neutrals instead of Material's baseline purple (#E6E0E9) fallback —
+        // which was tinting the birth-details / Match cards lavender.
+        surfaceContainerLowest = White,
+        surfaceContainerLow = Snow99,
         surfaceContainer = Snow97,
         surfaceContainerHigh = Snow94,
+        surfaceContainerHighest = Snow90,
         outline = OnSnow50,
         outlineVariant = Snow90,
         error = VedicError40,
