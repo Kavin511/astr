@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -237,6 +238,9 @@ private fun PickerField(
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
+        // Transparent so the date/time pickers read as outlined fields matching
+        // the name/place text fields, instead of solid white boxes on the card.
+        colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent),
     ) {
         Row(
             modifier = Modifier
