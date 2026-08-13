@@ -6,6 +6,7 @@ import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
+import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.ProfileStore
 import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.data.StreakStore
@@ -28,6 +29,10 @@ class AstrApp : Application() {
         ReminderSettings.init(this) // restore daily-reminder on/off + time
         AuthManager.init()       // attach the Firebase auth-state listener
         installAppCheck()
+        // Analytics/Crashlytics/Remote Config/Firestore — collection gated on
+        // consent. Re-apply collection the instant the user grants consent.
+        FirebaseServices.init(this, ConsentStore.hasConsented)
+        ConsentStore.onConsentChanged = { granted -> FirebaseServices.applyConsent(granted) }
         DailyReminder.createChannel(this) // daily-horoscope reminder channel + job
         DailyReminder.apply(this)         // schedule/cancel per ReminderSettings
     }
