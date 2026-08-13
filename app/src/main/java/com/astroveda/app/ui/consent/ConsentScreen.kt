@@ -1,5 +1,7 @@
 package com.astroveda.app.ui.consent
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,14 +16,17 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.LegalLinks
 import com.astroveda.app.data.ConsentStore
 
 /**
@@ -47,6 +52,8 @@ fun ConsentScreen(
     onAgree: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -106,8 +113,6 @@ fun ConsentScreen(
         )
 
         // ── Privacy policy link ───────────────────────────────────────────────
-        // TODO: replace this Text with a clickable link once the hosted policy URL is available.
-        //   For now, the PRIVACY.md file in the repo root is the canonical draft.
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             text = "See our Privacy Policy for full details, your rights under India's DPDP Act, " +
@@ -115,12 +120,14 @@ fun ConsentScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        // TODO: replace the Text above with:
-        //   ClickableText(
-        //       text = buildAnnotatedString { /* annotated "Privacy Policy" link */ },
-        //       onClick = { /* open in-app WebView or CustomTab */ }
-        //   )
-        // once you have a hosted URL.
+        TextButton(
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
+                context.startActivity(intent)
+            },
+        ) {
+            Text("Read Privacy Policy")
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
 

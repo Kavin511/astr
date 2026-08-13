@@ -16,9 +16,38 @@ import java.time.Instant
  */
 object VedicInterpreter {
 
-    data class Reading(val title: String, val paragraphs: List<String>) {
-        fun text(): String = paragraphs.joinToString("\n\n")
+    /** A labelled block within a reading — a heading plus its body paragraphs. */
+    data class Section(val heading: String, val paragraphs: List<String>)
+
+    /**
+     * A full reading, composed of labelled [Section]s (Overview, Strengths,
+     * Challenges, Timing, Guidance…). [paragraphs] and [text] flatten the
+     * sections so existing callers (share, TTS, tests) keep working.
+     */
+    data class Reading(val title: String, val sections: List<Section>) {
+        /** Every body paragraph across all sections (headings excluded). */
+        val paragraphs: List<String> get() = sections.flatMap { it.paragraphs }
+
+        /** Plain-text rendering incl. headings — used for TTS and sharing. */
+        fun text(): String = sections.joinToString("\n\n") { s ->
+            val body = s.paragraphs.joinToString("\n\n")
+            if (s.heading.isBlank()) body else "${s.heading}\n\n$body"
+        }
     }
+
+    /**
+     * Build a [Section], trimming blanks and dropping the whole section when it
+     * would be empty (returns null so callers can [listOfNotNull] it away).
+     */
+    private fun sec(heading: String, paras: List<String?>): Section? {
+        val body = paras.filterNotNull().map { it.trim() }.filter { it.isNotBlank() }
+        return if (body.isEmpty()) null else Section(heading, body)
+    }
+
+    private fun sec(heading: String, vararg paras: String?): Section? = sec(heading, paras.toList())
+
+    private fun reading(title: String, sections: List<Section?>): Reading =
+        Reading(title, sections.filterNotNull().ifEmpty { listOf(Section("", listOf(title))) })
 
     /** Current transit sign indices (0..11) for the transit-sensitive topics. */
     data class TransitContext(
@@ -259,6 +288,87 @@ object VedicInterpreter {
         else -> null
     }
 
+    // -- Strengths & challenges detectors ------------------------------------
+
+    /** The planets that matter for a topic: its significators + the lords of its houses. */
+    private fun relevantPlanets(chart: Chart, houses: List<Int>, karakas: List<String>): List<String> =
+        (karakas + houses.map { ChartInsights.houseLord(chart, it) }).distinct()
+
+    private fun isExalted(planet: String, signIndex: Int) = EXALTATION[planet] == signIndex
+    private fun isDebilitated(planet: String, signIndex: Int) =
+        EXALTATION[planet]?.let { (it + 6) % 12 } == signIndex
+    private fun isOwnSign(planet: String, signIndex: Int) =
+        runCatching { ChartInsights.signLord(signIndex) == planet }.getOrDefault(false)
+
+    /**
+     * A "Your Strengths" section: exalted/own-sign significators, plus a benefic
+     * drishti on the anchor house. Falls back to a "built, not inherited" note so
+     * the section is never empty. Capped at two placement lines to stay readable.
+     */
+    private fun strengthsSection(
+        p: Phrases, chart: Chart, houses: List<Int>, karakas: List<String>, anchor: Int,
+    ): Section? {
+        val paras = mutableListOf<String>()
+        for (name in relevantPlanets(chart, houses, karakas)) {
+            if (paras.size >= 2) break
+            val pl = placement(chart, name) ?: continue
+            when {
+                isExalted(name, pl.signIndex) -> paras += p.strengthExalted.fmt(
+                    "planet" to pname(p, name), "word" to p.dignityWordExalted,
+                    "ord" to ord(p, pl.house), "sig" to sig(p, name),
+                )
+                isOwnSign(name, pl.signIndex) -> paras += p.strengthOwnSign.fmt(
+                    "planet" to pname(p, name), "ord" to ord(p, pl.house), "sig" to sig(p, name),
+                )
+            }
+        }
+        val benefics = runCatching { Aspects.toHouse(chart, anchor) }.getOrDefault(emptyList())
+            .filter { it.benefic }.map { pname(p, it.planet) }
+        if (paras.size < 3 && benefics.isNotEmpty()) {
+            paras += p.strengthBenefic.fmt("names" to benefics.joinToString(", "), "area" to area(p, anchor))
+        }
+        if (paras.isEmpty()) paras += p.strengthNone
+        return sec(p.hdgStrengths, paras)
+    }
+
+    /**
+     * A "Challenges & Growth" section: debilitated significators, significators
+     * parked in a dusthana (6/8/12), and a malefic drishti on the anchor house.
+     * Framed as growth, never doom, and falls back to a "no major affliction" note.
+     */
+    private fun challengesSection(
+        p: Phrases, chart: Chart, houses: List<Int>, karakas: List<String>, anchor: Int,
+    ): Section? {
+        val paras = mutableListOf<String>()
+        for (name in relevantPlanets(chart, houses, karakas)) {
+            if (paras.size >= 2) break
+            val pl = placement(chart, name) ?: continue
+            when {
+                isDebilitated(name, pl.signIndex) && !Yogas.hasNeechaBhanga(chart, name) ->
+                    paras += p.challengeDebil.fmt(
+                        "planet" to pname(p, name), "sig" to sig(p, name), "ord" to ord(p, pl.house),
+                    )
+                pl.house in setOf(6, 8, 12) -> paras += p.challengeDusthana.fmt(
+                    "planet" to pname(p, name), "sig" to sig(p, name),
+                    "ord" to ord(p, pl.house), "area" to area(p, pl.house),
+                )
+            }
+        }
+        val malefics = runCatching { Aspects.toHouse(chart, anchor) }.getOrDefault(emptyList())
+            .filterNot { it.benefic }.map { pname(p, it.planet) }
+        if (paras.size < 2 && malefics.isNotEmpty()) {
+            paras += p.challengeMalefic.fmt("names" to malefics.joinToString(", "))
+        }
+        if (paras.isEmpty()) paras += p.challengeNone
+        return sec(p.hdgChallenges, listOf(p.challengesIntro) + paras)
+    }
+
+    /** One-line trait for a nakshatra, falling back to blank when untranslated. */
+    private fun nakTrait(p: Phrases, nak: String) = p.nakshatraTrait[nak] ?: ""
+
+    /** Localized nakshatra name, falling back to the engine's Sanskrit name. */
+    private fun nakName(p: Phrases, nak: String) = p.nakshatraName[nak] ?: nak
+
     // =========================================================================
     // Topic readings
     // =========================================================================
@@ -268,221 +378,269 @@ object VedicInterpreter {
         val ascLord = ChartInsights.signLord(ascIdx)
         val moon = placement(chart, "Moon")
         val sun = placement(chart, "Sun")
-        val paras = mutableListOf<String>()
-        paras += p.persAsc.fmt("sign" to sname(p, ascIdx), "trait" to trait(p, ascIdx), "article" to article(trait(p, ascIdx)))
-        paras += planetClause(p, chart, ascLord, p.leadChartRuler) + p.persRulerSuffix
-        val moonLine = if (moon != null) p.persMoon.fmt("sign" to sname(p, moon.signIndex), "trait" to trait(p, moon.signIndex)) else ""
-        val sunLine = if (sun != null) p.persSun.fmt("sign" to sname(p, sun.signIndex), "trait" to trait(p, sun.signIndex), "article" to article(trait(p, sun.signIndex))) else ""
-        paras += (moonLine + sunLine).trim()
-        occupantsClause(p, chart, 1)?.let { paras += it }
-        yogaClause(p, chart)?.let { paras += it }
-        if (age != null) ageMilestone(p, age)?.let { paras += it }
-        paras += p.persClose
-        return Reading(p.titlePersonality, paras.filter { it.isNotBlank() })
+
+        val overview = sec(p.hdgOverview,
+            p.persAsc.fmt("sign" to sname(p, ascIdx), "trait" to trait(p, ascIdx), "article" to article(trait(p, ascIdx))),
+            planetClause(p, chart, ascLord, p.leadChartRuler) + p.persRulerSuffix,
+            occupantsClause(p, chart, 1),
+        )
+        val innerNature = sec(p.hdgInnerNature,
+            sun?.let { p.persSun.fmt("sign" to sname(p, it.signIndex), "trait" to trait(p, it.signIndex), "article" to article(trait(p, it.signIndex))) }?.trimStart(),
+            moon?.let { p.persMoon.fmt("sign" to sname(p, it.signIndex), "trait" to trait(p, it.signIndex)) },
+        )
+        val birthStar = sec(p.hdgBirthStar,
+            p.birthStar.fmt(
+                "nak" to nakName(p, chart.ascendant.nakshatra), "pada" to chart.ascendant.pada.toString(),
+                "lord" to pname(p, chart.ascendant.nakshatraLord), "trait" to nakTrait(p, chart.ascendant.nakshatra),
+            ),
+            moon?.let { p.birthStarMoon.fmt("nak" to nakName(p, it.nakshatra), "trait" to nakTrait(p, it.nakshatra)) },
+        )
+        val yogas = yogaClause(p, chart)?.let { sec(p.hdgYogas, it) }
+        val strengths = strengthsSection(p, chart, listOf(1), listOf(ascLord, "Sun", "Moon"), 1)
+        val challenges = challengesSection(p, chart, listOf(1), listOf(ascLord, "Sun", "Moon"), 1)
+        val guidance = sec(p.hdgGuidance,
+            if (age != null) ageMilestone(p, age) else null,
+            p.persClose,
+        )
+        return reading(p.titlePersonality, listOf(overview, innerNature, birthStar, yogas, strengths, challenges, guidance))
     }
 
     private fun career(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 10, p.labelCareer)
-        occupantsClause(p, chart, 10)?.let { paras += it }
-        aspectClause(p, chart, 10)?.let { paras += it }
-        paras += planetClause(p, chart, "Saturn", p.leadYour) + p.careerSaturnSuffix
-        yogaClause(p, chart, CAREER_YOGAS)?.let { paras += it }
-        if (age != null) paras += when {
-            age < 22 -> p.careerAgeYoung
-            age < 35 -> p.careerAgeEstablish
-            age < 50 -> p.careerAgePeak
-            else -> p.careerAgeElder
-        }.fmt("age" to age.toString())
+        val overview = sec(p.hdgWork,
+            houseClause(p, chart, 10, p.labelCareer),
+            occupantsClause(p, chart, 10),
+            aspectClause(p, chart, 10),
+            planetClause(p, chart, "Saturn", p.leadYour) + p.careerSaturnSuffix,
+        )
+        val yogas = yogaClause(p, chart, CAREER_YOGAS)?.let { sec(p.hdgYogas, it) }
+        val strengths = strengthsSection(p, chart, listOf(10), listOf("Sun", "Saturn", "Mercury"), 10)
+        val challenges = challengesSection(p, chart, listOf(10), listOf("Sun", "Saturn", "Mercury"), 10)
         val careerSigs = sigsFor(chart, listOf(10), listOf("Sun", "Saturn", "Mercury"))
-        timingFor(p, chart, careerSigs, p.topicCareer)?.let { paras += it }
-        peakWindow(p, chart, careerSigs, p.topicCareer)?.let { paras += it }
-        paras += p.careerClose
-        return Reading(p.titleCareer, paras)
+        val timing = sec(p.hdgTiming,
+            timingFor(p, chart, careerSigs, p.topicCareer),
+            peakWindow(p, chart, careerSigs, p.topicCareer),
+        )
+        val guidance = sec(p.hdgGuidance,
+            if (age != null) when {
+                age < 22 -> p.careerAgeYoung
+                age < 35 -> p.careerAgeEstablish
+                age < 50 -> p.careerAgePeak
+                else -> p.careerAgeElder
+            }.fmt("age" to age.toString()) else null,
+            p.careerClose,
+        )
+        return reading(p.titleCareer, listOf(overview, yogas, strengths, challenges, timing, guidance))
     }
 
     private fun love(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 5, p.labelLove5)
-        paras += planetClause(p, chart, "Venus", p.leadYour) + p.loveVenusSuffix
-        occupantsClause(p, chart, 5)?.let { paras += it }
-        aspectClause(p, chart, 5)?.let { paras += it }
-        placement(chart, "Moon")?.let { paras += p.loveMoon.fmt("sign" to sname(p, it.signIndex), "trait" to trait(p, it.signIndex)) }
-        timingFor(p, chart, sigsFor(chart, listOf(5, 7), listOf("Venus")), p.topicRomance)?.let { paras += it }
-        paras += p.loveClose
-        return Reading(p.titleLove, paras)
+        val overview = sec(p.hdgHeart,
+            houseClause(p, chart, 5, p.labelLove5),
+            planetClause(p, chart, "Venus", p.leadYour) + p.loveVenusSuffix,
+            occupantsClause(p, chart, 5),
+            aspectClause(p, chart, 5),
+            placement(chart, "Moon")?.let { p.loveMoon.fmt("sign" to sname(p, it.signIndex), "trait" to trait(p, it.signIndex)) },
+        )
+        val strengths = strengthsSection(p, chart, listOf(5, 7), listOf("Venus", "Moon"), 5)
+        val challenges = challengesSection(p, chart, listOf(5, 7), listOf("Venus", "Moon"), 5)
+        val timing = sec(p.hdgTiming,
+            timingFor(p, chart, sigsFor(chart, listOf(5, 7), listOf("Venus")), p.topicRomance),
+        )
+        val guidance = sec(p.hdgGuidance, p.loveClose)
+        return reading(p.titleLove, listOf(overview, strengths, challenges, timing, guidance))
     }
 
     private fun marriage(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 7, p.labelMarriage7)
-        occupantsClause(p, chart, 7)?.let { paras += it }
-        aspectClause(p, chart, 7)?.let { paras += it }
-        paras += planetClause(p, chart, "Venus", p.leadYour) + p.marriageVenusSuffix
-        placement(chart, "Mars")?.let { mars ->
-            if (mars.house in setOf(1, 2, 4, 7, 8, 12)) paras += p.marriageMangal.fmt("ord" to ord(p, mars.house))
-        }
-        yogaClause(p, chart, MARRIAGE_YOGAS)?.let { paras += it }
-        if (age != null) paras += when {
-            age < 20 -> p.marriageAgeYoung
-            age < 33 -> p.marriageAgeWindow
-            age < 45 -> p.marriageAgeDepth
-            else -> p.marriageAgeCompanion
-        }.fmt("age" to age.toString())
+        val overview = sec(p.hdgPartner,
+            houseClause(p, chart, 7, p.labelMarriage7),
+            occupantsClause(p, chart, 7),
+            aspectClause(p, chart, 7),
+            planetClause(p, chart, "Venus", p.leadYour) + p.marriageVenusSuffix,
+            placement(chart, "Mars")?.let { mars ->
+                if (mars.house in setOf(1, 2, 4, 7, 8, 12)) p.marriageMangal.fmt("ord" to ord(p, mars.house)) else null
+            },
+        )
+        val yogas = yogaClause(p, chart, MARRIAGE_YOGAS)?.let { sec(p.hdgYogas, it) }
+        val strengths = strengthsSection(p, chart, listOf(7), listOf("Venus", "Jupiter"), 7)
+        val challenges = challengesSection(p, chart, listOf(7), listOf("Venus", "Jupiter", "Mars"), 7)
         val marriageSigs = sigsFor(chart, listOf(7), listOf("Venus", "Jupiter"))
-        timingFor(p, chart, marriageSigs, p.topicMarriage)?.let { paras += it }
-        peakWindow(p, chart, marriageSigs, p.topicMarriage)?.let { paras += it }
-        paras += p.marriageClose
-        return Reading(p.titleMarriage, paras)
+        val timing = sec(p.hdgTiming,
+            if (age != null) when {
+                age < 20 -> p.marriageAgeYoung
+                age < 33 -> p.marriageAgeWindow
+                age < 45 -> p.marriageAgeDepth
+                else -> p.marriageAgeCompanion
+            }.fmt("age" to age.toString()) else null,
+            timingFor(p, chart, marriageSigs, p.topicMarriage),
+            peakWindow(p, chart, marriageSigs, p.topicMarriage),
+        )
+        val guidance = sec(p.hdgGuidance, p.marriageClose)
+        return reading(p.titleMarriage, listOf(overview, yogas, strengths, challenges, timing, guidance))
     }
 
     private fun wealth(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 2, p.labelWealth2)
-        paras += houseClause(p, chart, 11, p.labelWealth11)
-        occupantsClause(p, chart, 11)?.let { paras += it }
-        aspectClause(p, chart, 11)?.let { paras += it }
-        paras += planetClause(p, chart, "Jupiter", p.leadYour) + p.wealthJupiterSuffix
-        if (age != null) paras += when {
-            age < 30 -> p.wealthAgeYoung
-            age < 50 -> p.wealthAgePrime
-            else -> p.wealthAgePreserve
-        }.fmt("age" to age.toString())
+        val overview = sec(p.hdgMoney,
+            houseClause(p, chart, 2, p.labelWealth2),
+            houseClause(p, chart, 11, p.labelWealth11),
+            occupantsClause(p, chart, 11),
+            aspectClause(p, chart, 11),
+            planetClause(p, chart, "Jupiter", p.leadYour) + p.wealthJupiterSuffix,
+        )
+        val strengths = strengthsSection(p, chart, listOf(2, 11), listOf("Jupiter", "Venus", "Mercury"), 11)
+        val challenges = challengesSection(p, chart, listOf(2, 11), listOf("Jupiter", "Venus", "Mercury"), 2)
         val wealthSigs = sigsFor(chart, listOf(2, 11), listOf("Jupiter", "Venus"))
-        timingFor(p, chart, wealthSigs, p.topicFinance)?.let { paras += it }
-        peakWindow(p, chart, wealthSigs, p.topicFinance)?.let { paras += it }
-        paras += p.wealthClose
-        return Reading(p.titleWealth, paras)
+        val timing = sec(p.hdgTiming,
+            if (age != null) when {
+                age < 30 -> p.wealthAgeYoung
+                age < 50 -> p.wealthAgePrime
+                else -> p.wealthAgePreserve
+            }.fmt("age" to age.toString()) else null,
+            timingFor(p, chart, wealthSigs, p.topicFinance),
+            peakWindow(p, chart, wealthSigs, p.topicFinance),
+        )
+        val guidance = sec(p.hdgGuidance, p.wealthClose)
+        return reading(p.titleWealth, listOf(overview, strengths, challenges, timing, guidance))
     }
 
     private fun health(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 1, p.labelHealth1)
         val ascLord = ChartInsights.houseLord(chart, 1)
-        paras += planetClause(p, chart, ascLord, p.leadYour) + p.healthLordSuffix
-        aspectClause(p, chart, 1)?.let { paras += it }
-        paras += houseClause(p, chart, 6, p.labelHealth6)
-        if (age != null) paras += when {
-            age < 30 -> p.healthAgeYoung
-            age < 50 -> p.healthAgeMid
-            else -> p.healthAgeElder
-        }.fmt("age" to age.toString())
-        paras += p.healthClose
-        return Reading(p.titleHealth, paras)
+        val overview = sec(p.hdgVitality,
+            houseClause(p, chart, 1, p.labelHealth1),
+            planetClause(p, chart, ascLord, p.leadYour) + p.healthLordSuffix,
+            aspectClause(p, chart, 1),
+        )
+        val careArea = sec(p.hdgCareArea,
+            houseClause(p, chart, 6, p.labelHealth6),
+            occupantsClause(p, chart, 6),
+        )
+        val challenges = challengesSection(p, chart, listOf(1, 6), listOf(ascLord, "Sun", "Mars"), 1)
+        val guidance = sec(p.hdgGuidance,
+            if (age != null) when {
+                age < 30 -> p.healthAgeYoung
+                age < 50 -> p.healthAgeMid
+                else -> p.healthAgeElder
+            }.fmt("age" to age.toString()) else null,
+            p.healthClose,
+        )
+        return reading(p.titleHealth, listOf(overview, careArea, challenges, guidance))
     }
 
     private fun family(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 4, p.labelFamily4)
-        paras += houseClause(p, chart, 2, p.labelFamily2)
-        occupantsClause(p, chart, 4)?.let { paras += it }
-        aspectClause(p, chart, 4)?.let { paras += it }
-        paras += planetClause(p, chart, "Moon", p.leadYour) + p.familyMoonSuffix
-        timingFor(p, chart, sigsFor(chart, listOf(4, 2), listOf("Moon")), p.topicFamily)?.let { paras += it }
-        paras += p.familyClose
-        return Reading(p.titleFamily, paras)
+        val overview = sec(p.hdgHome,
+            houseClause(p, chart, 4, p.labelFamily4),
+            houseClause(p, chart, 2, p.labelFamily2),
+            occupantsClause(p, chart, 4),
+            aspectClause(p, chart, 4),
+            planetClause(p, chart, "Moon", p.leadYour) + p.familyMoonSuffix,
+        )
+        val strengths = strengthsSection(p, chart, listOf(4, 2), listOf("Moon", "Venus"), 4)
+        val challenges = challengesSection(p, chart, listOf(4, 2), listOf("Moon", "Venus"), 4)
+        val timing = sec(p.hdgTiming,
+            timingFor(p, chart, sigsFor(chart, listOf(4, 2), listOf("Moon")), p.topicFamily),
+        )
+        val guidance = sec(p.hdgGuidance, p.familyClose)
+        return reading(p.titleFamily, listOf(overview, strengths, challenges, timing, guidance))
     }
 
     private fun education(p: Phrases, chart: Chart, age: Int?): Reading {
-        val paras = mutableListOf<String>()
-        paras += houseClause(p, chart, 5, p.labelEdu5)
-        aspectClause(p, chart, 5)?.let { paras += it }
-        paras += planetClause(p, chart, "Mercury", p.leadYour) + p.eduMercurySuffix
-        paras += planetClause(p, chart, "Jupiter", p.leadYour) + p.eduJupiterSuffix
-        if (age != null) paras += when {
-            age < 25 -> p.eduAgeYoung
-            age < 40 -> p.eduAgeMid
-            else -> p.eduAgeElder
-        }.fmt("age" to age.toString())
+        val overview = sec(p.hdgLearning,
+            houseClause(p, chart, 5, p.labelEdu5),
+            aspectClause(p, chart, 5),
+            planetClause(p, chart, "Mercury", p.leadYour) + p.eduMercurySuffix,
+            planetClause(p, chart, "Jupiter", p.leadYour) + p.eduJupiterSuffix,
+        )
+        val strengths = strengthsSection(p, chart, listOf(4, 5), listOf("Mercury", "Jupiter"), 5)
+        val challenges = challengesSection(p, chart, listOf(4, 5), listOf("Mercury", "Jupiter"), 5)
         val eduSigs = sigsFor(chart, listOf(4, 5), listOf("Mercury", "Jupiter"))
-        timingFor(p, chart, eduSigs, p.topicStudy)?.let { paras += it }
-        peakWindow(p, chart, eduSigs, p.topicStudy)?.let { paras += it }
-        paras += p.eduClose
-        return Reading(p.titleEducation, paras)
+        val timing = sec(p.hdgTiming,
+            if (age != null) when {
+                age < 25 -> p.eduAgeYoung
+                age < 40 -> p.eduAgeMid
+                else -> p.eduAgeElder
+            }.fmt("age" to age.toString()) else null,
+            timingFor(p, chart, eduSigs, p.topicStudy),
+            peakWindow(p, chart, eduSigs, p.topicStudy),
+        )
+        val guidance = sec(p.hdgGuidance, p.eduClose)
+        return reading(p.titleEducation, listOf(overview, strengths, challenges, timing, guidance))
     }
 
     private fun remedies(p: Phrases, chart: Chart): Reading {
-        val paras = mutableListOf<String>()
         val candidates = chart.planets.filter { it.name in EXALTATION.keys || it.name in setOf("Rahu", "Ketu") }
         val weak = candidates.firstOrNull { c ->
             val debil = EXALTATION[c.name]?.let { (it + 6) % 12 }
             c.signIndex == debil
         } ?: candidates.firstOrNull { it.house in setOf(6, 8, 12) }
-
-        paras += p.remIntro
-        if (weak != null) {
-            paras += p.remWeak.fmt(
-                "planet" to pname(p, weak.name), "sig" to sig(p, weak.name),
-                "rem" to (p.remedy[weak.name] ?: ""),
-            )
-        }
         val (maha, _) = currentDasha(chart)
-        if (maha != null) {
-            paras += p.remDasha.fmt("lord" to pname(p, maha), "rem" to (p.remedy[maha] ?: ""))
-        }
-        paras += p.remClose
-        return Reading(p.titleRemedies, paras)
+
+        val intro = sec(p.hdgOverview, p.remIntro)
+        val practices = sec(p.hdgRemedy,
+            weak?.let {
+                p.remWeak.fmt("planet" to pname(p, it.name), "sig" to sig(p, it.name), "rem" to (p.remedy[it.name] ?: ""))
+            },
+            maha?.let { p.remDasha.fmt("lord" to pname(p, it), "rem" to (p.remedy[it] ?: "")) },
+            p.remClose,
+        )
+        return reading(p.titleRemedies, listOf(intro, practices))
     }
 
     private fun dasha(p: Phrases, chart: Chart, age: Int?): Reading {
         val d = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull()
-        val current = d?.current ?: return Reading(p.titleDasha, listOf(p.dashaClose))
+        val current = d?.current ?: return reading(p.titleDasha, listOf(sec(p.hdgOverview, p.dashaClose)))
         val maha = current.maha
         val agePart = if (age != null) p.agePartAtAge.fmt("age" to age.toString()) else p.agePartYou
-        val paras = mutableListOf<String>()
-        paras += p.dashaCurrent.fmt(
-            "agePart" to agePart, "lord" to pname(p, maha.lord),
-            "start" to maha.startDate.take(10), "end" to maha.endDate.take(10),
-            "theme" to theme(p, maha.lord),
-        )
         val (_, antar) = currentDasha(chart)
-        if (antar != null) paras += p.dashaAntar.fmt("lord" to pname(p, antar), "theme" to theme(p, antar))
-        placement(chart, maha.lord)?.let {
-            paras += p.dashaLordHouse.fmt("lord" to pname(p, maha.lord), "ord" to ord(p, it.house), "area" to area(p, it.house))
-        }
+        val currentSec = sec(p.hdgOverview,
+            p.dashaCurrent.fmt(
+                "agePart" to agePart, "lord" to pname(p, maha.lord),
+                "start" to maha.startDate.take(10), "end" to maha.endDate.take(10),
+                "theme" to theme(p, maha.lord),
+            ),
+            if (antar != null) p.dashaAntar.fmt("lord" to pname(p, antar), "theme" to theme(p, antar)) else null,
+            placement(chart, maha.lord)?.let {
+                p.dashaLordHouse.fmt("lord" to pname(p, maha.lord), "ord" to ord(p, it.house), "area" to area(p, it.house))
+            },
+        )
         val now = Instant.now()
-        d.mahaDashas.firstOrNull { parseIso(it.startDate)?.isAfter(now) == true }?.let { next ->
-            paras += p.dashaNext.fmt("lord" to pname(p, next.lord), "year" to yearOf(next.startDate), "theme" to theme(p, next.lord))
-        }
-        if (age != null) ageMilestone(p, age)?.let { paras += it }
-        paras += p.dashaClose
-        return Reading(p.titleDasha, paras)
+        val outlook = sec(p.hdgOutlook,
+            d.mahaDashas.firstOrNull { parseIso(it.startDate)?.isAfter(now) == true }?.let { next ->
+                p.dashaNext.fmt("lord" to pname(p, next.lord), "year" to yearOf(next.startDate), "theme" to theme(p, next.lord))
+            },
+            if (age != null) ageMilestone(p, age) else null,
+            p.dashaClose,
+        )
+        return reading(p.titleDasha, listOf(currentSec, outlook))
     }
 
     private fun mangalDosha(p: Phrases, chart: Chart): Reading {
-        val mars = placement(chart, "Mars") ?: return Reading(p.titleMangal, listOf(p.mdIntro))
+        val mars = placement(chart, "Mars") ?: return reading(p.titleMangal, listOf(sec(p.hdgOverview, p.mdIntro)))
         val present = mars.house in setOf(1, 2, 4, 7, 8, 12)
-        val paras = mutableListOf(p.mdIntro)
-        if (present) {
-            paras += p.mdPresent1.fmt("ord" to ord(p, mars.house), "sign" to sname(p, mars.signIndex))
-            paras += p.mdPresent2
-        } else {
-            paras += p.mdAbsent1.fmt("ord" to ord(p, mars.house), "sign" to sname(p, mars.signIndex))
-            paras += p.mdAbsent2
-        }
-        return Reading(p.titleMangal, paras)
+        val intro = sec(p.hdgOverview, p.mdIntro)
+        val placementSec = sec(p.hdgPlacement,
+            if (present) p.mdPresent1.fmt("ord" to ord(p, mars.house), "sign" to sname(p, mars.signIndex))
+            else p.mdAbsent1.fmt("ord" to ord(p, mars.house), "sign" to sname(p, mars.signIndex)),
+            if (present) p.mdPresent2 else p.mdAbsent2,
+        )
+        return reading(p.titleMangal, listOf(intro, placementSec))
     }
 
     private fun sadeSati(p: Phrases, chart: Chart, transit: TransitContext?): Reading {
-        val moon = placement(chart, "Moon") ?: return Reading(p.titleSadeSati, listOf(p.ssIntro))
-        val paras = mutableListOf<String>()
-        paras += p.ssIntro
-        paras += p.ssMoon.fmt("sign" to sname(p, moon.signIndex))
-        if (transit != null) {
+        val moon = placement(chart, "Moon") ?: return reading(p.titleSadeSati, listOf(sec(p.hdgOverview, p.ssIntro)))
+        val intro = sec(p.hdgOverview,
+            p.ssIntro,
+            p.ssMoon.fmt("sign" to sname(p, moon.signIndex)),
+        )
+        val phaseLine = if (transit != null) {
             val houseFromMoon = ((transit.saturnSignIndex - moon.signIndex + 12) % 12) + 1
             val phase = when (houseFromMoon) {
                 12 -> p.ssRising; 1 -> p.ssPeak; 2 -> p.ssSetting; else -> null
             }
-            paras += if (phase != null) {
-                p.ssTransit.fmt("sign" to sname(p, transit.saturnSignIndex), "phase" to phase)
-            } else {
-                p.ssOutside.fmt("sign" to sname(p, transit.saturnSignIndex))
-            }
+            if (phase != null) p.ssTransit.fmt("sign" to sname(p, transit.saturnSignIndex), "phase" to phase)
+            else p.ssOutside.fmt("sign" to sname(p, transit.saturnSignIndex))
         } else {
-            paras += p.ssNoTransit
+            p.ssNoTransit
         }
-        paras += p.ssClose
-        return Reading(p.titleSadeSati, paras)
+        val status = sec(p.hdgTiming, phaseLine, p.ssClose)
+        return reading(p.titleSadeSati, listOf(intro, status))
     }
 
     private enum class Period { DAY, WEEK, MONTH, YEAR }
@@ -497,7 +655,7 @@ object VedicInterpreter {
             Period.MONTH -> p.periodMonthWord; Period.YEAR -> p.periodYearWord
         }
         val moon = placement(chart, "Moon")
-        val paras = mutableListOf<String>()
+        val focus = mutableListOf<String?>()
         if (transit != null && moon != null) {
             val driver = when (period) {
                 Period.DAY, Period.WEEK -> "Moon" to transit.moonSignIndex
@@ -505,18 +663,25 @@ object VedicInterpreter {
                 Period.YEAR -> "Jupiter" to transit.jupiterSignIndex
             }
             val houseFromMoon = ((driver.second - moon.signIndex + 12) % 12) + 1
-            paras += p.horoDriver.fmt(
+            focus += p.horoDriver.fmt(
                 "periodWord" to word, "planet" to pname(p, driver.first),
                 "ord" to ord(p, houseFromMoon), "area" to area(p, houseFromMoon),
             )
-            paras += p.transitHouse.getOrElse(houseFromMoon - 1) { "" }
+            focus += p.transitHouse.getOrElse(houseFromMoon - 1) { "" }
         } else if (moon != null) {
-            paras += p.horoNoTransit.fmt("periodWord" to word, "sign" to sname(p, moon.signIndex), "trait" to trait(p, moon.signIndex))
+            focus += p.horoNoTransit.fmt("periodWord" to word, "sign" to sname(p, moon.signIndex), "trait" to trait(p, moon.signIndex))
         }
         val (maha, _) = currentDasha(chart)
-        if (maha != null) paras += p.horoDasha.fmt("lord" to pname(p, maha), "theme" to theme(p, maha))
-        paras += p.horoClose
-        val filtered = paras.filter { it.isNotBlank() }
-        return Reading(label, filtered.ifEmpty { listOf(p.horoFallback.fmt("periodWord" to word)) })
+        val overview = sec(p.hdgOverview, focus)
+        val guidance = sec(p.hdgGuidance,
+            if (maha != null) p.horoDasha.fmt("lord" to pname(p, maha), "theme" to theme(p, maha)) else null,
+            p.horoClose,
+        )
+        val r = reading(label, listOf(overview, guidance))
+        return if (r.paragraphs.isEmpty()) {
+            reading(label, listOf(sec(p.hdgOverview, p.horoFallback.fmt("periodWord" to word))))
+        } else {
+            r
+        }
     }
 }

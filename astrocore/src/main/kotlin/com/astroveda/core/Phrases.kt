@@ -76,6 +76,93 @@ data class Phrases(
         "kemadrumaCancelled" to "the Moon's isolation is offset by supporting planets — steadiness and support tend to arrive when most needed.",
     ),
 
+    // -- Multi-section readings (English defaults; other packs inherit until
+    //    translated). All defaulted so the 10 non-English packs keep compiling. -
+
+    // Section headings — one per block the interpreter can emit.
+    val hdgOverview: String = "Overview",
+    val hdgInnerNature: String = "Heart & Mind",
+    val hdgBirthStar: String = "Your Birth Star",
+    val hdgYogas: String = "Special Combinations",
+    val hdgStrengths: String = "Your Strengths",
+    val hdgChallenges: String = "Challenges & Growth",
+    val hdgTiming: String = "Timing & Periods",
+    val hdgGuidance: String = "Guidance",
+    val hdgWork: String = "Work & Ambition",
+    val hdgHeart: String = "Matters of the Heart",
+    val hdgPartner: String = "Partnership & Timing",
+    val hdgMoney: String = "Money & Finances",
+    val hdgVitality: String = "Body & Vitality",
+    val hdgCareArea: String = "Areas to Care For",
+    val hdgHome: String = "Home & Roots",
+    val hdgLearning: String = "Mind & Learning",
+    val hdgRemedy: String = "Supportive Practices",
+    val hdgPlacement: String = "The Placement",
+    val hdgOutlook: String = "The Road Ahead",
+
+    // Strengths detector
+    val dignityWordExalted: String = "exalted",
+    val dignityWordOwn: String = "in its own sign",
+    val strengthExalted: String =
+        "{planet} is powerfully placed ({word}) in your {ord} house — a real strength you can lean on, giving {sig} an easy, natural expression.",
+    val strengthOwnSign: String =
+        "{planet} sits in its own sign in your {ord} house, comfortable and self-assured — {sig} come to you with less friction than for most.",
+    val strengthBenefic: String =
+        "Natural benefics cast a supportive, protective influence over this area — it tends to hold up and to recover well from setbacks.",
+    val strengthNone: String =
+        "Your steadiest strengths here are built rather than inherited — consistency is your real advantage, and it compounds over the years.",
+
+    // Challenges detector
+    val challengesIntro: String =
+        "Every chart carries a few areas that ask for conscious effort. Naming them isn't a warning — it's where your fastest growth is hidden.",
+    val challengeDebil: String =
+        "{planet} ({sig}) sits in its sign of debilitation in your {ord} house, so this energy can feel blocked or unsure early on. Worked with patiently, it often becomes a place of hard-won mastery.",
+    val challengeDusthana: String =
+        "{planet} ({sig}) sits in your {ord} house of {area} — one of the chart's more demanding placements. It asks you to face this area honestly rather than avoid it, and rewards you with resilience.",
+    val challengeMalefic: String =
+        "A testing aspect (drishti) from {names} falls across this part of life, so progress here is rarely handed to you — but what you build tends to last.",
+    val challengeNone: String =
+        "No major affliction stands out in this area. Your main task is simply not to take the ease for granted, and to keep applying yourself.",
+
+    // Birth star (nakshatra)
+    val birthStar: String =
+        "You were born under {nak} nakshatra (pada {pada}), ruled by {lord}. {trait}",
+    val birthStarMoon: String =
+        "Your Moon rests in {nak} nakshatra — your deepest emotional signature: {trait}",
+    /** Localized nakshatra display name, keyed by the engine's Sanskrit name.
+     *  English default is empty — the interpreter falls back to the raw name. */
+    val nakshatraName: Map<String, String> = emptyMap(),
+    /** One-line trait per nakshatra (English). Keyed by the Sanskrit name. */
+    val nakshatraTrait: Map<String, String> = mapOf(
+        "Ashwini" to "Quick, pioneering and energetic — you like to start things and to heal or help others.",
+        "Bharani" to "Intense, disciplined and creative — you carry things through even when they demand real endurance.",
+        "Krittika" to "Sharp, determined and purifying — you cut through confusion and hold high standards.",
+        "Rohini" to "Magnetic, artistic and grounded — you draw comfort, beauty and abundance towards you.",
+        "Mrigashira" to "Curious, gentle and searching — a seeker who is always exploring and refining.",
+        "Ardra" to "Deep, transformative and perceptive — you feel storms and clear the air, growing through change.",
+        "Punarvasu" to "Optimistic, wise and resilient — you return, renew and find your way home again.",
+        "Pushya" to "Nourishing, steady and dutiful — one of the most supportive, protective stars to be born under.",
+        "Ashlesha" to "Insightful, hypnotic and shrewd — you read people deeply and understand hidden currents.",
+        "Magha" to "Regal, proud and honouring of tradition — you carry ancestry and a natural sense of authority.",
+        "Purva Phalguni" to "Warm, creative and pleasure-loving — you value love, rest, generosity and the good life.",
+        "Uttara Phalguni" to "Reliable, generous and organised — a dependable friend and a builder of lasting bonds.",
+        "Hasta" to "Skilful, clever and hands-on — you make things work, with craft, wit and dexterity.",
+        "Chitra" to "Brilliant, stylish and design-minded — you create beauty and want your work to shine.",
+        "Swati" to "Independent, adaptable and diplomatic — you value freedom, balance and self-made success.",
+        "Vishakha" to "Goal-driven, ambitious and focused — you pursue what you want with patient determination.",
+        "Anuradha" to "Devoted, friendly and cooperative — you build success through loyalty and genuine connection.",
+        "Jyeshtha" to "Protective, capable and strong-willed — a natural leader who shoulders responsibility.",
+        "Mula" to "Investigative, unshakeable and root-seeking — you dig to the truth and rebuild from the ground.",
+        "Purva Ashadha" to "Invincible in spirit, persuasive and proud — you inspire others and rarely give up.",
+        "Uttara Ashadha" to "Principled, enduring and honourable — you win through integrity and lasting effort.",
+        "Shravana" to "Attentive, learned and connective — you listen, learn and link people and knowledge.",
+        "Dhanishta" to "Rhythmic, wealthy in spirit and adaptable — you thrive with music, movement and drive.",
+        "Shatabhisha" to "Independent, healing and mysterious — a private thinker drawn to truth and remedy.",
+        "Purva Bhadrapada" to "Idealistic, intense and visionary — you burn for meaning and a higher purpose.",
+        "Uttara Bhadrapada" to "Wise, calm and deep — a steady, compassionate soul with great inner reserves.",
+        "Revati" to "Kind, imaginative and nurturing — a gentle guide who wishes the whole world well.",
+    ),
+
     // -- Leads ----------------------------------------------------------------
     val leadYour: String,          // "Your"
     val leadChartRuler: String,    // "Your chart ruler"

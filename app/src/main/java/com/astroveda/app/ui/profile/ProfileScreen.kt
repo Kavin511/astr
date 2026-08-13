@@ -1,5 +1,7 @@
 package com.astroveda.app.ui.profile
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.DeleteForever
+import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -30,7 +33,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.LegalLinks
 import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.Wallet
 import kotlinx.coroutines.delay
@@ -50,6 +55,7 @@ fun ProfileScreen(
     var deleting by remember { mutableStateOf(false) }
     var deleteMessage by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     // Auto-clear success banner after a few seconds so it doesn't linger.
     // Errors persist until the next user action so they can be read fully.
@@ -146,6 +152,17 @@ fun ProfileScreen(
                 )
             }
         }
+
+        // -- Legal --------------------------------------------------------
+        NavRow(
+            icon = Icons.Filled.Policy,
+            title = "Privacy Policy",
+            trailing = "",
+            onClick = {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
+                context.startActivity(intent)
+            },
+        )
 
         // -- About --------------------------------------------------------
         Card(modifier = Modifier.fillMaxWidth()) {
