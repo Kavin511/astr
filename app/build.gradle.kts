@@ -113,6 +113,9 @@ dependencies {
   // Daily-horoscope reminder scheduling (survives reboot; no server / FCM needed)
   implementation(libs.androidx.work.runtime.ktx)
 
+  // Android 12+ branded splash screen (backport to older versions)
+  implementation(libs.androidx.core.splashscreen)
+
   // Chat backend networking (SSE) — the self-host/scale path (see backend/).
   implementation(libs.okhttp)
   implementation(libs.okhttp.sse)

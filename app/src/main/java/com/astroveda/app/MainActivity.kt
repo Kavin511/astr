@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.notif.DailyReminder
@@ -34,6 +35,9 @@ class MainActivity : ComponentActivity() {
     registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* best-effort */ }
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // Branded splash (Android 12+ system splash, backported below). Must be
+    // installed before super.onCreate().
+    installSplashScreen()
     super.onCreate(savedInstanceState)
     deepLinkTopic = topicFromIntent(intent)
     maybeRequestNotificationPermission()
