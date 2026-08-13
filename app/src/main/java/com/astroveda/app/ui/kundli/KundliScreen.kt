@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -334,6 +335,14 @@ private fun PredictionGroup(
 
 @Composable
 private fun ChartTabCard(chart: Chart) {
+    var showShare by remember { mutableStateOf(false) }
+    if (showShare) {
+        com.astroveda.app.ui.share.ChartShareSheet(
+            chart = chart,
+            personName = com.astroveda.app.data.UserProfile.birth?.name?.takeUnless { it == "Chart" },
+            onDismiss = { showShare = false },
+        )
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -352,6 +361,11 @@ private fun ChartTabCard(chart: Chart) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            TextButton(onClick = { showShare = true }, modifier = Modifier.align(Alignment.End)) {
+                Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Share chart")
+            }
         }
     }
 }

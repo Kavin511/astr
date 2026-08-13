@@ -199,14 +199,18 @@ fun ShareCardSheet(
 
 // -- Sharing plumbing ---------------------------------------------------------
 
-private fun saveCardBitmap(context: Context, bitmap: Bitmap): android.net.Uri {
+internal fun saveCardBitmap(
+    context: Context,
+    bitmap: Bitmap,
+    fileName: String = "astroveda_reading.png",
+): android.net.Uri {
     val dir = File(context.cacheDir, "shared_images").apply { mkdirs() }
-    val file = File(dir, "astroveda_reading.png")
+    val file = File(dir, fileName)
     FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
 
-private fun shareImage(context: Context, uri: android.net.Uri, title: String) {
+internal fun shareImage(context: Context, uri: android.net.Uri, title: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
