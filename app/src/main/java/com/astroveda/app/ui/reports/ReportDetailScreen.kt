@@ -61,7 +61,7 @@ import com.astroveda.core.VedicInterpreter
 /** UI state for a single reading topic fetch. */
 sealed class ReadingState {
     object Loading : ReadingState()
-    data class Ready(val text: String) : ReadingState()
+    data class Ready(val reading: VedicInterpreter.Reading) : ReadingState()
     data class Error(val message: String) : ReadingState()
 }
 
@@ -124,7 +124,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                     ).years
                 }.getOrNull()?.takeIf { it in 0..120 }
             }
-            VedicInterpreter.interpret(chart, topic.id, transit, age, AstroSettings.language.interpreterCode()).text()
+            VedicInterpreter.interpret(chart, topic.id, transit, age, AstroSettings.language.interpreterCode())
         }.fold(
             onSuccess = { ReadingState.Ready(it) },
             onFailure = {
@@ -234,7 +234,7 @@ private fun ReadingContent(
     when (state) {
         is ReadingState.Loading -> ReadingLoadingCard()
         is ReadingState.Ready   -> ReadingTextCard(
-            text = state.text,
+            reading = state.reading,
             tts = tts,
             topicTitle = topicTitle,
             onRegenerate = onRegenerate,
@@ -270,11 +270,14 @@ private fun ReadingLoadingCard() {
 
 @Composable
 private fun ReadingTextCard(
-    text: String,
+    reading: VedicInterpreter.Reading,
     tts: TtsReader,
     topicTitle: String,
     onRegenerate: () -> Unit,
 ) {
+    // Flattened plain text (incl. headings) drives TTS and the share card.
+    val text = remember(reading) { reading.text() }
+
     var showShareSheet by remember { mutableStateOf(false) }
     if (showShareSheet) {
         com.astroveda.app.ui.share.ShareCardSheet(
@@ -333,18 +336,41 @@ private fun ReadingTextCard(
                 color = MaterialTheme.colorScheme.outlineVariant,
             )
 
-            // -- Reading body -------------------------------------------------
-            Text(
-                text = text,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    lineHeight = 28.sp,
-                    // System font so readings render in any Indian script (brand
-                    // fonts are Latin-only).
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-                ),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+            // -- Reading body: one labelled block per section -----------------
+            reading.sections.forEachIndexed { index, section ->
+                ReadingSection(section = section, isFirst = index == 0)
+            }
         }
+    }
+}
+
+/**
+ * One labelled block of a reading — a heading (unless blank) followed by its
+ * body paragraphs. Uses the system font so any Indian script renders (the brand
+ * font is Latin-only).
+ */
+@Composable
+private fun ReadingSection(section: VedicInterpreter.Section, isFirst: Boolean) {
+    if (section.heading.isNotBlank()) {
+        Text(
+            text = section.heading,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+            ),
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(top = if (isFirst) 0.dp else 20.dp, bottom = 8.dp),
+        )
+    }
+    section.paragraphs.forEachIndexed { index, paragraph ->
+        Text(
+            text = paragraph,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                lineHeight = 28.sp,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+            ),
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(top = if (index == 0) 0.dp else 12.dp),
+        )
     }
 }
 
