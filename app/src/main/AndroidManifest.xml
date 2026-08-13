@@ -14,7 +14,7 @@
         android:supportsRtl="true"
         android:windowSoftInputMode="adjustResize"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.MyApplication">
+        android:theme="@style/Theme.MyApplication.Splash">
         <activity
             android:name=".MainActivity"
             android:exported="true">

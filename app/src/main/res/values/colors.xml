@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash background — night-indigo, matching the launcher icon field. -->
+    <color name="splash_background">#1A1440</color>
+</resources>
