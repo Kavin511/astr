@@ -24,6 +24,11 @@ build/
 # Firebase (contains an API key; add with -f if you want it tracked)
 google-services.json
 
+# Firebase CLI local artifacts (firebase.json/.firebaserc/*.rules ARE tracked)
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
 # Python (reference engine + backend)
 __pycache__/
 *.pyc

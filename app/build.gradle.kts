@@ -11,6 +11,9 @@ plugins {
 // and it activates automatically on the next build.
 if (file("google-services.json").exists()) {
   apply(plugin = "com.google.gms.google-services")
+  // Crashlytics needs the Google Services plugin; apply it in the same guard so
+  // the build stays green when google-services.json is absent.
+  apply(plugin = "com.google.firebase.crashlytics")
 }
 
 // Release signing is read from keystore.properties (gitignored) if present, so
@@ -106,6 +109,12 @@ dependencies {
   // App Check protects the AI endpoint from abuse.
   implementation(libs.firebase.appcheck.playintegrity)
   debugImplementation(libs.firebase.appcheck.debug)
+  // Crash/ANR reporting, product analytics, server-tunable flags, and cloud DB.
+  // Collection is gated on privacy consent (see data/FirebaseServices.kt).
+  implementation(libs.firebase.crashlytics)
+  implementation(libs.firebase.analytics)
+  implementation(libs.firebase.config)
+  implementation(libs.firebase.firestore)
 
   // Persisted user profile (saved kundli survives restarts)
   implementation(libs.androidx.datastore.preferences)

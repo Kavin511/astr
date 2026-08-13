@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A signed-in user may read and write ONLY their own document subtree.
+    // Backs cross-device profile sync / server-authoritative wallet keyed by
+    // the Firebase Auth uid. Guest (anonymous) users get a stable uid too.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny everything else by default — no public collections.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

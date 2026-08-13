@@ -47,6 +47,13 @@ object ConsentStore {
     private var consentState by mutableStateOf(false)
 
     /**
+     * Optional hook fired when consent is granted, wired in `AstrApp` to toggle
+     * Firebase Analytics/Crashlytics collection. Kept as a plain callback so
+     * this store carries no Firebase dependency (keeps it unit-testable).
+     */
+    var onConsentChanged: ((Boolean) -> Unit)? = null
+
+    /**
      * `true` once the user has tapped "Agree & continue" on [ConsentScreen]
      * for the current [CONSENT_VERSION]. Backed by [mutableStateOf] so any
      * composable that reads it will recompose automatically when it changes.
@@ -83,5 +90,6 @@ object ConsentStore {
             ?.putBoolean(KEY_GRANTED, true)
             ?.putInt(KEY_VERSION, CONSENT_VERSION)
             ?.apply()
+        onConsentChanged?.invoke(true)
     }
 }
