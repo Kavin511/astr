@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.flow
  * Until then, sending a message shows a friendly "not configured" notice rather
  * than crashing.
  */
-class GeminiChatClient(private val modelName: String = DEFAULT_MODEL) {
+class GeminiChatClient(private val modelName: String = FirebaseServices.geminiModel()) {
 
     fun stream(
         persona: Persona,

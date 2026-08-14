@@ -36,7 +36,9 @@ object FirebaseServices {
     const val RC_FREE_MINUTES = "free_minutes"
 
     private val defaults: Map<String, Any> = mapOf(
-        RC_GEMINI_MODEL to "gemini-2.5-flash",
+        // Fall back to the chat client's compiled-in model so Remote Config only
+        // ever *overrides* it — the two never silently disagree.
+        RC_GEMINI_MODEL to GeminiChatClient.DEFAULT_MODEL,
         RC_PAYWALL_ENABLED to true,
         RC_FREE_MINUTES to 5L,
     )
