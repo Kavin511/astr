@@ -2,5 +2,10 @@
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
+  },
+  "hosting": {
+    "site": "pushya-astrology",
+    "public": "site",
+    "cleanUrls": false
   }
 }

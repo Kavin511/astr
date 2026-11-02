@@ -29,7 +29,7 @@ android {
     namespace = "com.astroveda.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.astroveda.app"
+        applicationId = "com.devstudioworks.pushya"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
