@@ -12,10 +12,8 @@ package com.astroveda.app
  */
 object LegalLinks {
 
-    // TODO: set once hosted — replace with the real privacy-policy URL before Play submission.
-    const val PRIVACY_POLICY_URL = "https://REPLACE-ME.example.com/privacy"
+    const val PRIVACY_POLICY_URL = "https://pushya-astrology.web.app/privacy.html"
 
-    // TODO: set once hosted — replace with the real account-deletion URL before Play submission.
     // Google Play requires a web-based account-deletion option for apps that support sign-in.
-    const val ACCOUNT_DELETION_URL = "https://REPLACE-ME.example.com/delete-account"
+    const val ACCOUNT_DELETION_URL = "https://pushya-astrology.web.app/delete-account.html"
 }

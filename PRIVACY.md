@@ -1,25 +1,21 @@
-# AstroVeda Privacy Policy
+# Pushya Privacy Policy
 
-> **Operator setup:** Fill the bracketed fields — the data-fiduciary legal name and the
-> grievance-officer email — with your details before publishing, and have counsel confirm it
-> against India's Digital Personal Data Protection Act, 2023 (DPDP Act) and Google Play policies.
-> Everything else below reflects how the app actually behaves.
-
-**Effective date:** 19 July 2026
-**Version:** 1.0
-**Data fiduciary:** [YOUR LEGAL ENTITY NAME]
+**Effective date:** 2 November 2026
+**Version:** 1.1
+**Data fiduciary:** Dev Studio Works
+**Contact / Grievance Officer:** kavinalmighty@gmail.com
 
 ---
 
 ## 1. About this policy
 
-AstroVeda ("we", "our", "the app") is an India-first Vedic-astrology app. This Privacy Policy
-explains what personal data we collect, how we use it, who we share it with, and what rights you
-have under the Digital Personal Data Protection Act, 2023 (DPDP Act) and other applicable laws.
+Pushya ("we", "our", "the app") is an India-first Vedic-astrology app published by Dev Studio
+Works. This Privacy Policy explains what personal data we collect, how we use it, who we share it
+with, and what rights you have under the Digital Personal Data Protection Act, 2023 (DPDP Act) and
+other applicable laws.
 
 By tapping **Agree & continue** on the consent screen you acknowledge that you have read and
-understood this policy. You may withdraw consent at any time by clearing the app's data or
-uninstalling it (see Section 6).
+understood this policy. You may withdraw consent at any time (see Sections 6 and 7).
 
 ---
 
@@ -27,17 +23,18 @@ uninstalling it (see Section 6).
 
 | Data element | Optional / Required | Why we need it |
 |---|---|---|
-| Name or display name | Optional | Personalising greetings in the app |
+| Name or display name | Optional | Personalising your chart and readings |
 | Birth date | Required | Computing the natal Kundli (birth chart) |
-| Birth time | Required | Computing house cusps and ascendant |
-| Birth place (city / coordinates) | Required | Localising the chart to the correct time zone and geographic position |
-| Chat messages you type | Required for chat feature | Generating AI-powered astrological guidance |
-| Phone number | Optional (only if you sign in) | Account sign-in via one-time password (OTP). You can use the app as a guest without signing in. |
+| Birth time | Required (or "unknown") | Computing house cusps and ascendant |
+| Birth place (city / coordinates) | Required | Localising the chart to the correct time zone and position |
+| Phone number | Optional (only if you sign in) | Account sign-in via one-time password (OTP). You can use the app as a guest. |
+| App usage events and crash reports | Only with your consent | Understanding which features are used and fixing crashes |
+| Purchase / subscription status | Only if you subscribe | Unlocking Pushya Premium |
 
-Payments for wallet recharges (used for paid per-minute consultations) are processed by **Google
-Play Billing**; we receive a purchase confirmation token but **not** your card or bank details.
+Payments are processed by **Google Play Billing**; we never receive your card, UPI or bank
+details.
 
-We do **not** collect government identity numbers, health data, or precise real-time location.
+We do **not** collect government identity numbers, health data, contacts, photos, or location.
 
 ---
 
@@ -45,70 +42,59 @@ We do **not** collect government identity numbers, health data, or precise real-
 
 | Purpose | Legal basis (DPDP Act) |
 |---|---|
-| Computing your natal Kundli on-device | Consent |
-| Sending birth details, chart summary, and chat messages to Google's Gemini AI model (via Firebase AI Logic) to generate astrological readings and replies | Consent |
-| Displaying your chart and readings within the app | Consent |
+| Computing your Kundli, readings, predictions and matchmaking **on your device** | Consent |
+| Signing you in with your phone number (optional) | Consent |
+| Measuring app usage and diagnosing crashes (Firebase Analytics / Crashlytics) | Consent |
+| Unlocking Pushya Premium after a Google Play purchase | Contract |
 
-We do **not** use your data for advertising profiling, automated decision-making with legal
-effects, or any purpose not listed above.
+We do **not** use your data for advertising, profiling for resale, or automated decisions with
+legal effects.
 
 ---
 
 ## 4. Where your data goes
 
 ### 4.1 On-device storage
+Your birth details, charts and readings are stored only on your device (Android Jetpack DataStore /
+SharedPreferences). All astrological calculations run on the device. Automatic cloud backup of
+app data is disabled.
 
-Birth date, time, place, and chart results are stored locally on your device using Android
-SharedPreferences and/or Jetpack DataStore. This data never leaves your device except as
-described in Section 4.2.
+### 4.2 Place name lookups
+City lookups use an offline GeoNames database bundled with the app. No place queries are sent to
+external servers.
 
-### 4.2 Google Firebase and Gemini (AI inference)
+### 4.3 Google Firebase
+- **Firebase Authentication** (Google LLC) — if you sign in, your phone number is processed to send
+  and verify a one-time password, and an account identifier is created.
+- **Firebase Analytics and Crashlytics** (Google LLC) — only after you consent, we collect app
+  interaction events, device model, OS version and crash diagnostics. These never include your
+  birth details.
+- **Firebase Remote Config** — the app downloads configuration values; no personal data is sent.
 
-When you request a chart reading or send a chat message, we transmit the following to
-**Google LLC** via **Firebase AI Logic**:
+Google's processing is governed by the [Firebase Privacy and Security
+information](https://firebase.google.com/support/privacy) and [Google's Privacy
+Policy](https://policies.google.com/privacy).
 
-- Your birth date, time, and place (to provide astrological context)
-- A summary of the computed chart positions
-- The text of your chat message
+### 4.4 Payments and subscriptions
+Pushya Premium is a Google Play subscription. Google processes the payment; the app only receives
+a purchase confirmation from Google Play to unlock premium readings. You can cancel any time in
+Google Play → Payments & subscriptions.
 
-This data is processed by **Google Gemini**, Google's large-language-model service. Google's use
-of this data is governed by the
-[Google Cloud Privacy Notice](https://cloud.google.com/terms/cloud-privacy-notice) and the
-[Firebase Terms of Service](https://firebase.google.com/terms). We do not enable optional data
-sharing or model-training features for user-submitted content.
+### 4.5 AI astrologer chat (coming soon)
+Live AI chat is not yet available. When it launches, your messages and a summary of your chart will
+be sent to Google's Gemini model to generate replies. We will update this policy and ask for your
+consent before that happens.
 
-### 4.3 Place name lookups
-
-City and place name lookups are resolved **entirely on-device** using an offline GeoNames
-database bundled with the app. No place queries are sent to external servers.
-
-### 4.4 Sign-in and abuse protection
-
-If you choose to sign in, your phone number is processed by **Firebase Authentication** (Google)
-to send and verify a one-time password. The app also uses **Firebase App Check** (Play Integrity)
-to protect the AI endpoints from abuse; App Check sends a device-integrity token to Google, not
-your personal data.
-
-### 4.5 Payments
-
-Wallet recharges are handled by **Google Play Billing**. Google processes the payment; we receive
-only a purchase token that we use to credit your wallet. Where a server-side wallet is enabled,
-that token is verified with Google's Play Developer API and your balance is kept against your
-signed-in account identifier.
-
-### 4.6 No advertising or profiling SDKs
-
-We do not embed advertising SDKs, and we do not use analytics to build commercial profiles. If
-this changes, this policy will be updated and fresh consent obtained.
+### 4.6 No advertising
+We do not include advertising SDKs and we do not sell or share your data with advertisers.
 
 ---
 
 ## 5. What we do NOT do
 
-- We do **not** sell, rent, or trade your personal data to any third party.
-- We do **not** share your data with data brokers.
-- We do **not** use your birth details or chat history for advertising targeting.
-- We do **not** build profiles about you for commercial resale.
+- We do **not** sell, rent, or trade your personal data.
+- We do **not** share your data with data brokers or advertisers.
+- We do **not** upload your birth details to our servers.
 
 ---
 
@@ -116,64 +102,48 @@ this changes, this policy will be updated and fresh consent obtained.
 
 | Data | Retained until |
 |---|---|
-| Birth profile and chart data (on-device) | You clear the app's storage or uninstall the app |
-| Consent flag (on-device) | You clear the app's storage or uninstall the app |
-| Data sent to Google Gemini | Subject to Google's own retention policy; we do not retain a server-side copy |
+| Birth profile, charts and readings (on-device) | You delete your account, clear the app's storage, or uninstall |
+| Sign-in account (phone number, account ID) | You delete your account |
+| Analytics events | Up to 14 months (Firebase default), then deleted |
+| Crash reports | Up to 90 days (Crashlytics default), then deleted |
 
-You can delete all locally stored data at any time via **Android Settings → Apps → AstroVeda →
-Clear data**. Uninstalling the app has the same effect.
+**Delete your account in the app:** Profile → Delete account. This deletes your sign-in account and
+all data stored on the device.
 
-We do not currently offer a cloud-account or server-side data store. If we introduce one in a
-future version, we will update this policy, obtain fresh consent, and provide an in-app deletion
-flow.
+**Delete your account without the app:** email **kavinalmighty@gmail.com** from any address with
+the subject "Delete my Pushya account" and the phone number you signed in with. We delete the
+account and associated data within 30 days and confirm by email. See
+[the account deletion page](delete-account.html).
 
 ---
 
 ## 7. Your rights under the DPDP Act, 2023
 
-As a data principal under India's Digital Personal Data Protection Act, 2023, you have the
-following rights:
+You have the right to information about and access to your data, to correction and erasure, to
+grievance redressal, to nominate another person to exercise your rights, and to withdraw consent at
+any time. Withdrawing consent stops analytics collection; core astrology features keep working
+on-device.
 
-- **Right to information (Section 11):** Know what personal data we hold and how it is processed.
-- **Right of access (Section 11):** Obtain a summary of the personal data we process.
-- **Right to correction and erasure (Section 12):** Request correction of inaccurate data or
-  erasure of data we no longer need. Because all data is stored locally, you exercise this right
-  by editing your profile or clearing the app's data (see Section 6).
-- **Right to grievance redressal (Section 13):** Raise a complaint with us and expect a response
-  within a reasonable time.
-- **Right to nominate (Section 14):** Nominate another individual to exercise these rights on
-  your behalf in the event of your death or incapacity.
-- **Right to withdraw consent (Section 6(4)):** Withdraw your consent at any time. Withdrawal
-  does not affect the lawfulness of processing before withdrawal. Withdrawing consent will mean
-  the app's AI features no longer function.
-
-To exercise any of these rights, or to raise a grievance, contact us at:
-
-> **Grievance Officer / Data Protection Contact**
-> Email: **[CONTACT EMAIL — TO BE FILLED BEFORE LAUNCH]**
-> Response time: within 30 days of receipt
+**Grievance Officer / Data Protection Contact**
+Dev Studio Works — kavinalmighty@gmail.com
+Response time: within 30 days of receipt.
 
 ---
 
 ## 8. Children's privacy
 
-AstroVeda is not directed at children under 18 years of age. We do not knowingly collect personal
-data from minors. If you believe a minor has submitted data to the app, please contact us at the
-address in Section 7 and we will take steps to delete it.
+Pushya is not directed at children under 18. We do not knowingly collect personal data from minors.
+If you believe a minor has used the app, contact us and we will delete the data.
 
 ---
 
 ## 9. Changes to this policy
 
-If we make material changes to this policy — particularly changes that affect what data is
-collected or who it is shared with — we will display an updated consent screen before you
-continue using the app. The version number and effective date at the top of this document will
-be updated on each change.
+If we make material changes — especially to what data is collected or who it is shared with — we
+will show an updated consent screen in the app and update the version and date above.
 
 ---
 
 ## 10. Contact
 
-For questions about this policy or your data, email:
-**[CONTACT EMAIL — TO BE FILLED BEFORE LAUNCH]**
-
+Dev Studio Works — **kavinalmighty@gmail.com**
