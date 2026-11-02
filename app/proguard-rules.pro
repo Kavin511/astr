@@ -34,6 +34,9 @@
 -dontwarn okio.**
 -dontwarn org.conscrypt.**
 
+# --- Room (via WorkManager) --------------------------------------------------
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+
 # --- Coroutines --------------------------------------------------------------
 -dontwarn kotlinx.coroutines.**
 
