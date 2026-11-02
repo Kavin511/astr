@@ -74,15 +74,14 @@ object PremiumStore {
      *   (required within 3 days or Play refunds).
      * - Also refreshes [localizedPrice] from ProductDetails when available.
      */
-    suspend fun refresh() {
-        val ctx = appContext ?: return
-        if (debuggable) return
-        mutex.withLock {
+    suspend fun refresh(): RefreshResult {
+        val ctx = appContext ?: return RefreshResult.Unavailable
+        if (debuggable) return RefreshResult.Updated(_isPremium.value)
+        return mutex.withLock {
             runCatching {
                 PremiumBillingSession(ctx).use { session ->
-                    val connected = session.connect()
-                    if (!connected) return@use
-                    val purchases = session.querySubscriptions()
+                    if (!session.connect()) return@use RefreshResult.Unavailable
+                    val purchases = session.querySubscriptions() ?: return@use RefreshResult.Unavailable
                     val premium = PremiumGating.isPremium(purchases)
                     _isPremium.value = premium
                     persistPremium(premium)
@@ -95,8 +94,12 @@ object PremiumStore {
                         _localizedPrice.value = price
                         persistPrice(price)
                     }
+                    RefreshResult.Updated(premium)
                 }
-            }.onFailure { Log.w(TAG, "refresh failed: ${it.message}") }
+            }.getOrElse {
+                Log.w(TAG, "refresh failed: ${it.message}")
+                RefreshResult.Unavailable
+            }
         }
     }
 
@@ -123,6 +126,7 @@ object PremiumStore {
                         is PremiumBillingSession.FlowOutcome.Pending -> PremiumPurchaseResult.Pending
                         is PremiumBillingSession.FlowOutcome.AlreadyOwned -> {
                             val purchases = session.querySubscriptions()
+                                ?: return@use PremiumPurchaseResult.Error("Couldn't reach Google Play. Try again.")
                             if (PremiumGating.isPremium(purchases)) {
                                 _isPremium.value = true
                                 persistPremium(true)
@@ -151,6 +155,11 @@ object PremiumStore {
     }
 
     private const val TAG = "PremiumStore"
+}
+
+sealed class RefreshResult {
+    data class Updated(val premium: Boolean) : RefreshResult()
+    object Unavailable : RefreshResult()
 }
 
 /** Pure outcome of a subscribe attempt — kept trivial so UI code can map 1:1. */

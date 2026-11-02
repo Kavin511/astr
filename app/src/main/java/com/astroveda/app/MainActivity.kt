@@ -25,9 +25,7 @@ import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.notif.DailyReminder
 import com.astroveda.app.theme.MyApplicationTheme
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -91,9 +89,7 @@ class MainActivity : ComponentActivity() {
   // cancelled from the Play app, or restored elsewhere lands here immediately.
   override fun onResume() {
     super.onResume()
-    CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
-      PremiumStore.refresh()
-    }
+    lifecycleScope.launch { PremiumStore.refresh() }
   }
 
   /** Map a notification intent extra to the reading topic it should open. */

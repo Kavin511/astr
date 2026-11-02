@@ -2,6 +2,7 @@ package com.astroveda.app.billing
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -20,6 +21,7 @@ import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.PurchaseSnapshot
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 import kotlin.coroutines.resume
 
@@ -44,7 +46,9 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
         )
         .build()
 
-    suspend fun connect(): Boolean = suspendCancellableCoroutine { cont ->
+    suspend fun connect(): Boolean = withTimeoutOrNull(CONNECT_TIMEOUT_MS) { awaitSetup() } ?: false
+
+    private suspend fun awaitSetup(): Boolean = suspendCancellableCoroutine { cont ->
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
                 if (!cont.isActive) return
@@ -57,13 +61,14 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
         })
     }
 
-    suspend fun querySubscriptions(): List<PurchaseSnapshot> {
+    /** Active subscriptions, or null when Play could not answer (never "none owned"). */
+    suspend fun querySubscriptions(): List<PurchaseSnapshot>? {
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
             .build()
         val result = client.queryPurchasesAsync(params)
         if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
-            return emptyList()
+            return null
         }
         return result.purchasesList.map { it.toSnapshot() }
     }
@@ -93,7 +98,7 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
             .build()
         val launch = client.launchBillingFlow(activity, flowParams)
         if (launch.responseCode != BillingClient.BillingResponseCode.OK) {
-            return FlowOutcome.Error(launch.debugMessage.ifBlank { "Could not open the purchase sheet." })
+            return mapFlowOutcome(launch, null)
         }
         return deferred.await()
     }
@@ -103,11 +108,14 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
         val params = AcknowledgePurchaseParams.newBuilder()
             .setPurchaseToken(purchaseToken)
             .build()
-        client.acknowledgePurchase(params)
+        val result = client.acknowledgePurchase(params)
+        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+            Log.w("PremiumBilling", "acknowledge failed: ${result.responseCode}")
+        }
     }
 
     override fun close() {
-        if (client.isReady) client.endConnection()
+        client.endConnection()
     }
 
     // --- helpers --------------------------------------------------------------
@@ -146,6 +154,10 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
             else -> FlowOutcome.Error(result.debugMessage.ifBlank { "Payment failed (code ${result.responseCode})." })
         }
 
+    private companion object {
+        const val CONNECT_TIMEOUT_MS = 15_000L
+    }
+
     sealed class FlowOutcome {
         data class Purchased(val token: String) : FlowOutcome()
         object Pending : FlowOutcome()
@@ -167,5 +179,5 @@ private fun pickMonthlyOffer(details: ProductDetails): ProductDetails.Subscripti
     val offers = details.subscriptionOfferDetails.orEmpty()
         .filter { it.basePlanId == PremiumStore.BASE_PLAN_ID }
     if (offers.isEmpty()) return null
-    return offers.firstOrNull { !it.offerId.isNullOrEmpty() } ?: offers.first()
+    return offers.firstOrNull { it.offerId == null }
 }

@@ -57,6 +57,7 @@ import com.astroveda.app.BuildConfig
 import com.astroveda.app.LegalLinks
 import com.astroveda.app.data.PremiumPurchaseResult
 import com.astroveda.app.data.PremiumStore
+import com.astroveda.app.data.RefreshResult
 import kotlinx.coroutines.launch
 
 @Composable
@@ -141,11 +142,15 @@ fun PremiumScreen(
                             if (busy) return@OutlinedButton
                             busy = true
                             scope.launch {
-                                PremiumStore.refresh()
+                                val refreshed = PremiumStore.refresh()
                                 busy = false
                                 snackbar.showSnackbar(
-                                    if (PremiumStore.isPremium.value) "Subscription restored."
-                                    else "No active subscription found."
+                                    when {
+                                        refreshed is RefreshResult.Unavailable ->
+                                            "Couldn't reach Google Play. Check your connection and try again."
+                                        PremiumStore.isPremium.value -> "Subscription restored."
+                                        else -> "No active subscription found."
+                                    }
                                 )
                             }
                         },
@@ -312,7 +317,7 @@ private fun LegalFooter(onPrivacyClick: () -> Unit) {
     ) {
         Text(
             "Payment is charged to your Google Play account at purchase confirmation. " +
-                "Subscription renews each month unless cancelled at least 24 hours before the end of the current period.",
+                "Subscription renews each month until you cancel in Google Play.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
