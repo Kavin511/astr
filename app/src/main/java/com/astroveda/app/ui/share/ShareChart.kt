@@ -78,7 +78,7 @@ fun ChartShareCard(
             ) {
                 Icon(Icons.Filled.WbSunny, null, tint = scheme.onPrimary, modifier = Modifier.size(20.dp))
             }
-            Text("AstroVeda", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("Pushya", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(Modifier.height(14.dp))
@@ -103,7 +103,7 @@ fun ChartShareCard(
         HorizontalDivider(color = scheme.primary.copy(alpha = 0.25f))
         Spacer(Modifier.height(12.dp))
         Text(
-            "✨ Your free Vedic birth chart · AstroVeda",
+            "✨ Your free Vedic birth chart · Pushya",
             style = MaterialTheme.typography.labelMedium,
             color = scheme.onSurfaceVariant,
         )
@@ -151,7 +151,7 @@ fun ChartShareSheet(
                         runCatching {
                             val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
                             val uri = withContext(Dispatchers.IO) {
-                                saveCardBitmap(context, bitmap, "astroveda_kundli.png")
+                                saveCardBitmap(context, bitmap, "pushya_kundli.png")
                             }
                             shareImage(context, uri, "My Kundli")
                         }

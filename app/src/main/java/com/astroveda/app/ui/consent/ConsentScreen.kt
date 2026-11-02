@@ -67,18 +67,19 @@ fun ConsentScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = "A few things you should know about how AstroVeda works and how we handle your data.",
+            text = "A few things you should know about how Pushya works and how we handle your data.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         // ── AI companions disclosure ───────────────────────────────────────────
         DisclosureCard(
-            title = "AstroVeda's astrologers are AI",
-            body = "The astrologers you interact with in this app are AI companions powered by " +
-                "Google's Gemini model. They are not licensed human astrologers, therapists, or " +
-                "counsellors. Readings are offered as reflective guidance — they are not " +
-                "certainties and should not be used as a substitute for professional advice.",
+            title = "Pushya's astrologers are AI",
+            body = "Your kundli, readings and predictions are calculated on this device from " +
+                "classical Vedic astrology rules. The astrologer chat (coming soon) uses AI " +
+                "companions powered by Google's Gemini model — not licensed human astrologers, " +
+                "therapists, or counsellors. Everything is offered as reflective guidance, not " +
+                "certainty, and is not a substitute for professional advice.",
         )
 
         // ── Data collected ────────────────────────────────────────────────────
@@ -90,8 +91,7 @@ fun ConsentScreen(
                     append("birth date, birth time, and place of birth.")
                 }
                 append(
-                    " When you use the chat feature, we also collect the " +
-                        "messages you type.",
+                    " If you sign in, we use your phone number to verify your account.",
                 )
             }.toString(),
         )
@@ -99,10 +99,11 @@ fun ConsentScreen(
         // ── Where data goes ───────────────────────────────────────────────────
         DisclosureCard(
             title = "Where your data goes",
-            body = "Your birth details are stored only on this device. When you request a " +
-                "reading or send a chat message, your birth details, a chart summary, and your " +
-                "message are sent to Google's Gemini AI (via Firebase AI Logic) to generate " +
-                "a response. We do not sell your data or share it with advertising networks.",
+            body = "Your birth details and readings stay on this device. With your consent we " +
+                "use Google Firebase Analytics and Crashlytics to understand app usage and fix " +
+                "crashes — these never include your birth details. Sign-in uses Firebase " +
+                "Authentication, and purchases are handled by Google Play. We do not sell your " +
+                "data or share it with advertising networks.",
         )
 
         // ── Place lookups ─────────────────────────────────────────────────────

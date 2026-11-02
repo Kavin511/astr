@@ -142,7 +142,7 @@ fun MainNavigation(
             // their own back header). Collapses on scroll via scrollBehavior.
             if (overlay == null) {
                 TopAppBar(
-                    title = { Text("AstroVeda", style = MaterialTheme.typography.titleLarge) },
+                    title = { Text("Pushya", style = MaterialTheme.typography.titleLarge) },
                     actions = { LanguageSwitchButton() },
                     scrollBehavior = scrollBehavior,
                     colors = TopAppBarDefaults.topAppBarColors(

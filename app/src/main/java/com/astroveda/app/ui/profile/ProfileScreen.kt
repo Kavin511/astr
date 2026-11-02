@@ -171,7 +171,7 @@ fun ProfileScreen(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("About", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "AstroVeda's astrologers are AI companions, not real people. Kundli and " +
+                    "Pushya's astrologers are AI companions, not real people. Kundli and " +
                         "matchmaking use the Lahiri (Vedic) system, computed on your device.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

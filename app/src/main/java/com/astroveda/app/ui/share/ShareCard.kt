@@ -98,7 +98,7 @@ fun ShareCard(
                     tint = scheme.onPrimary, modifier = Modifier.size(20.dp),
                 )
             }
-            Text("AstroVeda", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("Pushya", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(Modifier.height(20.dp))
@@ -122,7 +122,7 @@ fun ShareCard(
         HorizontalDivider(color = scheme.primary.copy(alpha = 0.25f))
         Spacer(Modifier.height(12.dp))
         Text(
-            "✨ Your free Vedic reading · AstroVeda",
+            "✨ Your free Vedic reading · Pushya",
             style = MaterialTheme.typography.labelMedium,
             color = scheme.onSurfaceVariant,
         )
@@ -202,7 +202,7 @@ fun ShareCardSheet(
 internal fun saveCardBitmap(
     context: Context,
     bitmap: Bitmap,
-    fileName: String = "astroveda_reading.png",
+    fileName: String = "pushya_reading.png",
 ): android.net.Uri {
     val dir = File(context.cacheDir, "shared_images").apply { mkdirs() }
     val file = File(dir, fileName)
@@ -214,7 +214,7 @@ internal fun shareImage(context: Context, uri: android.net.Uri, title: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(Intent.EXTRA_TEXT, "$title — my Vedic reading from AstroVeda ✨")
+        putExtra(Intent.EXTRA_TEXT, "$title — my Vedic reading from Pushya ✨")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(Intent.createChooser(intent, "Share reading"))
@@ -223,7 +223,7 @@ internal fun shareImage(context: Context, uri: android.net.Uri, title: String) {
 private fun shareText(context: Context, title: String, text: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "$title — my reading from AstroVeda:\n\n$text")
+        putExtra(Intent.EXTRA_TEXT, "$title — my reading from Pushya:\n\n$text")
     }
     context.startActivity(Intent.createChooser(intent, "Share reading"))
 }
