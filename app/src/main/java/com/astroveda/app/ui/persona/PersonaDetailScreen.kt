@@ -69,7 +69,11 @@ fun PersonaDetailScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Header(persona)
-            AvailabilityRow()
+            if (com.astroveda.app.data.Features.CHAT_ENABLED) {
+                AvailabilityRow()
+            } else {
+                ComingSoonRow()
+            }
             SectionCard(title = "Specialties") {
                 SpecialtyChips(persona.specialties)
             }
@@ -91,17 +95,19 @@ fun PersonaDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            SectionCard(title = "Pricing") {
-                Text(
-                    "First ${persona.freeMinutes} minutes free, then ₹${persona.pricePerMin}/min.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Spacer(Modifier.size(4.dp))
-                Text(
-                    "You're only charged after the free window.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (com.astroveda.app.data.Features.CHAT_ENABLED) {
+                SectionCard(title = "Pricing") {
+                    Text(
+                        "First ${persona.freeMinutes} minutes free, then ₹${persona.pricePerMin}/min.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.size(4.dp))
+                    Text(
+                        "You're only charged after the free window.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             Spacer(Modifier.size(4.dp))
         }
@@ -193,6 +199,22 @@ private fun AvailabilityRow() {
             "Available now",
             style = MaterialTheme.typography.labelMedium,
             color = ONLINE,
+            fontWeight = FontWeight.Medium,
+        )
+    }
+}
+
+@Composable
+private fun ComingSoonRow() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "Coming soon",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.Medium,
         )
     }

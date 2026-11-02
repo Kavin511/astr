@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -34,6 +35,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.UserProfile
@@ -77,14 +80,24 @@ fun ReportsScreen(
     modifier: Modifier = Modifier,
     initialTopic: ReadingTopic? = null,
     onConsumeInitialTopic: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
 ) {
     var openTopic by remember { mutableStateOf<ReadingTopic?>(null) }
+    val isPremium by PremiumStore.isPremium.collectAsState()
+
+    val tryOpen: (ReadingTopic) -> Unit = { topic ->
+        if (topic.isPremium && !isPremium) onOpenPremium() else openTopic = topic
+    }
 
     // Deep-link: when the caller (e.g. the Home daily-horoscope card) requests a
     // topic, open it once and clear the request so back-navigation returns here.
-    LaunchedEffect(initialTopic) {
+    LaunchedEffect(initialTopic, isPremium) {
         if (initialTopic != null) {
-            openTopic = initialTopic
+            if (initialTopic.isPremium && !isPremium) {
+                onOpenPremium()
+            } else {
+                openTopic = initialTopic
+            }
             onConsumeInitialTopic()
         }
     }
@@ -135,17 +148,20 @@ fun ReportsScreen(
                     ReadingSection(
                         label = s.secHoroscope,
                         topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HOROSCOPE },
-                        onTopicClick = { openTopic = it },
+                        isPremium = isPremium,
+                        onTopicClick = tryOpen,
                     )
                     ReadingSection(
                         label = s.secYourLife,
                         topics = ReadingTopic.entries.filter { it.group == ReadingGroup.LIFE },
-                        onTopicClick = { openTopic = it },
+                        isPremium = isPremium,
+                        onTopicClick = tryOpen,
                     )
                     ReadingSection(
                         label = s.secHighlights,
                         topics = ReadingTopic.entries.filter { it.group == ReadingGroup.HIGHLIGHTS },
-                        onTopicClick = { openTopic = it },
+                        isPremium = isPremium,
+                        onTopicClick = tryOpen,
                     )
                     Spacer(Modifier.height(8.dp))
                 }
@@ -271,6 +287,7 @@ private fun BirthOnboardingSection() {
 private fun ReadingSection(
     label: String,
     topics: List<ReadingTopic>,
+    isPremium: Boolean,
     onTopicClick: (ReadingTopic) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -282,7 +299,11 @@ private fun ReadingSection(
             modifier = Modifier.padding(start = 4.dp),
         )
         topics.forEach { topic ->
-            ReadingCard(topic = topic, onClick = { onTopicClick(topic) })
+            ReadingCard(
+                topic = topic,
+                locked = topic.isPremium && !isPremium,
+                onClick = { onTopicClick(topic) },
+            )
         }
     }
 }
@@ -294,6 +315,7 @@ private fun ReadingSection(
 @Composable
 private fun ReadingCard(
     topic: ReadingTopic,
+    locked: Boolean,
     onClick: () -> Unit,
 ) {
     Card(
@@ -328,12 +350,21 @@ private fun ReadingCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = "Open ${topic.title} reading",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
+            if (locked) {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = "Premium — tap to unlock",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Open ${topic.title} reading",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }
