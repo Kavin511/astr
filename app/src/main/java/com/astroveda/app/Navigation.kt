@@ -60,6 +60,7 @@ import com.astroveda.app.ui.language.LanguageSwitchButton
 import com.astroveda.app.ui.onboarding.OnboardingLanguageScreen
 import com.astroveda.app.ui.kundli.KundliScreen
 import com.astroveda.app.ui.match.MatchScreen
+import com.astroveda.app.ui.premium.PremiumScreen
 import com.astroveda.app.ui.profile.ProfileScreen
 import com.astroveda.app.ui.reports.ReportsScreen
 import com.astroveda.app.ui.settings.SettingsScreen
@@ -86,7 +87,7 @@ private fun Tab.label(s: AppStrings): String = when (this) {
 }
 
 /** Full-screen sub-destinations reached from Profile / a paywall. */
-private enum class Overlay { AUTH, WALLET, SETTINGS }
+private enum class Overlay { AUTH, WALLET, SETTINGS, PREMIUM }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -206,6 +207,9 @@ fun MainNavigation(
                     Overlay.SETTINGS -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
                         SettingsScreen(onBack = { overlay = null })
                     }
+                    Overlay.PREMIUM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        PremiumScreen(onBack = { overlay = null })
+                    }
                     null -> AnimatedContent(
                         targetState = tab,
                         // Material fade-through between tabs (fade + gentle scale).
@@ -227,13 +231,17 @@ fun MainNavigation(
                             Tab.REPORTS -> ReportsScreen(
                                 initialTopic = pendingReadingTopic,
                                 onConsumeInitialTopic = { pendingReadingTopic = null },
+                                onOpenPremium = { overlay = Overlay.PREMIUM },
                             )
-                            Tab.KUNDLI -> KundliScreen()
+                            Tab.KUNDLI -> KundliScreen(
+                                onOpenPremium = { overlay = Overlay.PREMIUM },
+                            )
                             Tab.MATCH -> MatchScreen()
                             Tab.PROFILE -> ProfileScreen(
                                 onOpenSettings = { overlay = Overlay.SETTINGS },
                                 onOpenWallet = { overlay = Overlay.WALLET },
                                 onOpenAuth = { overlay = Overlay.AUTH },
+                                onOpenPremium = { overlay = Overlay.PREMIUM },
                             )
                         }
                     }

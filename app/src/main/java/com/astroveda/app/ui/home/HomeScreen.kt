@@ -313,31 +313,41 @@ private fun PersonaCard(p: Persona, onOpen: () -> Unit, onChat: () -> Unit) {
             Spacer(Modifier.height(12.dp))
 
             // Footer — availability + price on the left, primary CTA on the
-            // right. Keeps the price/availability line calm (meta styling) so
-            // the amber button is the single attention-grabber.
+            // right. While chat is off (Features.CHAT_ENABLED = false) the
+            // footer collapses to a neutral "Coming soon" line: showing prices
+            // for a service that can't be purchased is a Play review risk.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(ONLINE),
-                        )
-                        Spacer(Modifier.width(6.dp))
+                    if (com.astroveda.app.data.Features.CHAT_ENABLED) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(ONLINE),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "Available now",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = ONLINE,
+                            )
+                        }
+                        Spacer(Modifier.height(2.dp))
                         Text(
-                            "Available now",
+                            "First ${p.freeMinutes} min free · ₹${p.pricePerMin}/min",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Text(
+                            "Coming soon",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
-                            color = ONLINE,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        "First ${p.freeMinutes} min free · ₹${p.pricePerMin}/min",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
                 Spacer(Modifier.width(12.dp))
                 Button(
