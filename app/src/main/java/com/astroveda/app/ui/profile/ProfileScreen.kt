@@ -102,12 +102,14 @@ fun ProfileScreen(
         }
 
         // -- Wallet -------------------------------------------------------
-        NavRow(
-            icon = Icons.Filled.AccountBalanceWallet,
-            title = "Wallet",
-            trailing = "₹${Wallet.balanceRupees().toLong()}",
-            onClick = onOpenWallet,
-        )
+        if (com.astroveda.app.data.Features.CHAT_ENABLED) {
+            NavRow(
+                icon = Icons.Filled.AccountBalanceWallet,
+                title = "Wallet",
+                trailing = "₹${Wallet.balanceRupees().toLong()}",
+                onClick = onOpenWallet,
+            )
+        }
 
         // -- Settings -----------------------------------------------------
         NavRow(
