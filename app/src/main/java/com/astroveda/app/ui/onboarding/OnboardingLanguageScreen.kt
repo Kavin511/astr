@@ -43,7 +43,7 @@ import com.astroveda.app.data.AstroSettings
  * - A low-literacy user should be able to recognise their language by its
  *   native script alone — tiles are large, the native label is prominent, and
  *   the English name is secondary.
- * - The bilingual welcome headline ("Welcome to AstroVeda" / "अपनी भाषा चुनें")
+ * - The bilingual welcome headline ("Welcome to Pushya" / "अपनी भाषा चुनें")
  *   anchors the screen for both English-primary and Hindi-primary users, the two
  *   most common first impressions in the India market.
  * - Tap targets meet the 48dp minimum required by Material accessibility guidelines.
@@ -86,7 +86,7 @@ fun OnboardingLanguageScreen(
             // Brand wordmark — plain text keeps the implementation self-contained
             // (no SVG/vector dependency) while still carrying the brand identity.
             Text(
-                text = "✦ AstroVeda",
+                text = "✦ Pushya",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -98,7 +98,7 @@ fun OnboardingLanguageScreen(
             // Primary welcome line — English first so any user landing here
             // without reading the native labels sees a recognisable anchor.
             Text(
-                text = "Welcome to AstroVeda",
+                text = "Welcome to Pushya",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
