@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -37,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,6 +58,7 @@ import com.astroveda.core.Placement
 import com.astroveda.core.VimshottariDasha
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.ui.birth.BirthEntry
@@ -89,6 +92,7 @@ class KundliViewModel : ViewModel() {
 fun KundliScreen(
     modifier: Modifier = Modifier,
     viewModel: KundliViewModel = viewModel { KundliViewModel() },
+    onOpenPremium: () -> Unit = {},
 ) {
     // Seed the form from the saved chart so "Edit birth details" opens with the
     // existing name/date/time/place pre-filled (blank on first run).
@@ -138,7 +142,10 @@ fun KundliScreen(
                 Text(s.editBirthDetails)
             }
             BasicsCard(chart)
-            KundliTabs(chart, onOpenReading = { openReading = it })
+            val isPremium by PremiumStore.isPremium.collectAsState()
+            KundliTabs(chart, onOpenReading = { topic ->
+                if (topic.isPremium && !isPremium) onOpenPremium() else openReading = topic
+            })
         } else {
             // -- Birth-details form -----------------------------------------
             BirthEntry(state = state, title = s.birthDetails)
@@ -293,6 +300,7 @@ private fun PredictionGroup(
     topics: List<ReadingTopic>,
     onOpenReading: (ReadingTopic) -> Unit,
 ) {
+    val isPremium by PremiumStore.isPremium.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             label,
@@ -302,6 +310,7 @@ private fun PredictionGroup(
             modifier = Modifier.padding(start = 4.dp),
         )
         topics.forEach { topic ->
+            val locked = topic.isPremium && !isPremium
             Card(
                 onClick = { onOpenReading(topic) },
                 modifier = Modifier.fillMaxWidth(),
@@ -322,11 +331,19 @@ private fun PredictionGroup(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Open ${topic.title} prediction",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    if (locked) {
+                        Icon(
+                            imageVector = Icons.Filled.Lock,
+                            contentDescription = "Premium — tap to unlock",
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = "Open ${topic.title} prediction",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

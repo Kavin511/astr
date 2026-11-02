@@ -21,9 +21,14 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
+import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.notif.DailyReminder
 import com.astroveda.app.theme.MyApplicationTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -80,6 +85,15 @@ class MainActivity : ComponentActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     topicFromIntent(intent)?.let { deepLinkTopic = it }
+  }
+
+  // Re-check Play on every resume so a subscription bought on another device,
+  // cancelled from the Play app, or restored elsewhere lands here immediately.
+  override fun onResume() {
+    super.onResume()
+    CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).launch {
+      PremiumStore.refresh()
+    }
   }
 
   /** Map a notification intent extra to the reading topic it should open. */

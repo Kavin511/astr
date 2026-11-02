@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Settings
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.LegalLinks
 import com.astroveda.app.data.AuthManager
+import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.Wallet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,6 +50,7 @@ fun ProfileScreen(
     onOpenSettings: () -> Unit = {},
     onOpenWallet: () -> Unit = {},
     onOpenAuth: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
 ) {
     // Confirmation dialog and inline success/failure banner state.
     // `deleteMessage` doubles as both the transient status line (green tick or
@@ -100,6 +104,15 @@ fun ProfileScreen(
         } else {
             Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth()) { Text(s.signIn) }
         }
+
+        // -- Pushya Premium ----------------------------------------------
+        val isPremium by PremiumStore.isPremium.collectAsState()
+        NavRow(
+            icon = Icons.Filled.AutoAwesome,
+            title = "Pushya Premium",
+            trailing = if (isPremium) "Active" else "Upgrade",
+            onClick = onOpenPremium,
+        )
 
         // -- Wallet -------------------------------------------------------
         NavRow(
