@@ -1,10 +1,6 @@
 package com.astroveda.core
 
-/**
- * Localizable phrases for scored readings. Unlike [Phrases] no field has an
- * English default, so a language pack that misses one does not compile;
- * ScorePhrasesParityTest checks map keys and placeholders across packs.
- */
+/** Localizable phrases for scored readings; every pack sets every field. */
 data class ScorePhrases(
     /** Section heading per life area. */
     val areaHeading: Map<LifeArea, String>,

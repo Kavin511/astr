@@ -32,21 +32,15 @@ internal data class ScoredArea(
 ) {
     val score: Int get() = (50 + natal + dasha + transit).coerceIn(5, 95)
 
-    /**
-     * Why-line candidates, best first: factors pulling the score the way it
-     * went, then the rest, each by descending |weight| and then [FactorKind] order.
-     */
-    val reasons: List<Factor>
-        get() {
-            val ranked = factors.sortedWith(
-                compareByDescending<Factor> { abs(it.weight) }.thenBy { it.kind.ordinal },
-            )
-            val rising = score >= 50
-            val (with, against) = ranked.partition { if (rising) it.weight > 0 else it.weight < 0 }
-            return with + against
-        }
+    private val ranked: List<Factor>
+        get() = factors.sortedWith(compareByDescending<Factor> { abs(it.weight) }.thenBy { it.kind.ordinal })
 
-    val reason: Factor? get() = reasons.firstOrNull()
+    /** Factors pulling the score the way it went, by descending |weight| and then [FactorKind] order. */
+    val reasons: List<Factor>
+        get() = ranked.filter { if (score >= 50) it.weight > 0 else it.weight < 0 }
+
+    /** The best of [reasons], else the heaviest factor overall. */
+    val reason: Factor? get() = reasons.firstOrNull() ?: ranked.firstOrNull()
 }
 
 /**
@@ -91,8 +85,8 @@ internal object AreaScorer {
      * Scores [area]. [maha]/[antar] are the running dasha lords (null when
      * unknown), [transitSigns] maps planet names to transit sign indices and
      * [weights] gives each counted transit planet's weight; a planet weighted
-     * above 1 is a driver of the period and also scores ±2 when it transits
-     * one of the area's houses.
+     * above 1 is a driver of the period and also scores ±2 when its house
+     * from the natal Moon is one of the area's houses.
      */
     fun score(
         chart: Chart,

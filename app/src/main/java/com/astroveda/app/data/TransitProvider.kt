@@ -26,7 +26,7 @@ object TransitProvider {
         )
         val chart = Astro.engine(AstroSettings.chartConfig()).computeChart(birth)
         fun signOrNull(name: String) = chart.planets.firstOrNull { it.name == name }?.signIndex
-        fun signOf(name: String) = signOrNull(name) ?: 0
+        fun signOf(name: String) = chart.planet(name).signIndex
         return VedicInterpreter.TransitContext(
             saturnSignIndex = signOf("Saturn"),
             jupiterSignIndex = signOf("Jupiter"),

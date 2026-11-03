@@ -141,10 +141,15 @@ class AreaScoresTest {
         )
         val rising = ScoredArea(LifeArea.OVERALL, 2, 0, 0, factors)
         assertEquals(FactorKind.TRANSIT_GOOD, rising.reason?.kind)
-        assertEquals(listOf(FactorKind.TRANSIT_GOOD, FactorKind.LORD_WELL_PLACED, FactorKind.LORD_WEAK), rising.reasons.map { it.kind })
+        assertEquals(listOf(FactorKind.TRANSIT_GOOD, FactorKind.LORD_WELL_PLACED), rising.reasons.map { it.kind })
 
         val falling = ScoredArea(LifeArea.OVERALL, -4, 0, 0, factors)
         assertEquals(FactorKind.LORD_WEAK, falling.reason?.kind)
+        assertEquals(listOf(FactorKind.LORD_WEAK), falling.reasons.map { it.kind })
+
+        val clampedUp = ScoredArea(LifeArea.OVERALL, 0, 0, 0, listOf(Factor(FactorKind.LORD_WEAK, "Sun", 1, -8)))
+        assertTrue(clampedUp.reasons.isEmpty())
+        assertEquals(FactorKind.LORD_WEAK, clampedUp.reason?.kind)
 
         assertEquals(null, ScoredArea(LifeArea.OVERALL, 0, 0, 0, emptyList()).reason)
     }

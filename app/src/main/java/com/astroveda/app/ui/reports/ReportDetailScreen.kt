@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,20 +77,33 @@ sealed class ReadingState {
 // ViewModel
 // ---------------------------------------------------------------------------
 
+/** Topics whose reading or header score reads today's planetary positions. */
+private fun ReadingTopic.needsTransit(): Boolean = when (this) {
+    ReadingTopic.FAMILY, ReadingTopic.EDUCATION, ReadingTopic.REMEDIES,
+    ReadingTopic.DASHA, ReadingTopic.MANGAL_DOSHA -> false
+    else -> true
+}
+
 /**
  * Produces the reading for a single [ReadingTopic] from the deterministic,
  * on-device [VedicInterpreter] — no network, no AI, no per-reading cost. The
- * same chart always yields the same reading. Today's planetary positions come
- * from [TransitProvider] for the same instant the dasha is read at. Keyed by
- * [topic.id] via [ReportDetailViewModelFactory] so each topic gets its own instance.
+ * same chart always yields the same reading. Transit-sensitive topics read
+ * today's planetary positions from [TransitProvider] for the same instant the
+ * dasha is read at. Keyed by [topic.id] via [ReportDetailViewModelFactory] so
+ * each topic gets its own instance.
  */
 class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
 
     var state by mutableStateOf<ReadingState>(ReadingState.Loading)
         private set
 
+    private var language: AstroSettings.Language? = null
+
+    /** Computes the reading unless one already exists in the current app language. */
     fun fetchIfNeeded() {
-        if (state !is ReadingState.Loading) return
+        val lang = AstroSettings.language
+        if (state !is ReadingState.Loading && lang == language) return
+        language = lang
         val chart = UserProfile.chart ?: run {
             state = ReadingState.Error(missingChart = true)
             return
@@ -98,7 +112,9 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         if (topic == ReadingTopic.TODAY) StreakStore.recordVisitToday()
         state = runCatching {
             val now = Instant.now()
-            val transit = runCatching { TransitProvider.current(now) }.getOrNull()
+            val transit = if (topic.needsTransit()) {
+                runCatching { TransitProvider.current(now) }.getOrNull()
+            } else null
             // Current age from the saved birth date makes readings life-stage aware.
             val age = UserProfile.birth?.let { b ->
                 runCatching {
@@ -108,7 +124,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                     ).years
                 }.getOrNull()?.takeIf { it in 0..120 }
             }
-            VedicInterpreter.interpret(chart, topic.id, transit, age, AstroSettings.language.code, now)
+            VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now)
         }.fold(
             onSuccess = { ReadingState.Ready(it) },
             onFailure = {
@@ -176,13 +192,16 @@ fun ReportDetailScreen(
     val upgradeHint by PremiumStore.upgradeHint.collectAsState()
     val freeCount = ReadingAccess.freeSectionCount(topic, isPremium)
     val activity = LocalActivity.current
+    val language = AstroSettings.language
 
-    // Trigger the fetch the first time this composable enters composition.
-    LaunchedEffect(topic.id) { viewModel.fetchIfNeeded() }
+    // Fetch on first composition, and again when the app language changes.
+    LaunchedEffect(topic.id, language) { viewModel.fetchIfNeeded() }
 
     val ready = viewModel.state is ReadingState.Ready
+    var reported by rememberSaveable(topic.id) { mutableStateOf(false) }
     LaunchedEffect(topic.id, ready) {
-        if (!ready) return@LaunchedEffect
+        if (!ready || reported) return@LaunchedEffect
+        reported = true
         Analytics.log(
             Analytics.Event.READING_OPEN,
             mapOf("topic" to topic.id, "preview" to (freeCount != null)),
