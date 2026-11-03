@@ -77,6 +77,16 @@ private enum class Tab(
     PROFILE(Icons.Filled.Person, Icons.Outlined.Person),
 }
 
+// While live chat is gated (Features.CHAT_ENABLED=false) the Astrologers tab
+// has no working destination, so it is hidden from the bottom nav and the app
+// starts on Readings instead. Flip CHAT_ENABLED to restore the HOME tab.
+private val VisibleTabs: List<Tab> =
+    if (com.astroveda.app.data.Features.CHAT_ENABLED) Tab.entries
+    else Tab.entries.filter { it != Tab.HOME }
+
+private val StartTab: Tab =
+    if (com.astroveda.app.data.Features.CHAT_ENABLED) Tab.HOME else Tab.REPORTS
+
 /** Localized bottom-nav label for [tab]. */
 private fun Tab.label(s: AppStrings): String = when (this) {
     Tab.HOME -> s.navAstrologers
@@ -107,7 +117,7 @@ fun MainNavigation(
     }
 
     val s = strings()
-    var tab by remember { mutableStateOf(Tab.HOME) }
+    var tab by remember { mutableStateOf(StartTab) }
     var overlay by remember { mutableStateOf<Overlay?>(null) }
     // When set, the Readings tab opens straight into this topic (used by the
     // Home daily-horoscope card to deep-link into today's reading).
@@ -125,11 +135,11 @@ fun MainNavigation(
         }
     }
 
-    // System back off the Home tab returns to Home. Overlays and nested detail
-    // screens install their own predictive-back handlers (which peel with the
-    // gesture) and take priority when active. Disabled on Home so the OS default
-    // (leave the app) runs.
-    BackHandler(enabled = overlay == null && tab != Tab.HOME) { tab = Tab.HOME }
+    // System back off the start tab returns to the start tab. Overlays and
+    // nested detail screens install their own predictive-back handlers (which
+    // peel with the gesture) and take priority when active. Disabled on the
+    // start tab so the OS default (leave the app) runs.
+    BackHandler(enabled = overlay == null && tab != StartTab) { tab = StartTab }
 
     // Modern collapsing top bar: it scrolls away as the user scrolls content
     // down and returns on scroll up, instead of staying permanently pinned.
@@ -155,7 +165,7 @@ fun MainNavigation(
         },
         bottomBar = {
             NavigationBar {
-                Tab.entries.forEach { t ->
+                VisibleTabs.forEach { t ->
                     val selected = tab == t && overlay == null
                     NavigationBarItem(
                         selected = selected,
