@@ -52,6 +52,8 @@ import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
+import com.astroveda.core.Reading
+import com.astroveda.core.Section
 import com.astroveda.core.VedicInterpreter
 
 // ---------------------------------------------------------------------------
@@ -61,7 +63,7 @@ import com.astroveda.core.VedicInterpreter
 /** UI state for a single reading topic fetch. */
 sealed class ReadingState {
     object Loading : ReadingState()
-    data class Ready(val reading: VedicInterpreter.Reading) : ReadingState()
+    data class Ready(val reading: Reading) : ReadingState()
     data class Error(val message: String) : ReadingState()
 }
 
@@ -270,7 +272,7 @@ private fun ReadingLoadingCard() {
 
 @Composable
 private fun ReadingTextCard(
-    reading: VedicInterpreter.Reading,
+    reading: Reading,
     tts: TtsReader,
     topicTitle: String,
     onRegenerate: () -> Unit,
@@ -350,7 +352,7 @@ private fun ReadingTextCard(
  * font is Latin-only).
  */
 @Composable
-private fun ReadingSection(section: VedicInterpreter.Section, isFirst: Boolean) {
+private fun ReadingSection(section: Section, isFirst: Boolean) {
     if (section.heading.isNotBlank()) {
         Text(
             text = section.heading,

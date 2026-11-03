@@ -16,25 +16,6 @@ import java.time.Instant
  */
 object VedicInterpreter {
 
-    /** A labelled block within a reading — a heading plus its body paragraphs. */
-    data class Section(val heading: String, val paragraphs: List<String>)
-
-    /**
-     * A full reading, composed of labelled [Section]s (Overview, Strengths,
-     * Challenges, Timing, Guidance…). [paragraphs] and [text] flatten the
-     * sections so existing callers (share, TTS, tests) keep working.
-     */
-    data class Reading(val title: String, val sections: List<Section>) {
-        /** Every body paragraph across all sections (headings excluded). */
-        val paragraphs: List<String> get() = sections.flatMap { it.paragraphs }
-
-        /** Plain-text rendering incl. headings — used for TTS and sharing. */
-        fun text(): String = sections.joinToString("\n\n") { s ->
-            val body = s.paragraphs.joinToString("\n\n")
-            if (s.heading.isBlank()) body else "${s.heading}\n\n$body"
-        }
-    }
-
     /**
      * Build a [Section], trimming blanks and dropping the whole section when it
      * would be empty (returns null so callers can [listOfNotNull] it away).

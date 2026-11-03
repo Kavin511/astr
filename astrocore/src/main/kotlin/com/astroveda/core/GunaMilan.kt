@@ -14,7 +14,7 @@ object GunaMilan {
     private fun floorMod(a: Int, m: Int): Int = ((a % m) + m) % m
 
     // --- Varna (max 1) : Kshatriya 3 / Vaishya 2 / Shudra 1 / Brahmin 4 -------
-    private val VARNA_BY_SIGN = mapOf(
+    internal val VARNA_BY_SIGN = mapOf(
         0 to 3, 4 to 3, 8 to 3,
         1 to 2, 5 to 2, 9 to 2,
         2 to 1, 6 to 1, 10 to 1,
@@ -47,7 +47,7 @@ object GunaMilan {
         "Horse", "Elephant", "Sheep", "Serpent", "Dog", "Cat", "Rat",
         "Cow", "Buffalo", "Tiger", "Deer", "Monkey", "Mongoose", "Lion",
     )
-    private val YONI_BY_NAKSHATRA = intArrayOf(
+    internal val YONI_BY_NAKSHATRA = intArrayOf(
         0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11,
         13, 0, 13, 7, 1,
     )
@@ -67,7 +67,7 @@ object GunaMilan {
         "Mars", "Venus", "Mercury", "Moon", "Sun", "Mercury",
         "Venus", "Mars", "Jupiter", "Saturn", "Saturn", "Jupiter",
     )
-    private val FRIENDSHIP = mapOf(
+    internal val FRIENDSHIP = mapOf(
         "Sun" to mapOf("Moon" to "F", "Mars" to "F", "Jupiter" to "F", "Mercury" to "N", "Venus" to "E", "Saturn" to "E", "Sun" to "F"),
         "Moon" to mapOf("Sun" to "F", "Mercury" to "F", "Mars" to "N", "Jupiter" to "N", "Venus" to "N", "Saturn" to "N", "Moon" to "F"),
         "Mars" to mapOf("Sun" to "F", "Moon" to "F", "Jupiter" to "F", "Venus" to "N", "Saturn" to "N", "Mercury" to "E", "Mars" to "F"),
@@ -86,7 +86,7 @@ object GunaMilan {
     )
 
     // --- Gana (max 6) : 0 Deva 1 Manushya 2 Rakshasa ------------------------
-    private val GANA_BY_NAKSHATRA = intArrayOf(
+    internal val GANA_BY_NAKSHATRA = intArrayOf(
         0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2,
         1, 1, 0,
     )
@@ -101,7 +101,7 @@ object GunaMilan {
     private val BHAKOOT_DOSHA_PAIRS = setOf(setOf(2, 12), setOf(5, 9), setOf(6, 8))
 
     // --- Nadi (max 8) : 0 Aadi 1 Madhya 2 Antya ------------------------------
-    private val NADI_BY_NAKSHATRA = intArrayOf(
+    internal val NADI_BY_NAKSHATRA = intArrayOf(
         0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0, 0, 1, 2, 2, 1, 0,
         0, 1, 2,
     )
