@@ -240,7 +240,7 @@ fun MainNavigation(
                         SettingsScreen(onBack = { overlay = null })
                     }
                     Overlay.PREMIUM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
-                        PremiumScreen(onBack = { overlay = null })
+                        PremiumScreen(source = tab.name.lowercase(), onBack = { overlay = null })
                     }
                     Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, closeReveal) {
                         RevealScreen(onDone = closeReveal)
