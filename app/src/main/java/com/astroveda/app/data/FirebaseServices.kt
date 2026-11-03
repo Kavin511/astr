@@ -50,18 +50,22 @@ object FirebaseServices {
     )
 
     private var appContext: Context? = null
+    private var remoteConfigStarted: Boolean = false
     private val configured: Boolean
         get() = appContext?.let { FirebaseApp.getApps(it).isNotEmpty() } ?: false
 
     /**
      * Call once from `AstrApp.onCreate()` after the stores are initialised.
-     * Applies the current consent state and seeds Remote Config.
+     * Applies the current analytics preference and starts Remote Config only
+     * when first-run consent has already been granted — a fresh install waits
+     * for [ensureRemoteConfigStarted] from the consent screen before any
+     * network call to Firebase is made.
      */
-    fun init(context: Context, consentGranted: Boolean) {
+    fun init(context: Context, consentGranted: Boolean, analyticsEnabled: Boolean) {
         appContext = context.applicationContext
         if (!configured) return
-        applyConsent(consentGranted)
-        initRemoteConfig()
+        applyConsent(analyticsEnabled)
+        if (consentGranted) ensureRemoteConfigStarted()
     }
 
     /**
@@ -79,8 +83,15 @@ object FirebaseServices {
         }.onFailure { Log.w(TAG, "applyConsent failed", it) }
     }
 
-    /** Fetch-and-activate Remote Config with local defaults as the fallback. */
-    private fun initRemoteConfig() {
+    /**
+     * Start the Remote Config fetch-and-activate exactly once per process.
+     * Called from [init] when consent is already granted, and from
+     * `AstrApp` the moment the user grants first-run consent — never before,
+     * so a pre-consent install sends no Remote Config traffic.
+     */
+    fun ensureRemoteConfigStarted() {
+        if (!configured || remoteConfigStarted) return
+        remoteConfigStarted = true
         runCatching {
             val rc = FirebaseRemoteConfig.getInstance()
             rc.setConfigSettingsAsync(
@@ -91,7 +102,10 @@ object FirebaseServices {
             )
             rc.setDefaultsAsync(defaults)
             rc.fetchAndActivate().addOnCompleteListener { onConfigActivated?.invoke() }
-        }.onFailure { Log.w(TAG, "Remote Config init failed", it) }
+        }.onFailure {
+            remoteConfigStarted = false
+            Log.w(TAG, "Remote Config init failed", it)
+        }
     }
 
     /** Current Gemini model id, overridable via Remote Config. */

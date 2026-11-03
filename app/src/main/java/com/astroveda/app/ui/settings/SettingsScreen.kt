@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.notif.DailyReminder
 import com.astroveda.app.theme.MyApplicationTheme
@@ -66,9 +67,42 @@ fun SettingsScreen(
 
         DailyReminderCard()
 
+        PrivacyCard()
+
         AyanamsaCard()
 
         ChartStyleCard()
+    }
+}
+
+// -- Privacy / analytics opt-out ---------------------------------------------
+
+@Composable
+private fun PrivacyCard() {
+    val enabled = ConsentStore.analyticsEnabled
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Share usage & crash reports", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Helps us improve Pushya. Never includes your birth details.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = enabled,
+                    onCheckedChange = { ConsentStore.setAnalyticsEnabled(it) },
+                )
+            }
+        }
     }
 }
 
