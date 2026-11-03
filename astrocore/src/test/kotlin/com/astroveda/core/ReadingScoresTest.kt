@@ -80,6 +80,29 @@ class ReadingScoresTest {
     }
 
     @Test
+    fun whyLinesNeverArgueAgainstTheirBand() {
+        val supportive = setOf(
+            FactorKind.TRANSIT_GOOD, FactorKind.DASHA_SUPPORT, FactorKind.ANTAR_SUPPORT, FactorKind.LORD_STRONG,
+            FactorKind.LORD_WELL_PLACED, FactorKind.BENEFIC_ASPECT, FactorKind.KARAKA_STRONG,
+        )
+        val patterns = EN_SCORE_PHRASES.why.mapValues { (_, template) ->
+            Regex(Regex.escape(template).replace("{planet}", "\\E.+\\Q").replace("{ord}", "\\E.+\\Q"))
+        }
+        fun kindOf(why: String) = patterns.entries.firstOrNull { it.value.matches(why) }?.key
+        var checked = 0
+        for (moon in 0..11) for (saturn in 0..11 step 3) for (jupiter in 0..11 step 4) {
+            val tc = transit.copy(moonSignIndex = moon, saturnSignIndex = saturn, jupiterSignIndex = jupiter)
+            for (t in horoscopes) for (s in read(t, tc = tc).scores) {
+                val kind = kindOf(s.why) ?: continue
+                val agrees = if (s.score >= 50) kind in supportive else kind !in supportive
+                assertTrue("$t ${s.area} ${s.score} explained by $kind: ${s.why}", agrees)
+                checked++
+            }
+        }
+        assertTrue(checked > 500)
+    }
+
+    @Test
     fun sameInputsGiveTheSameReading() {
         for (t in allTopics) assertEquals("reading for $t", read(t), read(t))
     }
