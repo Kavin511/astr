@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -122,12 +123,18 @@ fun RevealScreen(onDone: () -> Unit) {
         }
         finish()
     }
+    val declineReminder = {
+        ReminderSettings.enabled = false
+        DailyReminder.apply(context)
+        finish()
+    }
     var asking by rememberSaveable { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = asking, onBack = declineReminder)
 
     AnimatedContent(targetState = asking, label = "reveal") { ask ->
         if (ask) {
-            NotificationSoftAsk(t = t, onYes = requestPermission, onNotNow = finish)
+            NotificationSoftAsk(t = t, onYes = requestPermission, onNotNow = declineReminder)
         } else {
             ProfileReveal(
                 content = content,

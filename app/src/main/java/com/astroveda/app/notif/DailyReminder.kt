@@ -60,7 +60,7 @@ object DailyReminder {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    /** Re-create the channel whenever the app language changes, so system settings show its name. */
+    /** Re-create the channel under its translated name whenever the app language changes. */
     fun renameChannelOnLanguageChange(context: Context) {
         val app = context.applicationContext
         MainScope().launch {
