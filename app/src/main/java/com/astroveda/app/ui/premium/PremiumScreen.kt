@@ -351,6 +351,6 @@ private fun Context.findActivity(): Activity? {
 private fun PremiumPurchaseResult.toUserMessage(): String = when (this) {
     is PremiumPurchaseResult.Success -> if (BuildConfig.DEBUG) "Premium unlocked (debug stub)." else "Welcome to Pushya Premium."
     is PremiumPurchaseResult.Pending -> "Payment is pending Google Play confirmation."
-    is PremiumPurchaseResult.UserCancelled -> "Subscription cancelled."
+    is PremiumPurchaseResult.UserCancelled -> "Purchase not completed."
     is PremiumPurchaseResult.Error -> message
 }

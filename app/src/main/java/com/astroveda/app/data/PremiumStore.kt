@@ -31,7 +31,7 @@ object PremiumStore {
 
     const val PRODUCT_ID = "pushya_premium"
     const val BASE_PLAN_ID = "monthly"
-    const val FALLBACK_PRICE = "₹199/month"
+    const val FALLBACK_PRICE = "₹199/month (final price shown at checkout)"
 
     private const val PREFS = "pushya_premium"
     private const val KEY_PREMIUM = "is_premium"
