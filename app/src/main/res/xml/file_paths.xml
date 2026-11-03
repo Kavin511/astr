@@ -3,4 +3,6 @@
     <!-- Shareable card images live in cache/shared_images and are handed to
          other apps via the FileProvider content:// URI. -->
     <cache-path name="shared_images" path="shared_images/" />
+    <!-- Generated documents (e.g. the Kundli PDF) shared the same way. -->
+    <cache-path name="exports" path="exports/" />
 </paths>

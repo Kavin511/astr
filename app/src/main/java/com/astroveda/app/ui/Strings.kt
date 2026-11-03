@@ -19,6 +19,7 @@ import com.astroveda.app.data.AstroSettings
  */
 data class AppStrings(
     // Bottom navigation
+    val navToday: String = "Today",
     val navAstrologers: String = "Astrologers",
     val navReadings: String = "Readings",
     val navMatch: String = "Match",
@@ -42,6 +43,7 @@ data class AppStrings(
     val secHoroscope: String = "Horoscope",
     val secYourLife: String = "Your life",
     val secHighlights: String = "Highlights",
+    val premiumPreview: String = "Free preview",
     // Kundli
     val kundliTitle: String = "Kundli",
     val kundliSubtitle: String = "Your Vedic birth chart, in detail.",
@@ -79,6 +81,7 @@ data class AppStrings(
 private val EN = AppStrings()
 
 private val HI = AppStrings(
+    navToday = "आज",
     navAstrologers = "ज्योतिषी",
     navReadings = "राशिफल",
     navMatch = "मिलान",
@@ -99,6 +102,7 @@ private val HI = AppStrings(
     secHoroscope = "राशिफल",
     secYourLife = "आपका जीवन",
     secHighlights = "मुख्य बातें",
+    premiumPreview = "मुफ़्त झलक",
     kundliTitle = "कुंडली",
     kundliSubtitle = "आपकी वैदिक जन्म कुंडली, विस्तार से।",
     editBirthDetails = "जन्म विवरण संपादित करें",
@@ -130,6 +134,7 @@ private val HI = AppStrings(
 )
 
 private val BN = AppStrings(
+    navToday = "আজ",
     navAstrologers = "জ্যোতিষী",
     navReadings = "রাশিফল",
     navMatch = "মিলন",
@@ -150,6 +155,7 @@ private val BN = AppStrings(
     secHoroscope = "রাশিফল",
     secYourLife = "আপনার জীবন",
     secHighlights = "মূল বিষয়",
+    premiumPreview = "বিনামূল্যে এক ঝলক",
     kundliTitle = "কুণ্ডলী",
     kundliSubtitle = "আপনার বৈদিক জন্মকুণ্ডলী, বিস্তারিতভাবে।",
     editBirthDetails = "জন্মের বিবরণ সম্পাদনা করুন",
@@ -181,6 +187,7 @@ private val BN = AppStrings(
 )
 
 private val TE = AppStrings(
+    navToday = "ఈరోజు",
     navAstrologers = "జ్యోతిష్కులు",
     navReadings = "రాశిఫలం",
     navMatch = "జాతకపొంతన",
@@ -201,6 +208,7 @@ private val TE = AppStrings(
     secHoroscope = "రాశిఫలం",
     secYourLife = "మీ జీవితం",
     secHighlights = "ముఖ్యాంశాలు",
+    premiumPreview = "ఉచిత ప్రివ్యూ",
     kundliTitle = "కుండలి",
     kundliSubtitle = "మీ వైదిక జాతకం, వివరంగా.",
     editBirthDetails = "జనన వివరాలను సవరించండి",
@@ -232,6 +240,7 @@ private val TE = AppStrings(
 )
 
 private val MR = AppStrings(
+    navToday = "आज",
     navAstrologers = "ज्योतिषी",
     navReadings = "राशिभविष्य",
     navMatch = "जुळणी",
@@ -252,6 +261,7 @@ private val MR = AppStrings(
     secHoroscope = "राशिभविष्य",
     secYourLife = "तुमचे जीवन",
     secHighlights = "ठळक मुद्दे",
+    premiumPreview = "मोफत झलक",
     kundliTitle = "कुंडली",
     kundliSubtitle = "तुमची वैदिक जन्मकुंडली, सविस्तर.",
     editBirthDetails = "जन्म तपशील संपादित करा",
@@ -283,6 +293,7 @@ private val MR = AppStrings(
 )
 
 private val TA = AppStrings(
+    navToday = "இன்று",
     navAstrologers = "ஜோதிடர்கள்",
     navReadings = "ராசிபலன்",
     navMatch = "பொருத்தம்",
@@ -303,6 +314,7 @@ private val TA = AppStrings(
     secHoroscope = "ராசிபலன்",
     secYourLife = "உங்கள் வாழ்க்கை",
     secHighlights = "முக்கிய அம்சங்கள்",
+    premiumPreview = "இலவச முன்னோட்டம்",
     kundliTitle = "ஜாதகம்",
     kundliSubtitle = "உங்கள் வேத ஜாதகம், விரிவாக.",
     editBirthDetails = "பிறப்பு விவரங்களைத் திருத்து",
@@ -334,6 +346,7 @@ private val TA = AppStrings(
 )
 
 private val GU = AppStrings(
+    navToday = "આજે",
     navAstrologers = "જ્યોતિષી",
     navReadings = "રાશિફળ",
     navMatch = "મેળાપ",
@@ -354,6 +367,7 @@ private val GU = AppStrings(
     secHoroscope = "રાશિફળ",
     secYourLife = "તમારું જીવન",
     secHighlights = "મુખ્ય મુદ્દા",
+    premiumPreview = "મફત ઝલક",
     kundliTitle = "કુંડળી",
     kundliSubtitle = "તમારી વૈદિક જન્મકુંડળી, વિગતવાર.",
     editBirthDetails = "જન્મ વિગતો સંપાદિત કરો",
@@ -385,6 +399,7 @@ private val GU = AppStrings(
 )
 
 private val KN = AppStrings(
+    navToday = "ಇಂದು",
     navAstrologers = "ಜ್ಯೋತಿಷಿಗಳು",
     navReadings = "ರಾಶಿಫಲ",
     navMatch = "ಜಾತಕ ಹೊಂದಾಣಿಕೆ",
@@ -405,6 +420,7 @@ private val KN = AppStrings(
     secHoroscope = "ರಾಶಿಫಲ",
     secYourLife = "ನಿಮ್ಮ ಜೀವನ",
     secHighlights = "ಮುಖ್ಯಾಂಶಗಳು",
+    premiumPreview = "ಉಚಿತ ಮುನ್ನೋಟ",
     kundliTitle = "ಕುಂಡಲಿ",
     kundliSubtitle = "ನಿಮ್ಮ ವೈದಿಕ ಜಾತಕ, ವಿವರವಾಗಿ.",
     editBirthDetails = "ಜನ್ಮ ವಿವರಗಳನ್ನು ಸಂಪಾದಿಸಿ",
@@ -436,6 +452,7 @@ private val KN = AppStrings(
 )
 
 private val ML = AppStrings(
+    navToday = "ഇന്ന്",
     navAstrologers = "ജ്യോതിഷികൾ",
     navReadings = "രാശിഫലം",
     navMatch = "പൊരുത്തം",
@@ -456,6 +473,7 @@ private val ML = AppStrings(
     secHoroscope = "രാശിഫലം",
     secYourLife = "നിങ്ങളുടെ ജീവിതം",
     secHighlights = "പ്രധാന കാര്യങ്ങൾ",
+    premiumPreview = "സൗജന്യ പ്രിവ്യൂ",
     kundliTitle = "ജാതകം",
     kundliSubtitle = "നിങ്ങളുടെ വേദ ജാതകം, വിശദമായി.",
     editBirthDetails = "ജനന വിവരങ്ങൾ എഡിറ്റ് ചെയ്യുക",
@@ -487,6 +505,7 @@ private val ML = AppStrings(
 )
 
 private val PA = AppStrings(
+    navToday = "ਅੱਜ",
     navAstrologers = "ਜੋਤਸ਼ੀ",
     navReadings = "ਰਾਸ਼ੀਫਲ",
     navMatch = "ਮਿਲਾਨ",
@@ -507,6 +526,7 @@ private val PA = AppStrings(
     secHoroscope = "ਰਾਸ਼ੀਫਲ",
     secYourLife = "ਤੁਹਾਡਾ ਜੀਵਨ",
     secHighlights = "ਮੁੱਖ ਗੱਲਾਂ",
+    premiumPreview = "ਮੁਫ਼ਤ ਝਲਕ",
     kundliTitle = "ਕੁੰਡਲੀ",
     kundliSubtitle = "ਤੁਹਾਡੀ ਵੈਦਿਕ ਜਨਮ ਕੁੰਡਲੀ, ਵਿਸਥਾਰ ਵਿੱਚ।",
     editBirthDetails = "ਜਨਮ ਵੇਰਵੇ ਸੋਧੋ",
@@ -538,6 +558,7 @@ private val PA = AppStrings(
 )
 
 private val OR = AppStrings(
+    navToday = "ଆଜି",
     navAstrologers = "ଜ୍ୟୋତିଷୀ",
     navReadings = "ରାଶିଫଳ",
     navMatch = "ମେଳକ",
@@ -558,6 +579,7 @@ private val OR = AppStrings(
     secHoroscope = "ରାଶିଫଳ",
     secYourLife = "ଆପଣଙ୍କ ଜୀବନ",
     secHighlights = "ମୁଖ୍ୟ ବିଷୟ",
+    premiumPreview = "ମାଗଣା ଝଲକ",
     kundliTitle = "କୁଣ୍ଡଳୀ",
     kundliSubtitle = "ଆପଣଙ୍କ ବୈଦିକ ଜନ୍ମକୁଣ୍ଡଳୀ, ବିସ୍ତୃତ ଭାବରେ।",
     editBirthDetails = "ଜନ୍ମ ବିବରଣୀ ସମ୍ପାଦନ କରନ୍ତୁ",

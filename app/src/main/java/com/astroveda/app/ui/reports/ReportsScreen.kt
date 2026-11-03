@@ -3,13 +3,11 @@ package com.astroveda.app.ui.reports
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -17,14 +15,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.animation.AnimatedContent
@@ -39,24 +33,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.astroveda.app.data.Astro
-import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.PremiumStore
+import com.astroveda.app.data.ReadingAccess
 import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.UserProfile
-import com.astroveda.app.ui.birth.BirthEntry
-import com.astroveda.app.ui.birth.rememberBirthEntryState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.astroveda.app.ui.PremiumPreviewChip
+import com.astroveda.app.ui.birth.BirthOnboarding
 
 // ---------------------------------------------------------------------------
 // Entry point
@@ -85,19 +73,13 @@ fun ReportsScreen(
     var openTopic by remember { mutableStateOf<ReadingTopic?>(null) }
     val isPremium by PremiumStore.isPremium.collectAsState()
 
-    val tryOpen: (ReadingTopic) -> Unit = { topic ->
-        if (topic.isPremium && !isPremium) onOpenPremium() else openTopic = topic
-    }
+    val tryOpen: (ReadingTopic) -> Unit = { topic -> openTopic = topic }
 
     // Deep-link: when the caller (e.g. the Home daily-horoscope card) requests a
     // topic, open it once and clear the request so back-navigation returns here.
-    LaunchedEffect(initialTopic, isPremium) {
+    LaunchedEffect(initialTopic) {
         if (initialTopic != null) {
-            if (initialTopic.isPremium && !isPremium) {
-                onOpenPremium()
-            } else {
-                openTopic = initialTopic
-            }
+            openTopic = initialTopic
             onConsumeInitialTopic()
         }
     }
@@ -128,6 +110,7 @@ fun ReportsScreen(
                     topic = topic,
                     onBack = { openTopic = null },
                     modifier = modifier,
+                    onOpenPremium = onOpenPremium,
                 )
             }
         } else {
@@ -142,7 +125,7 @@ fun ReportsScreen(
                 ReportsHeader()
 
                 if (chart == null) {
-                    BirthOnboardingSection()
+                    BirthOnboarding()
                 } else {
                     val s = com.astroveda.app.ui.strings()
                     ReadingSection(
@@ -188,98 +171,6 @@ private fun ReportsHeader() {
 }
 
 // ---------------------------------------------------------------------------
-// Onboarding / birth-entry state (no chart yet)
-// ---------------------------------------------------------------------------
-
-@Composable
-private fun BirthOnboardingSection() {
-    val scope = rememberCoroutineScope()
-    val birthState = rememberBirthEntryState()
-    var isCasting by remember { mutableStateOf(false) }
-    var castError by remember { mutableStateOf<String?>(null) }
-
-    // Hero prompt above the form.
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = "Unlock your personal readings",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = "Add your birth details once — we'll read your stars for career, " +
-                "love, health and the year ahead.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
-    }
-
-    // Inline birth-entry form (reuses the shared component).
-    BirthEntry(state = birthState, title = "Your birth details")
-
-    // Error surface — shown only when the last cast attempt failed.
-    castError?.let { message ->
-        Surface(
-            color = MaterialTheme.colorScheme.errorContainer,
-            shape = RoundedCornerShape(8.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(
-                text = message,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            )
-        }
-    }
-
-    val birth = birthState.toBirthInput()
-    Button(
-        onClick = {
-            val b = birth ?: return@Button
-            isCasting = true
-            castError = null
-            scope.launch {
-                val result = runCatching {
-                    withContext(Dispatchers.Default) {
-                        val chart = Astro.engine(AstroSettings.chartConfig()).computeChart(b)
-                        UserProfile.set(b, chart, birthState.city?.label)
-                    }
-                }
-                isCasting = false
-                result.onFailure { castError = it.message ?: "Something went wrong. Please try again." }
-                // On success UserProfile.chart becomes non-null via mutableStateOf,
-                // which triggers recomposition and renders the readings hub.
-            }
-        },
-        enabled = birth != null && !isCasting,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-    ) {
-        Text(
-            if (isCasting) "Setting up your readings…" else "Get my readings",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
-// ---------------------------------------------------------------------------
 // A labelled section of reading cards
 // ---------------------------------------------------------------------------
 
@@ -301,7 +192,7 @@ private fun ReadingSection(
         topics.forEach { topic ->
             ReadingCard(
                 topic = topic,
-                locked = topic.isPremium && !isPremium,
+                preview = ReadingAccess.isPreview(topic, isPremium),
                 onClick = { onTopicClick(topic) },
             )
         }
@@ -315,7 +206,7 @@ private fun ReadingSection(
 @Composable
 private fun ReadingCard(
     topic: ReadingTopic,
-    locked: Boolean,
+    preview: Boolean,
     onClick: () -> Unit,
 ) {
     Card(
@@ -350,13 +241,8 @@ private fun ReadingCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (locked) {
-                Icon(
-                    imageVector = Icons.Filled.Lock,
-                    contentDescription = "Premium — tap to unlock",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
+            if (preview) {
+                PremiumPreviewChip()
             } else {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

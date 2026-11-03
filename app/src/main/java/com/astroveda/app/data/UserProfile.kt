@@ -29,12 +29,13 @@ object UserProfile {
     var cityLabel: String? = null
         private set
 
-    /** Set the current chart and persist the birth details. */
+    /** Set the current chart, persist the birth details and queue the first-time reveal. */
     fun set(birth: BirthInput, chart: Chart, cityLabel: String? = null) {
         this.birth = birth
         this.chart = chart
         this.cityLabel = cityLabel
         ProfileStore.persist(birth, cityLabel)
+        RevealStore.markPendingIfFirst()
     }
 
     /** Restore path (from DataStore) — updates memory without re-persisting. */

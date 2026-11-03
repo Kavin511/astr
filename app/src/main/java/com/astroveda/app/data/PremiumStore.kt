@@ -46,6 +46,15 @@ object PremiumStore {
     private val _localizedPrice = MutableStateFlow<String?>(null)
     val localizedPrice: StateFlow<String?> = _localizedPrice.asStateFlow()
 
+    private val _upgradeHint = MutableStateFlow<String?>(null)
+
+    /**
+     * Short localized upgrade CTA hint for preview and tile surfaces, e.g.
+     * "7 days free" when a trial is eligible, else the price ("₹999/year").
+     * Null until the plans are known.
+     */
+    val upgradeHint: StateFlow<String?> = _upgradeHint.asStateFlow()
+
     private val mutex = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

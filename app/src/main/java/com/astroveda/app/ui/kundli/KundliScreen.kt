@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -59,8 +58,10 @@ import com.astroveda.core.VimshottariDasha
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.PremiumStore
+import com.astroveda.app.data.ReadingAccess
 import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.ui.PremiumPreviewChip
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 import com.astroveda.app.ui.chart.VedicChart
@@ -108,7 +109,12 @@ fun KundliScreen(
     // its own generation, caching, audio and share), then return here on back.
     openReading?.let { topic ->
         BackHandler { openReading = null }
-        ReportDetailScreen(topic = topic, onBack = { openReading = null }, modifier = modifier)
+        ReportDetailScreen(
+            topic = topic,
+            onBack = { openReading = null },
+            modifier = modifier,
+            onOpenPremium = onOpenPremium,
+        )
         return
     }
 
@@ -142,10 +148,7 @@ fun KundliScreen(
                 Text(s.editBirthDetails)
             }
             BasicsCard(chart)
-            val isPremium by PremiumStore.isPremium.collectAsState()
-            KundliTabs(chart, onOpenReading = { topic ->
-                if (topic.isPremium && !isPremium) onOpenPremium() else openReading = topic
-            })
+            KundliTabs(chart, onOpenReading = { topic -> openReading = topic })
         } else {
             // -- Birth-details form -----------------------------------------
             BirthEntry(state = state, title = s.birthDetails)
@@ -310,7 +313,7 @@ private fun PredictionGroup(
             modifier = Modifier.padding(start = 4.dp),
         )
         topics.forEach { topic ->
-            val locked = topic.isPremium && !isPremium
+            val preview = ReadingAccess.isPreview(topic, isPremium)
             Card(
                 onClick = { onOpenReading(topic) },
                 modifier = Modifier.fillMaxWidth(),
@@ -331,12 +334,8 @@ private fun PredictionGroup(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (locked) {
-                        Icon(
-                            imageVector = Icons.Filled.Lock,
-                            contentDescription = "Premium — tap to unlock",
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
+                    if (preview) {
+                        PremiumPreviewChip()
                     } else {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

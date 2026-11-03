@@ -306,6 +306,8 @@ object AuthManager {
         // details could still be flushed to disk under process death.
         runCatching { ProfileStore.clearAndAwait() }
             .onFailure { Log.w(TAG, "ProfileStore.clearAndAwait failed", it) }
+        runCatching { PanchangSettings.setCity(null) }
+            .onFailure { Log.w(TAG, "PanchangSettings reset failed", it) }
         // Note: ConsentStore is intentionally NOT cleared. Consent is a
         // device-level acknowledgement of the privacy policy, not user data —
         // resetting it would re-show the consent screen even if the user

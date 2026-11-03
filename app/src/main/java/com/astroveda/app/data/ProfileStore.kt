@@ -10,6 +10,9 @@ import com.astroveda.core.BirthInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -36,10 +39,25 @@ object ProfileStore {
     private lateinit var appContext: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    private val _restored = MutableStateFlow(false)
+
+    /**
+     * True once the launch-time restore has finished (with or without a saved
+     * profile). Until then [UserProfile.chart] may still be null for a user who
+     * has one, so screens show a loading state instead of onboarding.
+     */
+    val restored: StateFlow<Boolean> = _restored.asStateFlow()
+
     /** Call once from Application.onCreate — kicks off async restore. */
     fun init(context: Context) {
         appContext = context.applicationContext
-        scope.launch { restore() }
+        scope.launch {
+            try {
+                restore()
+            } finally {
+                _restored.value = true
+            }
+        }
     }
 
     fun persist(birth: BirthInput, cityLabel: String? = null) {
