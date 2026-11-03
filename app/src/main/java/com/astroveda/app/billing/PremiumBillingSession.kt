@@ -17,9 +17,11 @@ import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.PurchaseSnapshot
 import com.astroveda.app.data.UserFacingErrors
+import com.astroveda.app.ui.premium.PremiumText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -74,18 +76,33 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
         return result.purchasesList.map { it.toSnapshot() }
     }
 
-    /** Localized recurring price for the `monthly` base plan, or null if unavailable. */
-    suspend fun fetchMonthlyPrice(): String? {
-        val details = queryProduct() ?: return null
-        val offer = pickMonthlyOffer(details) ?: return null
-        return offer.pricingPhases.pricingPhaseList.lastOrNull()?.formattedPrice
+    /** Every offer Play returns for this user, or null when Play could not answer. */
+    suspend fun queryOffers(): List<OfferSnapshot>? {
+        val result = client.queryProductDetails(productQuery())
+        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) return null
+        return result.productDetailsList?.firstOrNull()?.offerSnapshots().orEmpty()
     }
 
-    suspend fun launchSubscriptionFlow(activity: Activity): FlowOutcome {
-        val details = queryProduct()
-            ?: return FlowOutcome.Error("Subscription isn't available right now.")
-        val offer = pickMonthlyOffer(details)
-            ?: return FlowOutcome.Error("No monthly plan is configured for this account.")
+    /**
+     * Launches the purchase of [choice], or of the `monthly` base plan when
+     * [choice] is null. ProductDetails is re-queried, and the flow only starts
+     * when Play still returns the chosen offer on the terms the user saw;
+     * otherwise the fresh offers come back as [FlowOutcome.OfferChanged].
+     */
+    suspend fun launchSubscriptionFlow(
+        activity: Activity,
+        choice: PlanOption?,
+        obfuscatedAccountId: String,
+    ): FlowOutcome {
+        val t = PremiumText.forLanguage(AstroSettings.language)
+        val details = queryProduct() ?: return FlowOutcome.Error(t.subscriptionUnavailable)
+        val fresh = details.offerSnapshots()
+        val offer = if (choice == null) {
+            fresh.firstOrNull { it.basePlanId == PremiumStore.BASE_PLAN_ID && it.offerId == null }
+                ?: return FlowOutcome.Error(t.subscriptionUnavailable)
+        } else {
+            OfferCatalog.relaunchOffer(fresh, choice) ?: return FlowOutcome.OfferChanged(fresh)
+        }
 
         val deferred = CompletableDeferred<FlowOutcome>()
         flowListenerDeferred = deferred
@@ -96,6 +113,7 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
             .build()
         val flowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(productParams))
+            .setObfuscatedAccountId(obfuscatedAccountId)
             .build()
         val launch = client.launchBillingFlow(activity, flowParams)
         if (launch.responseCode != BillingClient.BillingResponseCode.OK) {
@@ -122,7 +140,13 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
     // --- helpers --------------------------------------------------------------
 
     private suspend fun queryProduct(): ProductDetails? {
-        val params = QueryProductDetailsParams.newBuilder()
+        val result = client.queryProductDetails(productQuery())
+        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) return null
+        return result.productDetailsList?.firstOrNull()
+    }
+
+    private fun productQuery(): QueryProductDetailsParams =
+        QueryProductDetailsParams.newBuilder()
             .setProductList(
                 listOf(
                     QueryProductDetailsParams.Product.newBuilder()
@@ -132,22 +156,17 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
                 )
             )
             .build()
-        val result = client.queryProductDetails(params)
-        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) return null
-        return result.productDetailsList?.firstOrNull()
-    }
 
     private fun mapFlowOutcome(result: BillingResult, purchases: List<Purchase>?): FlowOutcome =
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 val purchase = purchases?.firstOrNull()
                 when {
-                    purchase == null -> FlowOutcome.Error("Payment succeeded but no purchase was returned.")
-                    purchase.purchaseState == Purchase.PurchaseState.PURCHASED ->
-                        FlowOutcome.Purchased(purchase.purchaseToken)
-                    purchase.purchaseState == Purchase.PurchaseState.PENDING ->
+                    purchase?.purchaseState == Purchase.PurchaseState.PURCHASED ->
+                        FlowOutcome.Purchased(purchase.purchaseToken, purchase.purchaseTime)
+                    purchase?.purchaseState == Purchase.PurchaseState.PENDING ->
                         FlowOutcome.Pending
-                    else -> FlowOutcome.Error("Payment is in an unexpected state.")
+                    else -> FlowOutcome.Error(PremiumText.forLanguage(AstroSettings.language).unconfirmed)
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> FlowOutcome.UserCancelled
@@ -163,10 +182,11 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
     }
 
     sealed class FlowOutcome {
-        data class Purchased(val token: String) : FlowOutcome()
+        data class Purchased(val token: String, val purchaseTimeMillis: Long) : FlowOutcome()
         object Pending : FlowOutcome()
         object UserCancelled : FlowOutcome()
         object AlreadyOwned : FlowOutcome()
+        data class OfferChanged(val offers: List<OfferSnapshot>) : FlowOutcome()
         data class Error(val message: String) : FlowOutcome()
     }
 }
@@ -177,11 +197,26 @@ private fun Purchase.toSnapshot(): PurchaseSnapshot =
         state = purchaseState,
         acknowledged = isAcknowledged,
         token = purchaseToken,
+        autoRenewing = isAutoRenewing,
     )
 
-private fun pickMonthlyOffer(details: ProductDetails): ProductDetails.SubscriptionOfferDetails? {
-    val offers = details.subscriptionOfferDetails.orEmpty()
-        .filter { it.basePlanId == PremiumStore.BASE_PLAN_ID }
-    if (offers.isEmpty()) return null
-    return offers.firstOrNull { it.offerId == null }
-}
+private fun ProductDetails.offerSnapshots(): List<OfferSnapshot> =
+    subscriptionOfferDetails.orEmpty().map { offer ->
+        OfferSnapshot(
+            basePlanId = offer.basePlanId,
+            offerId = offer.offerId,
+            offerToken = offer.offerToken,
+            tags = offer.offerTags,
+            phases = offer.pricingPhases.pricingPhaseList.map { phase ->
+                PhaseSnapshot(
+                    priceMicros = phase.priceAmountMicros,
+                    currencyCode = phase.priceCurrencyCode,
+                    formattedPrice = phase.formattedPrice,
+                    billingPeriod = phase.billingPeriod,
+                    cycleCount = phase.billingCycleCount,
+                    recurrenceMode = phase.recurrenceMode,
+                )
+            },
+            isInstallment = offer.installmentPlanDetails != null,
+        )
+    }

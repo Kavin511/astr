@@ -5,16 +5,31 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.util.Log
+import androidx.compose.runtime.snapshotFlow
+import com.astroveda.app.billing.OfferCatalog
+import com.astroveda.app.billing.OfferFixtures
+import com.astroveda.app.billing.OfferSnapshot
+import com.astroveda.app.billing.PlanOption
 import com.astroveda.app.billing.PremiumBillingSession
+import com.astroveda.app.notif.TrialReminder
+import com.astroveda.app.ui.premium.PremiumCopy
+import com.astroveda.app.ui.premium.PremiumText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import java.security.MessageDigest
+import java.time.Instant
+import java.time.ZoneId
+import java.util.UUID
 
 /**
  * Google-Play-sourced subscription state for the Pushya Premium plan.
@@ -24,18 +39,25 @@ import kotlinx.coroutines.sync.withLock
  * at cold start / while offline — it is never trusted over a successful Play
  * response.
  *
- * Debug (DEBUGGABLE) builds have no real Play product, so [subscribe] stubs a
- * local success and [refresh] leaves the cached stub state alone.
+ * Debug (DEBUGGABLE) builds have no real Play product, so [plans] come from
+ * [OfferFixtures], [subscribe] stubs a local success and [refresh] leaves the
+ * cached stub state alone.
  */
 object PremiumStore {
 
     const val PRODUCT_ID = "pushya_premium"
     const val BASE_PLAN_ID = "monthly"
-    const val FALLBACK_PRICE = "₹199/month (final price shown at checkout)"
 
     private const val PREFS = "pushya_premium"
     private const val KEY_PREMIUM = "is_premium"
-    private const val KEY_PRICE = "cached_price"
+    private const val KEY_OFFERS = "offers"
+    private const val KEY_ACCOUNT_ID = "obfuscated_account_id"
+    private const val KEY_PURCHASE_TOKEN = "purchase_token"
+    private const val KEY_PURCHASE_BASE_PLAN = "purchase_base_plan_id"
+    private const val KEY_PURCHASE_OFFER = "purchase_offer_id"
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private val offerListSerializer = ListSerializer(OfferSnapshot.serializer())
 
     private val _isPremium = MutableStateFlow(false)
     val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
@@ -43,8 +65,13 @@ object PremiumStore {
     private var playPremium = false
     private var granted = false
 
-    private val _localizedPrice = MutableStateFlow<String?>(null)
-    val localizedPrice: StateFlow<String?> = _localizedPrice.asStateFlow()
+    private val _plans = MutableStateFlow<List<PlanOption>>(emptyList())
+
+    /**
+     * The plans the paywall offers, yearly first; empty until Play (or the
+     * offers cached from its last answer) has described them.
+     */
+    val plans: StateFlow<List<PlanOption>> = _plans.asStateFlow()
 
     private val _upgradeHint = MutableStateFlow<String?>(null)
 
@@ -69,7 +96,12 @@ object PremiumStore {
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
         setPlayPremium(p.getBoolean(KEY_PREMIUM, false))
-        _localizedPrice.value = p.getString(KEY_PRICE, null)
+        _plans.value = OfferCatalog.planOptions(if (debuggable) OfferFixtures.debugCatalog else cachedOffers(p))
+        scope.launch {
+            combine(_plans, snapshotFlow { AstroSettings.language }) { plans, lang ->
+                PremiumCopy.upgradeHint(plans, PremiumText.forLanguage(lang))
+            }.collect { _upgradeHint.value = it }
+        }
         scope.launch { refresh() }
     }
 
@@ -84,7 +116,7 @@ object PremiumStore {
      *   query, and the stub value set by [subscribe] must survive.
      * - Any still-unacknowledged PURCHASED subscription is acknowledged here
      *   (required within 3 days or Play refunds).
-     * - Also refreshes [localizedPrice] from ProductDetails when available.
+     * - Also refreshes [plans] from ProductDetails when available.
      */
     suspend fun refresh(): RefreshResult {
         val ctx = appContext ?: return RefreshResult.Unavailable
@@ -101,11 +133,7 @@ object PremiumStore {
                     unack.forEach { snap ->
                         session.acknowledge(snap.token)
                     }
-                    val price = session.fetchMonthlyPrice()
-                    if (price != null) {
-                        _localizedPrice.value = price
-                        persistPrice(price)
-                    }
+                    session.queryOffers()?.let(::setOffers)
                     RefreshResult.Updated(premium)
                 }
             }.getOrElse {
@@ -115,21 +143,30 @@ object PremiumStore {
         }
     }
 
-    /** Opens the Play purchase sheet; outcome maps to [PremiumPurchaseResult]. */
-    suspend fun subscribe(activity: Activity): PremiumPurchaseResult {
+    /**
+     * Opens the Play purchase sheet for [choice] (null: the `monthly` base
+     * plan, as in 1.0); the outcome maps to [PremiumPurchaseResult]. When
+     * Play no longer offers [choice] on the terms shown, nothing is charged,
+     * [plans] are replaced with Play's current offers and the result is
+     * [PremiumPurchaseResult.OfferChanged].
+     */
+    suspend fun subscribe(activity: Activity, choice: PlanOption?): PremiumPurchaseResult {
         if (debuggable) {
+            recordPurchase("debug", choice, System.currentTimeMillis())
             setPlayPremium(true)
             persistPremium(true)
             return PremiumPurchaseResult.Success
         }
+        val t = PremiumText.forLanguage(AstroSettings.language)
         return mutex.withLock {
             runCatching {
                 PremiumBillingSession(activity).use { session ->
                     val connected = session.connect()
-                    if (!connected) return@use PremiumPurchaseResult.Error("Google Play isn't available on this device.")
-                    val result = session.launchSubscriptionFlow(activity)
+                    if (!connected) return@use PremiumPurchaseResult.Error(t.playUnavailable)
+                    val result = session.launchSubscriptionFlow(activity, choice, obfuscatedAccountId())
                     when (result) {
                         is PremiumBillingSession.FlowOutcome.Purchased -> {
+                            recordPurchase(result.token, choice, result.purchaseTimeMillis)
                             session.acknowledge(result.token)
                             setPlayPremium(true)
                             persistPremium(true)
@@ -138,7 +175,7 @@ object PremiumStore {
                         is PremiumBillingSession.FlowOutcome.Pending -> PremiumPurchaseResult.Pending
                         is PremiumBillingSession.FlowOutcome.AlreadyOwned -> {
                             val purchases = session.querySubscriptions()
-                                ?: return@use PremiumPurchaseResult.Error("Couldn't reach Google Play. Try again.")
+                                ?: return@use PremiumPurchaseResult.Error(t.playUnreachable)
                             if (PremiumGating.isPremium(purchases)) {
                                 setPlayPremium(true)
                                 persistPremium(true)
@@ -147,8 +184,12 @@ object PremiumStore {
                                 }
                                 PremiumPurchaseResult.Success
                             } else {
-                                PremiumPurchaseResult.Error("Previous subscription is still processing. Try again shortly.")
+                                PremiumPurchaseResult.Error(t.stillProcessing)
                             }
+                        }
+                        is PremiumBillingSession.FlowOutcome.OfferChanged -> {
+                            setOffers(result.offers)
+                            PremiumPurchaseResult.OfferChanged
                         }
                         is PremiumBillingSession.FlowOutcome.UserCancelled -> PremiumPurchaseResult.UserCancelled
                         is PremiumBillingSession.FlowOutcome.Error -> PremiumPurchaseResult.Error(result.message)
@@ -158,6 +199,23 @@ object PremiumStore {
                 Log.w(TAG, "subscribe failed: ${it.message}")
                 PremiumPurchaseResult.Error(UserFacingErrors.PAYMENT_FAILED)
             }
+        }
+    }
+
+    /**
+     * Whether the Premium subscription is still set to renew (false once the
+     * user has cancelled, even while it stays active); null when Play can't say.
+     */
+    suspend fun willRenew(): Boolean? {
+        val ctx = appContext ?: return null
+        if (debuggable) return null
+        return mutex.withLock {
+            runCatching {
+                PremiumBillingSession(ctx).use { session ->
+                    if (!session.connect()) return@use null
+                    session.querySubscriptions()?.let(PremiumGating::willRenew)
+                }
+            }.getOrNull()
         }
     }
 
@@ -176,8 +234,36 @@ object PremiumStore {
         prefs?.edit()?.putBoolean(KEY_PREMIUM, value)?.apply()
     }
 
-    private fun persistPrice(value: String) {
-        prefs?.edit()?.putString(KEY_PRICE, value)?.apply()
+    private fun setOffers(offers: List<OfferSnapshot>) {
+        _plans.value = OfferCatalog.planOptions(offers)
+        prefs?.edit()?.putString(KEY_OFFERS, json.encodeToString(offerListSerializer, offers))?.apply()
+    }
+
+    private fun cachedOffers(p: SharedPreferences): List<OfferSnapshot> =
+        p.getString(KEY_OFFERS, null)
+            ?.let { runCatching { json.decodeFromString(offerListSerializer, it) }.getOrNull() }
+            .orEmpty()
+
+    private fun recordPurchase(token: String, choice: PlanOption?, purchaseTimeMillis: Long) {
+        prefs?.edit()
+            ?.putString(KEY_PURCHASE_TOKEN, token)
+            ?.putString(KEY_PURCHASE_BASE_PLAN, choice?.basePlanId ?: BASE_PLAN_ID)
+            ?.putString(KEY_PURCHASE_OFFER, choice?.offerId)
+            ?.apply()
+        val ctx = appContext ?: return
+        val trial = choice?.trial ?: return
+        TrialReminder.schedule(
+            ctx,
+            OfferCatalog.trialEnd(Instant.ofEpochMilli(purchaseTimeMillis), trial, ZoneId.systemDefault()),
+            OfferCatalog.firstCharge(choice).formattedPrice,
+        )
+    }
+
+    private fun obfuscatedAccountId(): String {
+        prefs?.getString(KEY_ACCOUNT_ID, null)?.let { return it }
+        val id = sha256Hex(UUID.randomUUID().toString())
+        prefs?.edit()?.putString(KEY_ACCOUNT_ID, id)?.apply()
+        return id
     }
 
     private const val TAG = "PremiumStore"
@@ -193,6 +279,7 @@ sealed class PremiumPurchaseResult {
     object Success : PremiumPurchaseResult()
     object Pending : PremiumPurchaseResult()
     object UserCancelled : PremiumPurchaseResult()
+    object OfferChanged : PremiumPurchaseResult()
     data class Error(val message: String) : PremiumPurchaseResult()
 }
 
@@ -206,6 +293,7 @@ data class PurchaseSnapshot(
     val state: Int,
     val acknowledged: Boolean,
     val token: String = "",
+    val autoRenewing: Boolean = true,
 )
 
 /** Mirrors `Purchase.PurchaseState` constants so the gating logic stays decoupled. */
@@ -238,4 +326,18 @@ object PremiumGating {
                 it.state == PurchaseStateCode.PURCHASED &&
                 !it.acknowledged
         }
+
+    /** True iff an active [PremiumStore.PRODUCT_ID] subscription is still set to auto-renew. */
+    fun willRenew(purchases: List<PurchaseSnapshot>): Boolean =
+        purchases.any {
+            PremiumStore.PRODUCT_ID in it.productIds &&
+                it.state == PurchaseStateCode.PURCHASED &&
+                it.autoRenewing
+        }
 }
+
+/** Lower-case hex SHA-256 of [text] (64 characters). */
+internal fun sha256Hex(text: String): String =
+    MessageDigest.getInstance("SHA-256")
+        .digest(text.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
