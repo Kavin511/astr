@@ -1,7 +1,7 @@
 # Pushya Privacy Policy
 
-**Effective date:** 2 November 2026
-**Version:** 1.1
+**Effective date:** 3 November 2026
+**Version:** 1.2
 **Data fiduciary:** Dev Studio Works
 **Contact / Grievance Officer:** kavinalmighty@gmail.com
 
@@ -67,9 +67,13 @@ external servers.
 - **Firebase Authentication** (Google LLC) — if you sign in, your phone number is processed to send
   and verify a one-time password, and an account identifier is created.
 - **Firebase Analytics and Crashlytics** (Google LLC) — only after you consent, we collect app
-  interaction events, device model, OS version and crash diagnostics. These never include your
-  birth details.
-- **Firebase Remote Config** — the app downloads configuration values; no personal data is sent.
+  interaction events (including Google Play purchase events), device model, OS version and crash
+  diagnostics. These never include your birth details. You can switch this off any time in
+  **Settings**.
+- **Firebase Remote Config, Installations and App Check** (Google LLC) — only after you consent,
+  the app fetches configuration values. To do so Google receives a per-install identifier, device and
+  app version details and your approximate location (country). App Check uses Google Play Integrity
+  to confirm requests come from the genuine app.
 
 Google's processing is governed by the [Firebase Privacy and Security
 information](https://firebase.google.com/support/privacy) and [Google's Privacy
@@ -121,7 +125,7 @@ account and associated data within 30 days and confirm by email. See
 
 You have the right to information about and access to your data, to correction and erasure, to
 grievance redressal, to nominate another person to exercise your rights, and to withdraw consent at
-any time. Withdrawing consent stops analytics collection; core astrology features keep working
+any time: turn off usage and crash reports in **Settings**. Core astrology features keep working
 on-device.
 
 **Grievance Officer / Data Protection Contact**
