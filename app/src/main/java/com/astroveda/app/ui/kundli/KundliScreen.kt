@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -42,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +70,7 @@ import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 import com.astroveda.app.ui.chart.ChartGlyphText
 import com.astroveda.app.ui.chart.VedicChart
+import com.astroveda.app.ui.kundli.pdf.KundliPdfSheet
 import com.astroveda.app.ui.reports.ReportDetailScreen
 import java.time.Instant
 import java.time.ZoneId
@@ -108,6 +112,7 @@ fun KundliScreen(
     val chart = viewModel.chart
     var showForm by remember { mutableStateOf(chart == null) }
     var openReading by remember { mutableStateOf<ReadingTopic?>(null) }
+    var showPdf by rememberSaveable { mutableStateOf(false) }
 
     // A prediction was tapped — hand off to the full reading detail (which owns
     // its own generation, caching, audio and share), then return here on back.
@@ -147,10 +152,23 @@ fun KundliScreen(
 
         if (chart != null && !showForm) {
             // -- Result: basics hero + tabbed detail ------------------------
-            TextButton(onClick = { showForm = true }) {
-                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(s.editBirthDetails, style = scriptSafe(MaterialTheme.typography.labelLarge))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TextButton(onClick = { showForm = true }) {
+                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(s.editBirthDetails, style = scriptSafe(MaterialTheme.typography.labelLarge))
+                }
+                TextButton(onClick = { showPdf = true }) {
+                    Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(k.downloadPdf, style = scriptSafe(MaterialTheme.typography.labelLarge))
+                }
+            }
+            if (showPdf) {
+                KundliPdfSheet(chart = chart, onDismiss = { showPdf = false })
             }
             BasicsCard(chart)
             KundliTabs(chart, onOpenReading = { topic -> openReading = topic })
