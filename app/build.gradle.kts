@@ -32,8 +32,8 @@ android {
         applicationId = "com.devstudioworks.pushya"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.1"
+        versionCode = 5
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -77,9 +77,9 @@ android {
 
     lint {
       // This app is a ComponentActivity + Compose app with no Fragments, so the
-      // Fragment-version check false-fires on Activity.registerForActivityResult
-      // (used for the notification-permission request in MainActivity) and
-      // fatally blocks assembleRelease. Safe to disable.
+      // Fragment-version check false-fires on activity-result launchers (used
+      // for the notification-permission request, notif/NotificationPermission.kt)
+      // and fatally blocks assembleRelease. Safe to disable.
       disable += "InvalidFragmentVersionForActivityResult"
     }
 

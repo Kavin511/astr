@@ -2,15 +2,18 @@ package com.astroveda.app
 
 import android.app.Application
 import android.content.pm.ApplicationInfo
+import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.FirebaseServices
+import com.astroveda.app.data.PanchangSettings
 import com.astroveda.app.data.PremiumGating
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ProfileStore
 import com.astroveda.app.data.ReminderSettings
+import com.astroveda.app.data.RevealStore
 import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.Wallet
 import com.astroveda.app.notif.DailyReminder
@@ -30,6 +33,9 @@ class AstrApp : Application() {
         PremiumStore.init(this)  // restore cached isPremium; query Play in background
         StreakStore.init(this)   // restore the daily-reading streak
         ReminderSettings.init(this) // restore daily-reminder on/off + time
+        RevealStore.init(this)      // restore whether the cosmic-profile reveal was shown
+        PanchangSettings.init(this) // restore the Today Panchang city override
+        Analytics.init(this)        // consent-gated funnel events
         AuthManager.init()       // attach the Firebase auth-state listener
         installAppCheck()
         // Analytics/Crashlytics/Remote Config/Firestore — collection gated on

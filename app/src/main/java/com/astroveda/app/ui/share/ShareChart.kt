@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 /**
  * A branded, screenshot-ready card of the user's birth chart — the kundli
  * diagram plus lagna/moon basics — and a bottom sheet that shares it as a PNG.
- * Reuses the capture/share plumbing in [saveCardBitmap] / [shareImage].
+ * Reuses the capture/share plumbing in [saveBitmapToCache] / [shareImage].
  */
 @Composable
 fun ChartShareCard(
@@ -151,7 +151,7 @@ fun ChartShareSheet(
                         runCatching {
                             val bitmap = graphicsLayer.toImageBitmap().asAndroidBitmap()
                             val uri = withContext(Dispatchers.IO) {
-                                saveCardBitmap(context, bitmap, "pushya_kundli.png")
+                                saveBitmapToCache(context, bitmap, "pushya_kundli.png")
                             }
                             shareImage(context, uri, "My Kundli")
                         }

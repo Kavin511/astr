@@ -199,7 +199,7 @@ fun BirthEntry(
             }
 
             // -- Place of birth -----------------------------------------------
-            CityPicker(state)
+            CityPickerField(selected = state.city, onSelect = { state.city = it })
         }
     }
 
@@ -367,16 +367,28 @@ private fun formatTime12(t: LocalTime): String =
 // City picker — debounced search over the bundled India atlas
 // ---------------------------------------------------------------------------
 
+/**
+ * City search field over the bundled India atlas. Emits the text field (which
+ * takes [modifier]) followed by its result list, so place it in a Column.
+ * [onSelect] receives the picked [City], or null as soon as the user edits or
+ * clears the text.
+ */
 @Composable
-private fun CityPicker(state: BirthEntryState) {
-    var query by remember { mutableStateOf(state.city?.label ?: "") }
+fun CityPickerField(
+    selected: City?,
+    onSelect: (City?) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String = com.astroveda.app.ui.strings().placeOfBirth,
+) {
+    var query by remember { mutableStateOf(selected?.label ?: "") }
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(selected) { selected?.let { query = it.label } }
 
     // Debounce: only hit the atlas after the user pauses typing, and never while
     // a city is already chosen. Runs off the main thread via Cities.search.
-    LaunchedEffect(query, state.city) {
-        if (state.city != null || query.isBlank() || query.length < 2) {
+    LaunchedEffect(query, selected) {
+        if (selected != null || query.isBlank() || query.length < 2) {
             results = emptyList()
             searching = false
             return@LaunchedEffect
@@ -391,8 +403,8 @@ private fun CityPicker(state: BirthEntryState) {
 
     OutlinedTextField(
         value = query,
-        onValueChange = { query = it; state.city = null },
-        label = { Text(com.astroveda.app.ui.strings().placeOfBirth) },
+        onValueChange = { query = it; onSelect(null) },
+        label = { Text(label) },
         placeholder = { Text("City, town or village") },
         singleLine = true,
         leadingIcon = {
@@ -400,20 +412,20 @@ private fun CityPicker(state: BirthEntryState) {
         },
         trailingIcon = {
             when {
-                state.city != null -> Icon(
+                selected != null -> Icon(
                     Icons.Filled.Check,
                     contentDescription = "Selected",
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                query.isNotBlank() -> TextButton(onClick = { query = ""; state.city = null }) {
+                query.isNotBlank() -> TextButton(onClick = { query = ""; onSelect(null) }) {
                     Icon(Icons.Filled.Clear, contentDescription = "Clear")
                 }
             }
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 
-    if (state.city == null && query.length >= 2) {
+    if (selected == null && query.length >= 2) {
         Card(
             modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
             colors = CardDefaults.cardColors(
@@ -430,7 +442,7 @@ private fun CityPicker(state: BirthEntryState) {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
-                                    state.city = c
+                                    onSelect(c)
                                     query = c.label
                                 }
                                 .padding(horizontal = 14.dp, vertical = 10.dp),

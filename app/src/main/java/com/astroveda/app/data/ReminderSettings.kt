@@ -18,6 +18,7 @@ object ReminderSettings {
     private const val KEY_ENABLED = "enabled"
     private const val KEY_HOUR = "hour"
     private const val KEY_MINUTE = "minute"
+    private const val KEY_PERMISSION_ASKED = "permission_asked"
 
     private const val DEFAULT_HOUR = 9
     private const val DEFAULT_MINUTE = 0
@@ -26,6 +27,7 @@ object ReminderSettings {
     private var enabledState by mutableStateOf(true)
     private var hourState by mutableStateOf(DEFAULT_HOUR)
     private var minuteState by mutableStateOf(DEFAULT_MINUTE)
+    private var permissionAskedState by mutableStateOf(false)
 
     /** Whether the daily reminder is on. */
     var enabled: Boolean
@@ -40,6 +42,14 @@ object ReminderSettings {
 
     /** Reminder minute (0..59). */
     val minute: Int get() = minuteState
+
+    /** Whether the POST_NOTIFICATIONS runtime prompt has ever been shown. */
+    var permissionAsked: Boolean
+        get() = permissionAskedState
+        set(value) {
+            permissionAskedState = value
+            prefs?.edit()?.putBoolean(KEY_PERMISSION_ASKED, value)?.apply()
+        }
 
     /** Set the reminder time together (persisted atomically). */
     fun setTime(hour: Int, minute: Int) {
@@ -57,5 +67,6 @@ object ReminderSettings {
         enabledState = p.getBoolean(KEY_ENABLED, true)
         hourState = p.getInt(KEY_HOUR, DEFAULT_HOUR)
         minuteState = p.getInt(KEY_MINUTE, DEFAULT_MINUTE)
+        permissionAskedState = p.getBoolean(KEY_PERMISSION_ASKED, false)
     }
 }

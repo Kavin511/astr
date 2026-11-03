@@ -28,20 +28,21 @@ object AstroSettings {
     /**
      * App/content language. [nativeLabel] is shown in the language picker in its
      * own script; [promptName] tells the AI which language to write readings in.
+     * [code] is the ISO 639-1 code the astrocore phrase packs are keyed by.
      * ENGLISH is the default and needs no instruction.
      */
-    enum class Language(val label: String, val nativeLabel: String, val promptName: String) {
-        ENGLISH("English", "English", "English"),
-        HINDI("Hindi", "हिन्दी", "Hindi"),
-        BENGALI("Bengali", "বাংলা", "Bengali"),
-        TELUGU("Telugu", "తెలుగు", "Telugu"),
-        MARATHI("Marathi", "मराठी", "Marathi"),
-        TAMIL("Tamil", "தமிழ்", "Tamil"),
-        GUJARATI("Gujarati", "ગુજરાતી", "Gujarati"),
-        KANNADA("Kannada", "ಕನ್ನಡ", "Kannada"),
-        MALAYALAM("Malayalam", "മലയാളം", "Malayalam"),
-        PUNJABI("Punjabi", "ਪੰਜਾਬੀ", "Punjabi"),
-        ODIA("Odia", "ଓଡ଼ିଆ", "Odia"),
+    enum class Language(val label: String, val nativeLabel: String, val promptName: String, val code: String) {
+        ENGLISH("English", "English", "English", "en"),
+        HINDI("Hindi", "हिन्दी", "Hindi", "hi"),
+        BENGALI("Bengali", "বাংলা", "Bengali", "bn"),
+        TELUGU("Telugu", "తెలుగు", "Telugu", "te"),
+        MARATHI("Marathi", "मराठी", "Marathi", "mr"),
+        TAMIL("Tamil", "தமிழ்", "Tamil", "ta"),
+        GUJARATI("Gujarati", "ગુજરાતી", "Gujarati", "gu"),
+        KANNADA("Kannada", "ಕನ್ನಡ", "Kannada", "kn"),
+        MALAYALAM("Malayalam", "മലയാളം", "Malayalam", "ml"),
+        PUNJABI("Punjabi", "ਪੰਜਾਬੀ", "Punjabi", "pa"),
+        ODIA("Odia", "ଓଡ଼ିଆ", "Odia", "or"),
     }
 
     private const val PREFS = "astro_settings"

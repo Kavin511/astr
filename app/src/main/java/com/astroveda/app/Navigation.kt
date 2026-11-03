@@ -12,11 +12,13 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +40,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +56,7 @@ import com.astroveda.app.ui.strings
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.data.RevealStore
 import com.astroveda.app.ui.auth.AuthScreen
 import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.home.HomeScreen
@@ -63,13 +67,16 @@ import com.astroveda.app.ui.match.MatchScreen
 import com.astroveda.app.ui.premium.PremiumScreen
 import com.astroveda.app.ui.profile.ProfileScreen
 import com.astroveda.app.ui.reports.ReportsScreen
+import com.astroveda.app.ui.reveal.RevealScreen
 import com.astroveda.app.ui.settings.SettingsScreen
+import com.astroveda.app.ui.today.TodayScreen
 import com.astroveda.app.ui.wallet.WalletScreen
 
 private enum class Tab(
     val selectedIcon: ImageVector,
     val icon: ImageVector,
 ) {
+    TODAY(Icons.Filled.WbSunny, Icons.Outlined.WbSunny),
     HOME(Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
     REPORTS(Icons.Filled.AutoStories, Icons.Outlined.AutoStories),
     MATCH(Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder),
@@ -78,17 +85,17 @@ private enum class Tab(
 }
 
 // While live chat is gated (Features.CHAT_ENABLED=false) the Astrologers tab
-// has no working destination, so it is hidden from the bottom nav and the app
-// starts on Readings instead. Flip CHAT_ENABLED to restore the HOME tab.
+// has no working destination, so it is hidden from the bottom nav. Flip
+// CHAT_ENABLED to restore the HOME tab.
 private val VisibleTabs: List<Tab> =
     if (com.astroveda.app.data.Features.CHAT_ENABLED) Tab.entries
     else Tab.entries.filter { it != Tab.HOME }
 
-private val StartTab: Tab =
-    if (com.astroveda.app.data.Features.CHAT_ENABLED) Tab.HOME else Tab.REPORTS
+private val StartTab: Tab = Tab.TODAY
 
 /** Localized bottom-nav label for [tab]. */
 private fun Tab.label(s: AppStrings): String = when (this) {
+    Tab.TODAY -> s.navToday
     Tab.HOME -> s.navAstrologers
     Tab.REPORTS -> s.navReadings
     Tab.MATCH -> s.navMatch
@@ -96,8 +103,11 @@ private fun Tab.label(s: AppStrings): String = when (this) {
     Tab.PROFILE -> s.navProfile
 }
 
-/** Full-screen sub-destinations reached from Profile / a paywall. */
-private enum class Overlay { AUTH, WALLET, SETTINGS, PREMIUM }
+/**
+ * Full-screen sub-destinations reached from Profile / a paywall, plus the
+ * one-time cosmic-profile REVEAL shown while [RevealStore.pending].
+ */
+private enum class Overlay { AUTH, WALLET, SETTINGS, PREMIUM, REVEAL }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,9 +140,21 @@ fun MainNavigation(
         deepLinkTopic?.let {
             pendingReadingTopic = it
             tab = Tab.REPORTS
-            overlay = null
+            if (overlay != Overlay.REVEAL) overlay = null
             onConsumeDeepLink()
         }
+    }
+
+    // The first saved profile queues the reveal; closing it (Continue or back)
+    // marks it shown and lands on Today.
+    val revealPending by RevealStore.pending.collectAsState()
+    LaunchedEffect(revealPending) {
+        if (revealPending) overlay = Overlay.REVEAL
+    }
+    val closeReveal = {
+        RevealStore.markShown()
+        overlay = null
+        if (pendingReadingTopic == null) tab = Tab.TODAY
     }
 
     // System back off the start tab returns to the start tab. Overlays and
@@ -164,7 +186,7 @@ fun MainNavigation(
             }
         },
         bottomBar = {
-            NavigationBar {
+            if (overlay != Overlay.REVEAL) NavigationBar {
                 VisibleTabs.forEach { t ->
                     val selected = tab == t && overlay == null
                     NavigationBarItem(
@@ -220,6 +242,9 @@ fun MainNavigation(
                     Overlay.PREMIUM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
                         PremiumScreen(onBack = { overlay = null })
                     }
+                    Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, closeReveal) {
+                        RevealScreen(onDone = closeReveal)
+                    }
                     null -> AnimatedContent(
                         targetState = tab,
                         // Material fade-through between tabs (fade + gentle scale).
@@ -231,6 +256,16 @@ fun MainNavigation(
                         label = "tab",
                     ) { t ->
                         when (t) {
+                            Tab.TODAY -> TodayScreen(
+                                onOpenReading = { topic ->
+                                    pendingReadingTopic = topic
+                                    tab = Tab.REPORTS
+                                },
+                                onOpenReadings = { tab = Tab.REPORTS },
+                                onOpenKundli = { tab = Tab.KUNDLI },
+                                onOpenMatch = { tab = Tab.MATCH },
+                                onOpenPremium = { overlay = Overlay.PREMIUM },
+                            )
                             Tab.HOME -> HomeScreen(
                                 onOpenWallet = { overlay = Overlay.WALLET },
                                 onOpenReadings = { topic ->
