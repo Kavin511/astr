@@ -382,7 +382,7 @@ private fun GuestSection(onSignedIn: () -> Unit) {
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Your kundli and chat history are stored only on this device in guest mode.",
+            text = "In guest mode your kundli stays only on this device.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp),
