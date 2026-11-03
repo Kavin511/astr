@@ -6,8 +6,8 @@ main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
 h1{color:var(--accent);font-size:1.9rem}h2{margin-top:2rem;font-size:1.25rem}a{color:var(--accent)}
 table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 hr{border:0;border-top:1px solid var(--line)}</style></head><body><main><h1>Pushya Privacy Policy</h1>
-<p><strong>Effective date:</strong> 3 November 2026
-<strong>Version:</strong> 1.2
+<p><strong>Effective date:</strong> 4 November 2026
+<strong>Version:</strong> 1.3
 <strong>Data fiduciary:</strong> Dev Studio Works
 <strong>Contact / Grievance Officer:</strong> kavinalmighty@gmail.com</p>
 <hr />
@@ -50,6 +50,11 @@ understood this policy. You may withdraw consent at any time (see Sections 6 and
 <td>Localising the chart to the correct time zone and position</td>
 </tr>
 <tr>
+<td>Panchang city</td>
+<td>Optional, stays on your device</td>
+<td>Showing sunrise, sunset, tithi and the day's timings for the city you pick (it defaults to your birth place)</td>
+</tr>
+<tr>
 <td>Phone number</td>
 <td>Optional (only if you sign in)</td>
 <td>Account sign-in via one-time password (OTP). You can use the app as a guest.</td>
@@ -60,15 +65,30 @@ understood this policy. You may withdraw consent at any time (see Sections 6 and
 <td>Understanding which features are used and fixing crashes</td>
 </tr>
 <tr>
+<td>Approximate location (country, derived by Firebase)</td>
+<td>Only with your consent</td>
+<td>Configuration and aggregate analytics</td>
+</tr>
+<tr>
 <td>Purchase / subscription status</td>
 <td>Only if you subscribe</td>
 <td>Unlocking Pushya Premium</td>
+</tr>
+<tr>
+<td>Support emails</td>
+<td>Only if you email us</td>
+<td>Replying to you and fixing the problem you report</td>
 </tr>
 </tbody>
 </table>
 <p>Payments are processed by <strong>Google Play Billing</strong>; we never receive your card, UPI or bank
 details.</p>
-<p>We do <strong>not</strong> collect government identity numbers, health data, contacts, photos, or location.</p>
+<p>We do <strong>not</strong> collect government identity numbers, health data, contacts or photos. Pushya does not
+request location permission and never reads your device's GPS or network location. The birth place
+and Panchang city you choose from the offline city list stay on your device. The only
+location-related data that leaves your device is an approximate location (country), which Google
+Firebase derives from your IP address when the app contacts Firebase after you consent (see
+Section 4.3).</p>
 <hr />
 <h2>3. How we use your data</h2>
 <table>
@@ -95,6 +115,10 @@ details.</p>
 <td>Unlocking Pushya Premium after a Google Play purchase</td>
 <td>Contract</td>
 </tr>
+<tr>
+<td>Replying to an email you send us</td>
+<td>Consent (you chose to write to us)</td>
+</tr>
 </tbody>
 </table>
 <p>We do <strong>not</strong> use your data for advertising, profiling for resale, or automated decisions with
@@ -102,12 +126,12 @@ legal effects.</p>
 <hr />
 <h2>4. Where your data goes</h2>
 <h3>4.1 On-device storage</h3>
-<p>Your birth details, charts and readings are stored only on your device (Android Jetpack DataStore /
-SharedPreferences). All astrological calculations run on the device. Automatic cloud backup of
-app data is disabled.</p>
+<p>Your birth details, charts, readings and chosen Panchang city are stored only on your device
+(Android Jetpack DataStore / SharedPreferences). All astrological calculations, including the daily
+Panchang, run on the device. Automatic cloud backup of app data is disabled.</p>
 <h3>4.2 Place name lookups</h3>
-<p>City lookups use an offline GeoNames database bundled with the app. No place queries are sent to
-external servers.</p>
+<p>Birth-place and Panchang-city lookups use an offline GeoNames database bundled with the app. No
+place queries are sent to external servers.</p>
 <h3>4.3 Google Firebase</h3>
 <ul>
 <li><strong>Firebase Authentication</strong> (Google LLC) — if you sign in, your phone number is processed to send
@@ -128,11 +152,18 @@ Policy</a>.</p>
 <p>Pushya Premium is a Google Play subscription. Google processes the payment; the app only receives
 a purchase confirmation from Google Play to unlock premium readings. You can cancel any time in
 Google Play → Payments &amp; subscriptions.</p>
-<h3>4.5 AI astrologer chat (coming soon)</h3>
+<h3>4.5 Share images and Kundli PDF</h3>
+<p>Share cards (images of a reading or your chart) and the Kundli PDF are created on your device and
+contain the birth details and readings shown in them. They leave your device only when you choose
+to share or save them, and they go only to the app or place you pick. We never receive them.</p>
+<h3>4.6 Ratings and reviews</h3>
+<p>If Google Play shows its in-app review prompt, your rating and review are sent to and handled by
+Google Play under Google's terms. We only see what Google Play shows to developers.</p>
+<h3>4.7 AI astrologer chat (coming soon)</h3>
 <p>Live AI chat is not yet available. When it launches, your messages and a summary of your chart will
 be sent to Google's Gemini model to generate replies. We will update this policy and ask for your
 consent before that happens.</p>
-<h3>4.6 No advertising</h3>
+<h3>4.8 No advertising</h3>
 <p>We do not include advertising SDKs and we do not sell or share your data with advertisers.</p>
 <hr />
 <h2>5. What we do NOT do</h2>
@@ -167,6 +198,10 @@ consent before that happens.</p>
 <td>Crash reports</td>
 <td>Up to 90 days (Crashlytics default), then deleted</td>
 </tr>
+<tr>
+<td>Support emails</td>
+<td>Up to 12 months after our last reply, then deleted</td>
+</tr>
 </tbody>
 </table>
 <p><strong>Delete your account in the app:</strong> Profile → Delete account. This deletes your sign-in account and
@@ -194,4 +229,10 @@ If you believe a minor has used the app, contact us and we will delete the data.
 will show an updated consent screen in the app and update the version and date above.</p>
 <hr />
 <h2>10. Contact</h2>
-<p>Dev Studio Works — <strong>kavinalmighty@gmail.com</strong></p></main></body></html>
+<p>Dev Studio Works — <strong>kavinalmighty@gmail.com</strong></p>
+<p>You can also write to us from the app: <strong>Profile → Help &amp; feedback</strong> opens your email app with a
+message addressed to us. The message includes a short block of app and device details (app
+version, device model, Android version, app language and whether Pushya Premium is active) to help
+us fix problems; you can edit or delete it before sending. It never includes your account ID or
+birth details. If you email us, we receive your email address, your message and anything you
+attach. We use them only to reply to you and fix the problem, and keep them for up to 12 months.</p></main></body></html>
