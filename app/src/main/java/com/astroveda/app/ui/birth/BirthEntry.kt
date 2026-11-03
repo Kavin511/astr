@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.birth
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,19 +44,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.astroveda.core.BirthInput
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.City
+import com.astroveda.app.ui.l10n.AppFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 
 /**
  * Hoisted state for a [BirthEntry] form.
@@ -124,9 +126,6 @@ fun rememberBirthEntryState(
     BirthEntryState().apply { seed?.let { seedFrom(it, cityLabel) } }
 }
 
-private val dateFormat: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
-
 @Composable
 fun BirthEntry(
     state: BirthEntryState,
@@ -136,6 +135,9 @@ fun BirthEntry(
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
     val s = com.astroveda.app.ui.strings()
+    val t = BirthText.current()
+    val lang = AstroSettings.language
+    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
 
     Card(modifier = modifier.fillMaxWidth()) {
         Column(
@@ -155,7 +157,7 @@ fun BirthEntry(
             // -- Date of birth ------------------------------------------------
             PickerField(
                 label = s.dateOfBirth,
-                value = state.date?.format(dateFormat),
+                value = state.date?.let { AppFormat.date(it, lang) },
                 placeholder = s.selectDate,
                 leadingIcon = Icons.Filled.CalendarMonth,
                 onClick = { showDatePicker = true },
@@ -165,8 +167,8 @@ fun BirthEntry(
             PickerField(
                 label = s.timeOfBirth,
                 value = when {
-                    state.timeUnknown -> "Time unknown (using noon)"
-                    else -> state.time?.let { formatTime12(it) }
+                    state.timeUnknown -> t.timeUnknownValue
+                    else -> state.time?.let { AppFormat.time(it, is24Hour, lang) }
                 },
                 placeholder = s.selectTime,
                 leadingIcon = Icons.Filled.Schedule,
@@ -190,9 +192,7 @@ fun BirthEntry(
             }
             if (state.timeUnknown) {
                 Text(
-                    "We'll use noon. Your Moon sign, nakshatra and life predictions " +
-                        "stay accurate — only the ascendant and house details become " +
-                        "approximate.",
+                    t.noonNote,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -213,6 +213,7 @@ fun BirthEntry(
     if (showTimePicker) {
         BirthTimePickerDialog(
             initial = state.time,
+            is24Hour = is24Hour,
             onDismiss = { showTimePicker = false },
             onConfirm = { state.time = it; state.timeUnknown = false; showTimePicker = false },
         )
@@ -283,6 +284,7 @@ private fun BirthDatePickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (LocalDate) -> Unit,
 ) {
+    val s = com.astroveda.app.ui.strings()
     val todayMillis = remember { LocalDate.now().toEpochDay() * 86_400_000L }
     val pickerState = rememberDatePickerState(
         initialSelectedDateMillis = initial?.let { it.toEpochDay() * 86_400_000L },
@@ -305,29 +307,31 @@ private fun BirthDatePickerDialog(
                     }
                 },
                 enabled = pickerState.selectedDateMillis != null,
-            ) { Text("OK") }
+            ) { Text(s.ok) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel) } },
     ) {
         DatePicker(state = pickerState, colors = DatePickerDefaults.colors())
     }
 }
 
 // ---------------------------------------------------------------------------
-// Time picker (12-hour with AM/PM — matches how most users think of birth time)
+// Time picker
 // ---------------------------------------------------------------------------
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthTimePickerDialog(
     initial: LocalTime?,
+    is24Hour: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (LocalTime) -> Unit,
 ) {
+    val s = com.astroveda.app.ui.strings()
     val pickerState = rememberTimePickerState(
         initialHour = initial?.hour ?: 12,
         initialMinute = initial?.minute ?: 0,
-        is24Hour = false,
+        is24Hour = is24Hour,
     )
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -341,7 +345,7 @@ private fun BirthTimePickerDialog(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
-                    "Time of birth",
+                    s.timeOfBirth,
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -350,18 +354,15 @@ private fun BirthTimePickerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onDismiss) { Text("Cancel") }
+                    TextButton(onClick = onDismiss) { Text(s.cancel) }
                     TextButton(
                         onClick = { onConfirm(LocalTime.of(pickerState.hour, pickerState.minute)) },
-                    ) { Text("OK") }
+                    ) { Text(s.ok) }
                 }
             }
         }
     }
 }
-
-private fun formatTime12(t: LocalTime): String =
-    t.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
 
 // ---------------------------------------------------------------------------
 // City picker — debounced search over the bundled India atlas
@@ -383,6 +384,7 @@ fun CityPickerField(
     var query by remember { mutableStateOf(selected?.label ?: "") }
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
+    val t = BirthText.current()
     LaunchedEffect(selected) { selected?.let { query = it.label } }
 
     // Debounce: only hit the atlas after the user pauses typing, and never while
@@ -405,7 +407,7 @@ fun CityPickerField(
         value = query,
         onValueChange = { query = it; onSelect(null) },
         label = { Text(label) },
-        placeholder = { Text("City, town or village") },
+        placeholder = { Text(t.cityPlaceholder) },
         singleLine = true,
         leadingIcon = {
             Icon(Icons.Filled.LocationOn, contentDescription = null)
@@ -414,11 +416,11 @@ fun CityPickerField(
             when {
                 selected != null -> Icon(
                     Icons.Filled.Check,
-                    contentDescription = "Selected",
+                    contentDescription = t.selected,
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 query.isNotBlank() -> TextButton(onClick = { query = ""; onSelect(null) }) {
-                    Icon(Icons.Filled.Clear, contentDescription = "Clear")
+                    Icon(Icons.Filled.Clear, contentDescription = t.clear)
                 }
             }
         },
@@ -434,8 +436,8 @@ fun CityPickerField(
             shape = RoundedCornerShape(8.dp),
         ) {
             when {
-                searching -> ResultHint("Searching…")
-                results.isEmpty() -> ResultHint("No matching place found. Try a nearby larger town.")
+                searching -> ResultHint(t.searching)
+                results.isEmpty() -> ResultHint(t.noPlace)
                 else -> Column {
                     results.forEach { c ->
                         Column(

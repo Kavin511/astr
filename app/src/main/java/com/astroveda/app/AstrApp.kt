@@ -16,6 +16,7 @@ import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.data.RevealStore
 import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.Wallet
+import com.astroveda.app.feedback.ReviewPrompt
 import com.astroveda.app.notif.DailyReminder
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
@@ -36,6 +37,7 @@ class AstrApp : Application() {
         RevealStore.init(this)      // restore whether the cosmic-profile reveal was shown
         PanchangSettings.init(this) // restore the Today Panchang city override
         Analytics.init(this)        // consent-gated funnel events
+        ReviewPrompt.init(this)     // Play in-app review after a reading, when eligible
         AuthManager.init()       // attach the Firebase auth-state listener
         installAppCheck()
         // Analytics/Crashlytics/Remote Config/Firestore — collection gated on
