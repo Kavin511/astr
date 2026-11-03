@@ -94,3 +94,13 @@ Android app (needed for Phone Auth / reCAPTCHA). Added via the Firebase MCP.
    `firebase.json`, `.firebaserc` (project `astroveda-a9403`), and locked-down
    `firestore.rules` (each user may touch only `/users/{uid}`) are in the repo
    root. Rules deploy fails until the database exists.
+
+## Phone sign-in test account (Pushya, project astroveda-a9403)
+
+Firebase Auth → Sign-in method → Phone is **enabled** (Spark plan: 10 real SMS/day).
+Fictional test number (no SMS is sent; Firebase accepts the fixed code):
+
+- Phone: `+91 99999 12345`
+- Code: `246810`
+
+Use it for QA and as the Play Console "Sign-in details" reviewer credential.
