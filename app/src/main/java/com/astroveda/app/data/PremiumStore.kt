@@ -145,7 +145,10 @@ object PremiumStore {
                         is PremiumBillingSession.FlowOutcome.Error -> PremiumPurchaseResult.Error(result.message)
                     }
                 }
-            }.getOrElse { PremiumPurchaseResult.Error(it.message ?: "Payment failed.") }
+            }.getOrElse {
+                Log.w(TAG, "subscribe failed: ${it.message}")
+                PremiumPurchaseResult.Error(UserFacingErrors.PAYMENT_FAILED)
+            }
         }
     }
 

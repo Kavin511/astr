@@ -19,6 +19,7 @@ import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.PurchaseSnapshot
+import com.astroveda.app.data.UserFacingErrors
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
@@ -151,7 +152,10 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> FlowOutcome.UserCancelled
             BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> FlowOutcome.AlreadyOwned
-            else -> FlowOutcome.Error(result.debugMessage.ifBlank { "Payment failed (code ${result.responseCode})." })
+            else -> {
+                Log.w("PremiumBilling", "purchase flow failed: code=${result.responseCode} ${result.debugMessage}")
+                FlowOutcome.Error(UserFacingErrors.billing(result.responseCode))
+            }
         }
 
     private companion object {
