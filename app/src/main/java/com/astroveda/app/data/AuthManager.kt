@@ -341,29 +341,10 @@ object AuthManager {
     }
 
     private fun friendlyPhoneError(e: com.google.firebase.FirebaseException): String =
-        when {
-            e.message?.contains("TOO_SHORT", ignoreCase = true) == true ->
-                "Phone number is too short. Include the full 10-digit number."
-            e.message?.contains("TOO_LONG", ignoreCase = true) == true ->
-                "Phone number is too long. Use your 10-digit mobile number."
-            e.message?.contains("INVALID_PHONE_NUMBER", ignoreCase = true) == true ->
-                "Invalid phone number. Please check and try again."
-            e.message?.contains("QUOTA_EXCEEDED", ignoreCase = true) == true ->
-                "SMS quota exceeded. Please try again later."
-            e.message?.contains("not enabled", ignoreCase = true) == true ||
-                e.message?.contains("CONFIGURATION_NOT_FOUND", ignoreCase = true) == true ->
-                "Phone sign-in isn't enabled yet. Use 'Continue as guest' for now."
-            else -> e.message ?: "Verification failed. Please try again."
-        }
+        UserFacingErrors.auth(e.message, fallback = UserFacingErrors.VERIFICATION_FAILED)
 
     private fun friendlyGenericError(t: Throwable): String =
-        when {
-            t.message?.contains("not initialized", ignoreCase = true) == true ->
-                "Firebase isn't configured yet. Use 'Continue as guest' for now."
-            t.message?.contains("network", ignoreCase = true) == true ->
-                "Network error. Check your connection and try again."
-            else -> t.message ?: "Something went wrong. Please try again."
-        }
+        UserFacingErrors.auth(t.message)
 }
 
 /**
