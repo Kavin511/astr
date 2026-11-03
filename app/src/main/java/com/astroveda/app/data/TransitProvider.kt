@@ -2,6 +2,7 @@ package com.astroveda.app.data
 
 import com.astroveda.core.BirthInput
 import com.astroveda.core.VedicInterpreter
+import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -16,20 +17,25 @@ import java.time.ZonedDateTime
  */
 object TransitProvider {
 
-    fun current(): VedicInterpreter.TransitContext {
-        val now = ZonedDateTime.now(ZoneId.of("Asia/Kolkata"))
+    fun current(now: Instant = Instant.now()): VedicInterpreter.TransitContext {
+        val at = ZonedDateTime.ofInstant(now, ZoneId.of("Asia/Kolkata"))
         val birth = BirthInput(
-            year = now.year, month = now.monthValue, day = now.dayOfMonth,
-            hour = now.hour, minute = now.minute, second = 0,
+            year = at.year, month = at.monthValue, day = at.dayOfMonth,
+            hour = at.hour, minute = at.minute, second = 0,
             tz = "Asia/Kolkata", lat = 0.0, lon = 0.0, name = "transit",
         )
         val chart = Astro.engine(AstroSettings.chartConfig()).computeChart(birth)
-        fun signOf(name: String) = chart.planets.firstOrNull { it.name == name }?.signIndex ?: 0
+        fun signOrNull(name: String) = chart.planets.firstOrNull { it.name == name }?.signIndex
+        fun signOf(name: String) = signOrNull(name) ?: 0
         return VedicInterpreter.TransitContext(
             saturnSignIndex = signOf("Saturn"),
             jupiterSignIndex = signOf("Jupiter"),
             sunSignIndex = signOf("Sun"),
             moonSignIndex = signOf("Moon"),
+            marsSignIndex = signOrNull("Mars"),
+            mercurySignIndex = signOrNull("Mercury"),
+            venusSignIndex = signOrNull("Venus"),
+            rahuSignIndex = signOrNull("Rahu"),
         )
     }
 }
