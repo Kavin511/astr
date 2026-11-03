@@ -200,10 +200,9 @@ object AuthManager {
      *  - The [FirebaseAuth.AuthStateListener] wired in [init] will null out
      *    [user] once the delete completes; [user] is also cleared eagerly here.
      *
-     * On [FirebaseAuthRecentLoginRequiredException] the caller must re-authenticate
-     * the user (a fresh phone OTP flow via [startPhoneVerification]) and retry.
-     * The returned [Result] wraps this exception with a user-facing message so
-     * the UI can prompt for re-auth.
+     * On [FirebaseAuthRecentLoginRequiredException] the returned [Result]
+     * carries a [ReauthRequired] marker so the UI can run a fresh phone-OTP
+     * flow via [startPhoneVerification] + [reauthenticateWithOtp] and retry.
      *
      * Guest / not-signed-in case returns success with a no-op — there is nothing
      * server-side to delete, but local data is still wiped for safety.
@@ -247,13 +246,7 @@ object AuthManager {
             onFailure = { e ->
                 if (e is FirebaseAuthRecentLoginRequiredException) {
                     Log.w(TAG, "account deletion requires recent sign-in", e)
-                    Result.failure(
-                        IllegalStateException(
-                            "For your security, please sign in again and then " +
-                                "retry account deletion.",
-                            e,
-                        )
-                    )
+                    Result.failure(ReauthRequired(currentUser.phoneNumber))
                 } else {
                     Log.e(TAG, "account deletion failed", e)
                     Result.failure(
@@ -262,6 +255,42 @@ object AuthManager {
                 }
             },
         )
+    }
+
+    /**
+     * Confirm the OTP from a re-auth [startPhoneVerification] call and refresh
+     * the signed-in session so a subsequent [deleteAccount] no longer trips
+     * [FirebaseAuthRecentLoginRequiredException].
+     *
+     * The user is left signed in on success — the caller is expected to invoke
+     * [deleteAccount] immediately after.
+     */
+    fun reauthenticateWithOtp(
+        verificationId: String,
+        code: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        val current = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
+        if (current == null) {
+            onError("You're signed out — sign in again to continue.")
+            return
+        }
+        runCatching {
+            val credential = PhoneAuthProvider.getCredential(verificationId, code.trim())
+            current.reauthenticate(credential)
+                .addOnSuccessListener {
+                    Log.i(TAG, "reauthenticate success — uid=${current.uid}")
+                    onSuccess()
+                }
+                .addOnFailureListener { e ->
+                    Log.e(TAG, "reauthenticate failed", e)
+                    onError(friendlyGenericError(e))
+                }
+        }.onFailure { t ->
+            Log.e(TAG, "reauthenticate setup failed", t)
+            onError(friendlyGenericError(t))
+        }
     }
 
     /**
@@ -336,3 +365,10 @@ object AuthManager {
             else -> t.message ?: "Something went wrong. Please try again."
         }
 }
+
+/**
+ * Thrown by [AuthManager.deleteAccount] when Firebase requires a recent sign-in.
+ * Carries the signed-in [phoneNumber] (if any) so the UI can pre-fill the OTP
+ * re-verification flow without asking the user to retype it.
+ */
+class ReauthRequired(val phoneNumber: String?) : Exception("Recent sign-in required.")
