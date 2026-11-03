@@ -76,12 +76,8 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
         return result.purchasesList.map { it.toSnapshot() }
     }
 
-    /** Every offer Play returns for this user, or null when Play could not answer. */
-    suspend fun queryOffers(): List<OfferSnapshot>? {
-        val result = client.queryProductDetails(productQuery())
-        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) return null
-        return result.productDetailsList?.firstOrNull()?.offerSnapshots().orEmpty()
-    }
+    /** Every offer Play returns for this user, or null when Play did not describe the product. */
+    suspend fun queryOffers(): List<OfferSnapshot>? = queryProduct()?.offerSnapshots()
 
     /**
      * Launches the purchase of [choice], or of the `monthly` base plan when
@@ -140,13 +136,7 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
     // --- helpers --------------------------------------------------------------
 
     private suspend fun queryProduct(): ProductDetails? {
-        val result = client.queryProductDetails(productQuery())
-        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) return null
-        return result.productDetailsList?.firstOrNull()
-    }
-
-    private fun productQuery(): QueryProductDetailsParams =
-        QueryProductDetailsParams.newBuilder()
+        val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
                 listOf(
                     QueryProductDetailsParams.Product.newBuilder()
@@ -156,6 +146,10 @@ internal class PremiumBillingSession(private val context: Context) : Closeable {
                 )
             )
             .build()
+        val result = client.queryProductDetails(params)
+        if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) return null
+        return result.productDetailsList?.firstOrNull()
+    }
 
     private fun mapFlowOutcome(result: BillingResult, purchases: List<Purchase>?): FlowOutcome =
         when (result.responseCode) {
@@ -198,6 +192,7 @@ private fun Purchase.toSnapshot(): PurchaseSnapshot =
         acknowledged = isAcknowledged,
         token = purchaseToken,
         autoRenewing = isAutoRenewing,
+        purchaseTimeMillis = purchaseTime,
     )
 
 private fun ProductDetails.offerSnapshots(): List<OfferSnapshot> =

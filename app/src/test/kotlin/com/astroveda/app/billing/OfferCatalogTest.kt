@@ -251,6 +251,16 @@ class OfferCatalogTest {
     }
 
     @Test
+    fun relaunchIgnoresPriceFormattingDrift() {
+        val chosen = OfferCatalog.planOptions(listOf(yearly, yearlyTrial)).first()
+        val reformatted = yearlyTrial.copy(
+            offerToken = "fresh-token",
+            phases = listOf(free("P7D"), recurring(999_000_000L, "₹999.00", "P1Y")),
+        )
+        assertEquals("fresh-token", OfferCatalog.relaunchOffer(listOf(yearly, reformatted), chosen)?.offerToken)
+    }
+
+    @Test
     fun relaunchOfBasePlanIgnoresANewlyEligibleTrial() {
         val chosen = OfferCatalog.planOptions(listOf(yearly)).single()
         assertEquals("fixture-yearly", OfferCatalog.relaunchOffer(listOf(yearly, yearlyTrial), chosen)?.offerToken)

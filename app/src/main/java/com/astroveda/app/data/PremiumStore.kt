@@ -28,6 +28,7 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
 import java.time.Instant
+import java.time.Period
 import java.time.ZoneId
 import java.util.UUID
 
@@ -55,6 +56,10 @@ object PremiumStore {
     private const val KEY_PURCHASE_TOKEN = "purchase_token"
     private const val KEY_PURCHASE_BASE_PLAN = "purchase_base_plan_id"
     private const val KEY_PURCHASE_OFFER = "purchase_offer_id"
+    private const val KEY_PENDING_BASE_PLAN = "pending_base_plan_id"
+    private const val KEY_PENDING_OFFER = "pending_offer_id"
+    private const val KEY_PENDING_TRIAL = "pending_trial"
+    private const val KEY_PENDING_FIRST_CHARGE = "pending_first_charge"
 
     private val json = Json { ignoreUnknownKeys = true }
     private val offerListSerializer = ListSerializer(OfferSnapshot.serializer())
@@ -131,6 +136,7 @@ object PremiumStore {
                     persistPremium(premium)
                     val unack = PremiumGating.needsAcknowledgement(purchases)
                     unack.forEach { snap ->
+                        completePending(snap)
                         session.acknowledge(snap.token)
                     }
                     session.queryOffers()?.let(::setOffers)
@@ -152,7 +158,7 @@ object PremiumStore {
      */
     suspend fun subscribe(activity: Activity, choice: PlanOption?): PremiumPurchaseResult {
         if (debuggable) {
-            recordPurchase("debug", choice, System.currentTimeMillis())
+            recordPurchase("debug", chosen(choice), System.currentTimeMillis())
             setPlayPremium(true)
             persistPremium(true)
             return PremiumPurchaseResult.Success
@@ -166,13 +172,16 @@ object PremiumStore {
                     val result = session.launchSubscriptionFlow(activity, choice, obfuscatedAccountId())
                     when (result) {
                         is PremiumBillingSession.FlowOutcome.Purchased -> {
-                            recordPurchase(result.token, choice, result.purchaseTimeMillis)
+                            recordPurchase(result.token, chosen(choice), result.purchaseTimeMillis)
                             session.acknowledge(result.token)
                             setPlayPremium(true)
                             persistPremium(true)
                             PremiumPurchaseResult.Success
                         }
-                        is PremiumBillingSession.FlowOutcome.Pending -> PremiumPurchaseResult.Pending
+                        is PremiumBillingSession.FlowOutcome.Pending -> {
+                            rememberPending(chosen(choice))
+                            PremiumPurchaseResult.Pending
+                        }
                         is PremiumBillingSession.FlowOutcome.AlreadyOwned -> {
                             val purchases = session.querySubscriptions()
                                 ?: return@use PremiumPurchaseResult.Error(t.playUnreachable)
@@ -180,6 +189,7 @@ object PremiumStore {
                                 setPlayPremium(true)
                                 persistPremium(true)
                                 PremiumGating.needsAcknowledgement(purchases).forEach {
+                                    completePending(it)
                                     session.acknowledge(it.token)
                                 }
                                 PremiumPurchaseResult.Success
@@ -244,19 +254,52 @@ object PremiumStore {
             ?.let { runCatching { json.decodeFromString(offerListSerializer, it) }.getOrNull() }
             .orEmpty()
 
-    private fun recordPurchase(token: String, choice: PlanOption?, purchaseTimeMillis: Long) {
+    private fun chosen(choice: PlanOption?): ChosenPlan = ChosenPlan(
+        basePlanId = choice?.basePlanId ?: BASE_PLAN_ID,
+        offerId = choice?.offerId,
+        trial = choice?.trial,
+        firstCharge = choice?.let { OfferCatalog.firstCharge(it).formattedPrice },
+    )
+
+    private fun recordPurchase(token: String, plan: ChosenPlan, purchaseTimeMillis: Long) {
         prefs?.edit()
             ?.putString(KEY_PURCHASE_TOKEN, token)
-            ?.putString(KEY_PURCHASE_BASE_PLAN, choice?.basePlanId ?: BASE_PLAN_ID)
-            ?.putString(KEY_PURCHASE_OFFER, choice?.offerId)
+            ?.putString(KEY_PURCHASE_BASE_PLAN, plan.basePlanId)
+            ?.putString(KEY_PURCHASE_OFFER, plan.offerId)
+            ?.remove(KEY_PENDING_BASE_PLAN)
+            ?.remove(KEY_PENDING_OFFER)
+            ?.remove(KEY_PENDING_TRIAL)
+            ?.remove(KEY_PENDING_FIRST_CHARGE)
             ?.apply()
         val ctx = appContext ?: return
-        val trial = choice?.trial ?: return
+        val trial = plan.trial ?: return
+        val firstCharge = plan.firstCharge ?: return
         TrialReminder.schedule(
             ctx,
             OfferCatalog.trialEnd(Instant.ofEpochMilli(purchaseTimeMillis), trial, ZoneId.systemDefault()),
-            OfferCatalog.firstCharge(choice).formattedPrice,
+            firstCharge,
         )
+    }
+
+    private fun rememberPending(plan: ChosenPlan) {
+        prefs?.edit()
+            ?.putString(KEY_PENDING_BASE_PLAN, plan.basePlanId)
+            ?.putString(KEY_PENDING_OFFER, plan.offerId)
+            ?.putString(KEY_PENDING_TRIAL, plan.trial?.toString())
+            ?.putString(KEY_PENDING_FIRST_CHARGE, plan.firstCharge)
+            ?.apply()
+    }
+
+    private fun completePending(purchase: PurchaseSnapshot) {
+        val p = prefs ?: return
+        val basePlanId = p.getString(KEY_PENDING_BASE_PLAN, null) ?: return
+        val plan = ChosenPlan(
+            basePlanId = basePlanId,
+            offerId = p.getString(KEY_PENDING_OFFER, null),
+            trial = p.getString(KEY_PENDING_TRIAL, null)?.let { runCatching { Period.parse(it) }.getOrNull() },
+            firstCharge = p.getString(KEY_PENDING_FIRST_CHARGE, null),
+        )
+        recordPurchase(purchase.token, plan, purchase.purchaseTimeMillis)
     }
 
     private fun obfuscatedAccountId(): String {
@@ -268,6 +311,14 @@ object PremiumStore {
 
     private const val TAG = "PremiumStore"
 }
+
+/** What was bought: saved at purchase, or held while a payment is pending. */
+private data class ChosenPlan(
+    val basePlanId: String,
+    val offerId: String?,
+    val trial: Period?,
+    val firstCharge: String?,
+)
 
 sealed class RefreshResult {
     data class Updated(val premium: Boolean) : RefreshResult()
@@ -294,6 +345,7 @@ data class PurchaseSnapshot(
     val acknowledged: Boolean,
     val token: String = "",
     val autoRenewing: Boolean = true,
+    val purchaseTimeMillis: Long = 0L,
 )
 
 /** Mirrors `Purchase.PurchaseState` constants so the gating logic stays decoupled. */
