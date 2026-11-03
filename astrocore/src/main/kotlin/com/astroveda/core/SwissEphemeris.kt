@@ -22,6 +22,9 @@ import java.time.ZonedDateTime
  * ====================================================================
  *
  * The default (no-arg) constructor keeps the exact golden-validated setup.
+ *
+ * [SwissEph] keeps mutable calculation state, so every call into it runs under
+ * one process-wide lock ([locked]); instances are safe to share across threads.
  */
 class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeris {
 
@@ -55,16 +58,16 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
         return SweDate.getJulDay(utc.year, utc.monthValue, utc.dayOfMonth, hourDecimal, SweDate.SE_GREG_CAL)
     }
 
-    override fun ayanamsa(jdUt: Double): Double = swe.swe_get_ayanamsa_ut(jdUt)
+    override fun ayanamsa(jdUt: Double): Double = locked { swe_get_ayanamsa_ut(jdUt) }
 
     override fun ascendantSidereal(jdUt: Double, lat: Double, lon: Double): Double {
         // 37 = documented max cusp array size (Gauquelin sectors); this port
         // indexes past 13 even for simpler systems, so allocate the safe max.
         val cusps = DoubleArray(37)
         val ascmc = DoubleArray(10)
-        val rc = swe.swe_houses(
-            jdUt, SweConst.SEFLG_SIDEREAL, lat, lon, houseCode, cusps, ascmc,
-        )
+        val rc = locked {
+            swe_houses(jdUt, SweConst.SEFLG_SIDEREAL, lat, lon, houseCode, cusps, ascmc)
+        }
         require(rc >= 0) { "swe_houses failed for jd=$jdUt lat=$lat lon=$lon" }
         return ascmc[SweConst.SE_ASC]  // SE_ASC == 0
     }
@@ -72,12 +75,16 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
     override fun bodySidereal(jdUt: Double, body: Body): BodyPosition {
         val xx = DoubleArray(6)
         val serr = StringBuffer()
-        val rc = swe.swe_calc_ut(jdUt, ipl(body), calcFlags, xx, serr)
+        val rc = locked { swe_calc_ut(jdUt, ipl(body), calcFlags, xx, serr) }
         require(rc >= 0) { "swe_calc_ut failed for ${body.displayName}: $serr" }
         return BodyPosition(longitude = xx[0], speed = xx[3])
     }
 
+    private inline fun <T> locked(block: SwissEph.() -> T): T = synchronized(LOCK) { swe.block() }
+
     private companion object {
+        val LOCK = Any()
+
         fun sidMode(a: Ayanamsa): Int = when (a) {
             Ayanamsa.LAHIRI -> SweConst.SE_SIDM_LAHIRI
             Ayanamsa.RAMAN -> SweConst.SE_SIDM_RAMAN
