@@ -2,6 +2,7 @@ package com.astroveda.app.ui.kundli
 
 import com.astroveda.app.data.AstroSettings.Language
 import com.astroveda.app.ui.chart.ChartGlyphText
+import com.astroveda.app.ui.kundli.pdf.KundliPdfText
 import com.astroveda.app.ui.l10n.L10nAssert
 import com.astroveda.core.Ayanamsa
 import com.astroveda.core.LuckyRules
@@ -11,12 +12,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The Kundli screen and chart glyph tables are complete and usable in all 11 languages. */
+/** The Kundli screen, chart glyph and PDF tables are complete and usable in all 11 languages. */
 class KundliStringsCompletenessTest {
 
     @Test
     fun everyKundliTableIsTranslatedInEveryLanguage() {
-        L10nAssert.assertComplete(KundliText, ChartGlyphText)
+        L10nAssert.assertComplete(KundliText, KundliPdfText, ChartGlyphText)
     }
 
     @Test
