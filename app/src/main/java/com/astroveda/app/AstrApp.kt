@@ -33,9 +33,18 @@ class AstrApp : Application() {
         AuthManager.init()       // attach the Firebase auth-state listener
         installAppCheck()
         // Analytics/Crashlytics/Remote Config/Firestore — collection gated on
-        // consent. Re-apply collection the instant the user grants consent.
-        FirebaseServices.init(this, ConsentStore.hasConsented)
-        ConsentStore.onConsentChanged = { granted -> FirebaseServices.applyConsent(granted) }
+        // consent, with a separate Settings opt-out. Remote Config fetch is
+        // deferred until first-run consent so no network traffic goes out
+        // before the user has agreed to the privacy terms.
+        FirebaseServices.init(
+            context = this,
+            consentGranted = ConsentStore.hasConsented,
+            analyticsEnabled = ConsentStore.analyticsEnabled,
+        )
+        ConsentStore.onConsentChanged = { analyticsOn ->
+            FirebaseServices.applyConsent(analyticsOn)
+            if (ConsentStore.hasConsented) FirebaseServices.ensureRemoteConfigStarted()
+        }
         val applyPremiumGrant = {
             PremiumStore.setGranted(
                 PremiumGating.isGranted(AuthManager.user?.uid, FirebaseServices.premiumGrantList())
