@@ -122,6 +122,9 @@ dependencies {
   // Daily-horoscope reminder scheduling (survives reboot; no server / FCM needed)
   implementation(libs.androidx.work.runtime.ktx)
 
+  // Play in-app review prompt (feedback/ReviewPrompt.kt)
+  implementation(libs.play.review.ktx)
+
   // Android 12+ branded splash screen (backport to older versions)
   implementation(libs.androidx.core.splashscreen)
 

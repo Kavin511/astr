@@ -57,14 +57,14 @@ fun LanguageSwitchButton(tint: Color = LocalContentColor.current) {
     // backed by mutableStateOf, any change (including one made inside the sheet)
     // will trigger recomposition and update nativeLabel automatically.
     val currentLanguage = AstroSettings.language
+    val description = LanguageText.current().switchDescription.replace("{language}", currentLanguage.nativeLabel)
 
     IconButton(
         onClick = { showSheet = true },
         modifier = Modifier.semantics {
             // Provide a descriptive label for TalkBack; the visual icon alone
             // is insufficient for screen-reader users.
-            contentDescription =
-                "Language: ${currentLanguage.nativeLabel}. Tap to change."
+            contentDescription = description
         },
     ) {
         Row(

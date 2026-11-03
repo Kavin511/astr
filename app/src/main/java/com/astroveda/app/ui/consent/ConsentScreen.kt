@@ -20,14 +20,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.LegalLinks
 import com.astroveda.app.data.ConsentStore
+import com.astroveda.app.ui.settings.SettingsText
+import com.astroveda.app.ui.strings
 
 /**
  * First-run consent screen shown to the user before the main app is accessible.
@@ -53,6 +51,7 @@ fun ConsentScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val t = ConsentText.current()
 
     Column(
         modifier = modifier
@@ -63,61 +62,31 @@ fun ConsentScreen(
     ) {
         // ── Title ──────────────────────────────────────────────────────────────
         Text(
-            text = "Before we begin",
+            text = t.title,
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(
-            text = "A few things you should know about how Pushya works and how we handle your data.",
+            text = t.intro,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         // ── AI companions disclosure ───────────────────────────────────────────
-        DisclosureCard(
-            title = "Pushya's astrologers are AI",
-            body = "Your kundli, readings and predictions are calculated on this device from " +
-                "classical Vedic astrology rules. The astrologer chat (coming soon) uses AI " +
-                "companions powered by Google's Gemini model — not licensed human astrologers, " +
-                "therapists, or counsellors. Everything is offered as reflective guidance, not " +
-                "certainty, and is not a substitute for professional advice.",
-        )
+        DisclosureCard(title = t.howTitle, body = t.howBody)
 
         // ── Data collected ────────────────────────────────────────────────────
-        DisclosureCard(
-            title = "What we collect",
-            body = buildAnnotatedString {
-                append("To compute your Kundli and generate personalised readings, we ask for your ")
-                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) {
-                    append("birth date, birth time, and place of birth.")
-                }
-                append(
-                    " If you sign in, we use your phone number to verify your account.",
-                )
-            }.toString(),
-        )
+        DisclosureCard(title = t.collectTitle, body = t.collectBody)
 
         // ── Where data goes ───────────────────────────────────────────────────
-        DisclosureCard(
-            title = "Where your data goes",
-            body = "Your birth details and readings stay on this device. With your consent we " +
-                "use Google Firebase Analytics and Crashlytics to understand app usage and fix " +
-                "crashes — these never include your birth details. Sign-in uses Firebase " +
-                "Authentication, and purchases are handled by Google Play. We do not sell your " +
-                "data or share it with advertising networks.",
-        )
+        DisclosureCard(title = t.whereTitle, body = t.whereBody)
 
         // ── Place lookups ─────────────────────────────────────────────────────
-        DisclosureCard(
-            title = "City searches stay on-device",
-            body = "Place name and city lookups use an offline database bundled with the app. " +
-                "No location queries are sent to external servers.",
-        )
+        DisclosureCard(title = t.placesTitle, body = t.placesBody)
 
         // ── Privacy policy link ───────────────────────────────────────────────
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
-            text = "See our Privacy Policy for full details, your rights under India's DPDP Act, " +
-                "and how to request deletion of your data.",
+            text = t.policyNote,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -127,7 +96,7 @@ fun ConsentScreen(
                 context.startActivity(intent)
             },
         ) {
-            Text("Read Privacy Policy")
+            Text(t.readPolicy)
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -140,18 +109,20 @@ fun ConsentScreen(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Agree & continue")
+            Text(t.agree)
         }
 
         Text(
-            text = "By continuing you confirm you are 18 years of age or older and agree " +
-                "to the processing of your data as described above.",
+            text = t.ageNote,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Text(
-            text = "You can turn off usage & crash reports any time from Settings → Share usage & crash reports.",
+            text = t.turnOffHint.replace(
+                "{path}",
+                "${strings().settings} → ${SettingsText.current().shareUsageTitle}",
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.match
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,15 +40,17 @@ import com.astroveda.core.GunaMilan
 import com.astroveda.core.KootaResult
 import com.astroveda.core.MangalResult
 import com.astroveda.core.MatchResult
+import com.astroveda.core.phrasesFor
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
+import com.astroveda.app.ui.l10n.AppFormat
 
 class MatchViewModel : ViewModel() {
     var result by mutableStateOf<MatchResult?>(null)
         private set
-    var error by mutableStateOf<String?>(null)
+    var failed by mutableStateOf(false)
         private set
 
     fun match(groom: BirthInput, bride: BirthInput) {
@@ -58,10 +61,11 @@ class MatchViewModel : ViewModel() {
             val g = engine.computeChart(groom)
             val b = engine.computeChart(bride)
             result = GunaMilan.computeMatch(g, b)
-            error = null
+            failed = false
         } catch (e: Exception) {
+            Log.w("MatchViewModel", "match failed", e)
             result = null
-            error = e.message ?: "Failed to compute match"
+            failed = true
         }
     }
 }
@@ -73,6 +77,8 @@ fun MatchScreen(
 ) {
     val groomState = rememberBirthEntryState()
     val brideState = rememberBirthEntryState()
+    val s = com.astroveda.app.ui.strings()
+    val t = MatchText.current()
 
     Column(
         modifier = modifier
@@ -83,9 +89,9 @@ fun MatchScreen(
     ) {
         // Screen header — mirrors HomeScreen tone.
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(com.astroveda.app.ui.strings().matchTitle, style = MaterialTheme.typography.headlineMedium)
+            Text(s.matchTitle, style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Ashtakoota Guna Milan · Mangal Dosha check",
+                t.subtitle,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -95,12 +101,12 @@ fun MatchScreen(
         // so we only add a section label for grouping and let the two cards
         // stack with the parent's 16.dp arrangement.
         Text(
-            "Birth details",
+            s.birthDetails,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        BirthEntry(state = groomState, title = "Groom")
-        BirthEntry(state = brideState, title = "Bride")
+        BirthEntry(state = groomState, title = t.groom)
+        BirthEntry(state = brideState, title = t.bride)
 
         val groom = groomState.toBirthInput()
         val bride = brideState.toBirthInput()
@@ -116,13 +122,13 @@ fun MatchScreen(
             ),
         ) {
             Text(
-                "Check Compatibility",
+                t.checkCompatibility,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
         }
 
-        viewModel.error?.let { message ->
+        if (viewModel.failed) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -131,19 +137,19 @@ fun MatchScreen(
                 ),
             ) {
                 Text(
-                    text = message,
+                    text = t.matchFailed,
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
 
-        viewModel.result?.let { ResultCard(it) }
+        viewModel.result?.let { ResultCard(it, t) }
     }
 }
 
 @Composable
-private fun ResultCard(m: MatchResult) {
+private fun ResultCard(m: MatchResult, t: MatchStrings) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -152,15 +158,15 @@ private fun ResultCard(m: MatchResult) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ScoreHeadline(total = m.total, maximum = m.maximum, verdict = m.verdict)
+            ScoreHeadline(total = m.total, maximum = m.maximum, verdict = t.bands.getValue(m.band), t = t)
 
             HorizontalDivider()
 
-            KootaBreakdown(kootas = m.kootas)
+            KootaBreakdown(kootas = m.kootas, t = t)
 
             HorizontalDivider()
 
-            MangalSection(mangal = m.mangal)
+            MangalSection(mangal = m.mangal, t = t)
         }
     }
 }
@@ -171,18 +177,18 @@ private fun ResultCard(m: MatchResult) {
  * headline sits a linear proportion bar against `surfaceVariant`.
  */
 @Composable
-private fun ScoreHeadline(total: Double, maximum: Double, verdict: String) {
+private fun ScoreHeadline(total: Double, maximum: Double, verdict: String, t: MatchStrings) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = "%.1f".format(total),
+                text = AppFormat.decimal(total, 1),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "/ ${"%.0f".format(maximum)} gunas",
+                text = t.outOf.replace("{max}", AppFormat.decimal(maximum, 0)),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 4.dp),
@@ -227,28 +233,35 @@ private fun ScoreBar(total: Double, maximum: Double) {
  * the score is bolded to anchor scanning down the middle column.
  */
 @Composable
-private fun KootaBreakdown(kootas: List<KootaResult>) {
+private fun KootaBreakdown(kootas: List<KootaResult>, t: MatchStrings) {
+    val phrases = phrasesFor(AstroSettings.language.code)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Ashtakoota breakdown",
+            t.breakdown,
             style = MaterialTheme.typography.titleMedium,
         )
 
-        KootaHeaderRow()
+        KootaHeaderRow(t)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-        kootas.forEach { k -> KootaRow(k) }
+        kootas.forEach { k ->
+            KootaRow(
+                name = MatchDisplay.kootaName(k, t),
+                score = "${AppFormat.decimal(k.score, 1)}/${AppFormat.decimal(k.max, 0)}",
+                detail = MatchDisplay.detail(k.facts, t, phrases),
+            )
+        }
     }
 }
 
 @Composable
-private fun KootaHeaderRow() {
+private fun KootaHeaderRow(t: MatchStrings) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "Koota",
+            t.colKoota,
             modifier = Modifier.weight(1.4f),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -256,7 +269,7 @@ private fun KootaHeaderRow() {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            "Score",
+            t.colScore,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,7 +278,7 @@ private fun KootaHeaderRow() {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            "Detail",
+            t.colDetail,
             modifier = Modifier.weight(2.2f),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -275,20 +288,20 @@ private fun KootaHeaderRow() {
 }
 
 @Composable
-private fun KootaRow(k: KootaResult) {
+private fun KootaRow(name: String, score: String, detail: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Top,
     ) {
         Text(
-            k.name,
+            name,
             modifier = Modifier.weight(1.4f),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            "${"%.1f".format(k.score)}/${"%.0f".format(k.max)}",
+            score,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
@@ -296,7 +309,7 @@ private fun KootaRow(k: KootaResult) {
         )
         Spacer(Modifier.width(12.dp))
         Text(
-            k.detail,
+            detail,
             modifier = Modifier.weight(2.2f),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -310,23 +323,25 @@ private fun KootaRow(k: KootaResult) {
  * closes out the section.
  */
 @Composable
-private fun MangalSection(mangal: MangalResult) {
+private fun MangalSection(mangal: MangalResult, t: MatchStrings) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Mangal Dosha", style = MaterialTheme.typography.titleMedium)
+        Text(t.mangalDosha, style = MaterialTheme.typography.titleMedium)
 
         MangalRow(
-            who = "Groom",
+            who = t.groom,
             manglik = mangal.groomManglik,
             marsHouse = mangal.groomMarsHouse,
+            t = t,
         )
         MangalRow(
-            who = "Bride",
+            who = t.bride,
             manglik = mangal.brideManglik,
             marsHouse = mangal.brideMarsHouse,
+            t = t,
         )
 
         Text(
-            mangal.verdict,
+            MatchDisplay.mangalVerdict(mangal, t),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -334,7 +349,7 @@ private fun MangalSection(mangal: MangalResult) {
 }
 
 @Composable
-private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int) {
+private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int, t: MatchStrings) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -347,13 +362,13 @@ private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int) {
         )
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = if (manglik) "Manglik" else "Not manglik",
+                text = if (manglik) t.manglik else t.notManglik,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Mars in house $marsHouse",
+                text = t.marsInHouse.replace("{house}", marsHouse.toString()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
