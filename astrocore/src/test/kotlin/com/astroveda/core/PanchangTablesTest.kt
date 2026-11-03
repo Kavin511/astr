@@ -46,8 +46,12 @@ class PanchangTablesTest {
             event: RiseSet,
             mode: RiseSetMode,
         ): Double? {
-            if (body != Body.SUN) return null
-            val offset = if (event == RiseSet.RISE) 0.5 / 24 else 12.5 / 24
+            val offset = when {
+                body == Body.SUN && event == RiseSet.RISE -> 0.5 / 24
+                body == Body.SUN -> 12.5 / 24
+                body == Body.MOON && event == RiseSet.RISE -> 15.5 / 24
+                else -> return null
+            }
             val t = floor(jdUtFrom - 0.5) + 0.5 + offset
             return if (t < jdUtFrom) t + 1.0 else t
         }
@@ -91,7 +95,7 @@ class PanchangTablesTest {
                 assertAbout("Abhijit $date", ist(date, "11:36"), p.abhijit!!.start)
                 assertAbout("Abhijit end $date", ist(date, "12:24"), p.abhijit!!.end)
             }
-            assertNull(p.moonrise)
+            assertAbout("moonrise $date", ist(date, "21:00"), p.moonrise)
             assertNull(p.moonset)
         }
     }
@@ -146,12 +150,32 @@ class PanchangTablesTest {
 
     @Test
     fun vriddhiTithiIsObservedOnItsFirstDayOnly() {
-        val eph = sky(100.0, 120.5, 11.0)
+        val eph = sky(100.0, 120.9, 11.0)
         assertEquals(listOf(10), PanchangEngine.compute(eph, DAY, place).tithis.map { it.index })
         assertEquals(listOf(10, 11), PanchangEngine.compute(eph, DAY.plusDays(1), place).tithis.map { it.index })
         assertEquals(
             listOf(ObservanceDay(DAY, Observance.EKADASHI, tithi = 10)),
             PanchangEngine.observances(eph, DAY, 2, place),
+        )
+    }
+
+    @Test
+    fun ekadashiNeedsAnArunodayaFreeOfDashami() {
+        val eph = sky(100.0, 120.5, 11.0)
+        assertEquals(listOf(10), PanchangEngine.compute(eph, DAY, place).tithis.map { it.index })
+        assertEquals(
+            listOf(ObservanceDay(DAY.plusDays(1), Observance.EKADASHI, tithi = 10)),
+            PanchangEngine.observances(eph, DAY, 2, place),
+        )
+    }
+
+    @Test
+    fun pradoshFollowsTheTithiAtDusk() {
+        val eph = sky(100.0, 141.0, 12.0)
+        assertEquals(listOf(11, 12), PanchangEngine.compute(eph, DAY, place).tithis.map { it.index })
+        assertEquals(
+            listOf(ObservanceDay(DAY, Observance.PRADOSH, tithi = 12)),
+            PanchangEngine.observances(eph, DAY, 1, place),
         )
     }
 

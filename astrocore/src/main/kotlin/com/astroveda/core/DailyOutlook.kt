@@ -39,14 +39,21 @@ data class DayScore(
 
 data class Hora(val lord: String, val window: TimeWindow)
 
-/** Today's lucky colour (ruled by [colourPlanet]), number (ruled by [numberPlanet]) and hora. */
+/**
+ * Today's lucky colour (ruled by [colourPlanet]) and number (ruled by
+ * [numberPlanet]), plus [horas]: the lagna lord's horas of the day that
+ * touch no Rahu kaal, Yamaganda or Gulika, in order.
+ */
 data class DailyLucky(
     val colourKey: String,
     val colourPlanet: String,
     val number: Int,
     val numberPlanet: String,
-    val hora: Hora?,
-)
+    val horas: List<Hora>,
+) {
+    /** The first lucky hora not yet over at [t]. */
+    fun horaAfter(t: Instant): Hora? = horas.firstOrNull { t.isBefore(it.window.end) }
+}
 
 /**
  * A personal outlook for one Panchang day. [segments] start at sunrise and
@@ -192,7 +199,7 @@ object DailyOutlook {
         return DayOutlook(LuckyRules.varaLord(panchang.vara), segments, lucky(natal, panchang))
     }
 
-    /** Lucky colour, number and hora for [natal] on the day of [panchang]. */
+    /** Lucky colour, number and horas for [natal] on the day of [panchang]. */
     fun lucky(natal: Chart, panchang: Panchang): DailyLucky {
         val varaLord = LuckyRules.varaLord(panchang.vara)
         val moonSignLord = ChartInsights.signLord(natal.planet("Moon").signIndex)
@@ -201,13 +208,12 @@ object DailyOutlook {
             if (PlanetRelations.relation(moonSignLord, varaLord) == Relation.ENEMY) lagnaLord else varaLord
         val numberPlanet = AstroConstants.NAKSHATRA_LORDS[panchang.nakshatras.first().index % 9]
         val avoid = listOf(panchang.rahuKaal, panchang.yamaganda, panchang.gulika)
-        val hora = horas(panchang).firstOrNull { h -> h.lord == lagnaLord && avoid.none { it.overlaps(h.window) } }
         return DailyLucky(
             colourKey = LuckyRules.colourKey(colourPlanet),
             colourPlanet = colourPlanet,
             number = LuckyRules.number(numberPlanet),
             numberPlanet = numberPlanet,
-            hora = hora,
+            horas = horas(panchang).filter { h -> h.lord == lagnaLord && avoid.none { it.overlaps(h.window) } },
         )
     }
 

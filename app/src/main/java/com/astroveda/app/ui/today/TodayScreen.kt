@@ -180,6 +180,7 @@ private fun TodayContent(
             ?: TodayState.Loading,
         date, city, chart, config, attempt,
     ) {
+        value = TodayRepository.cached(date, city, chart, config)?.let { TodayState.Ready(it) } ?: TodayState.Loading
         value = try {
             TodayState.Ready(TodayRepository.load(date, city, chart, config))
         } catch (e: CancellationException) {
@@ -199,7 +200,7 @@ private fun TodayContent(
             DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord) { onOpenReading(ReadingTopic.TODAY) }
             PanchangCard(t, s.data.panchang, city, fmt, phrases)
             TimingsCard(t, s.data.panchang, now, fmt)
-            LuckyCard(t, s.data.outlook.lucky, fmt, phrases, lang.code)
+            LuckyCard(t, s.data.outlook.lucky, now, fmt, phrases, lang.code)
             ObservancesCard(t, s.data.observances, date, locale)
         }
     }
@@ -490,7 +491,14 @@ private fun TimingRow(
 }
 
 @Composable
-private fun LuckyCard(t: TodayStrings, lucky: DailyLucky, fmt: TimeFormat, phrases: Phrases, langCode: String) {
+private fun LuckyCard(
+    t: TodayStrings,
+    lucky: DailyLucky,
+    now: Instant,
+    fmt: TimeFormat,
+    phrases: Phrases,
+    langCode: String,
+) {
     SectionCard(t.luckyTitle) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -511,7 +519,7 @@ private fun LuckyCard(t: TodayStrings, lucky: DailyLucky, fmt: TimeFormat, phras
                 Text(lucky.number.toString(), style = MaterialTheme.typography.titleLarge)
             }
         }
-        lucky.hora?.let { hora ->
+        lucky.horaAfter(now)?.let { hora ->
             LabelValue(
                 t.luckyHora,
                 "${t.horaOf.fill("planet" to phrases.planet(hora.lord))} · ${fmt.range(hora.window)}",
@@ -525,7 +533,10 @@ private fun ObservancesCard(t: TodayStrings, observances: List<ObservanceDay>, t
     val dayFormat = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMM", locale) }
     SectionCard(t.upcomingTitle) {
         if (observances.isEmpty()) {
-            Text(t.noObservances, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                t.noObservances.fill("days" to TodayRepository.OBSERVANCE_DAYS.toString()),
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
         observances.forEach { o ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

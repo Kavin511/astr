@@ -16,8 +16,11 @@ Conventions (Drik-style):
   - Timings   : Rahu kaal / Yamaganda / Gulika = one eighth of daylight;
                 Abhijit = 8th of 15 day muhurtas (none on Wednesday);
                 Brahma muhurta = 14th of 15 night muhurtas
-  - Observances at the sunrise tithi, a kshaya tithi on the day it occurs,
-    a vriddhi tithi on its first day; Sankranti on the civil day of the Sun's
+  - Observances by the tithi at each vrat's kaal: Ekadashi at arunodaya
+    (sunrise - 96 min), Purnima/Amavasya at sunrise, Pradosh at sunset + 96
+    min, Sankashti Chaturthi at moonrise, Masik Shivaratri at mid-night; a
+    tithi at two kaals counts on the first day, one between two kaals on the
+    civil day of its midpoint; Sankranti on the civil day of the Sun's
     sidereal sign ingress
 
 Run:
@@ -62,14 +65,15 @@ RAHU = [8, 2, 7, 5, 6, 4, 3]
 YAMAGANDA = [5, 4, 3, 2, 1, 7, 6]
 GULIKA = [7, 6, 5, 4, 3, 2, 1]
 
-OBSERVANCE_BY_TITHI = {
-    10: "EKADASHI", 25: "EKADASHI",
-    14: "PURNIMA",
-    29: "AMAVASYA",
-    12: "PRADOSH", 27: "PRADOSH",
-    18: "SANKASHTI_CHATURTHI",
-    28: "MASIK_SHIVARATRI",
-}
+TWO_MUHURTAS = 96.0 / 1440.0
+VRATS = [
+    ("EKADASHI", {10, 25}, lambda t: t["sunrise"] - TWO_MUHURTAS),
+    ("PURNIMA", {14}, lambda t: t["sunrise"]),
+    ("AMAVASYA", {29}, lambda t: t["sunrise"]),
+    ("PRADOSH", {12, 27}, lambda t: t["sunset"] + TWO_MUHURTAS),
+    ("SANKASHTI_CHATURTHI", {18}, lambda t: t["moonrise"]),
+    ("MASIK_SHIVARATRI", {28}, lambda t: (t["sunset"] + t["next_sunrise"]) / 2),
+]
 OBSERVANCE_ORDER = [
     "EKADASHI", "PURNIMA", "AMAVASYA", "PRADOSH",
     "SANKASHTI_CHATURTHI", "MASIK_SHIVARATRI", "SANKRANTI",
@@ -223,34 +227,53 @@ def panchang(d: date, lat: float, lon_: float) -> dict:
     return out
 
 
-def sunrise_tithi(d: date, lat: float, lon_: float) -> int:
-    sunrise = rise_set(local_midnight(d), swe.SUN, lat, lon_, swe.CALC_RISE)
-    return int(elongation(sunrise) // 12.0)
+def civil_date(jd: float) -> date:
+    millis = round((jd - 2440587.5) * 86400000.0)
+    return datetime.fromtimestamp(millis / 1000.0, tz=timezone.utc).astimezone(ZoneInfo(TZ)).date()
+
+
+def day_times(start: date, days: int, lat: float, lon_: float) -> dict:
+    sunrises = {
+        start + timedelta(days=k): rise_set(local_midnight(start + timedelta(days=k)), swe.SUN, lat, lon_, swe.CALC_RISE)
+        for k in range(-1, days + 2)
+    }
+    out = {}
+    for k in range(-1, days + 1):
+        d = start + timedelta(days=k)
+        sunset = rise_set(sunrises[d], swe.SUN, lat, lon_, swe.CALC_SET)
+        _, tret = swe.rise_trans(sunset - 0.25, swe.MOON, swe.CALC_RISE | MOON_RISE_BITS,
+                                 (lon_, lat, 0.0), 0.0, 0.0, swe.FLG_MOSEPH)
+        out[d] = {"sunrise": sunrises[d], "sunset": sunset,
+                  "next_sunrise": sunrises[d + timedelta(days=1)], "moonrise": tret[0]}
+    return out
 
 
 def observances(start: date, days: int, lat: float, lon_: float) -> list:
-    tithi = {
-        start + timedelta(days=k): sunrise_tithi(start + timedelta(days=k), lat, lon_)
-        for k in range(-1, days + 1)
-    }
-    out = []
+    times = day_times(start, days, lat, lon_)
+    end = start + timedelta(days=days)
+    found = []
+    for kind, tithis, kaal in VRATS:
+        at = {d: int(elongation(kaal(t)) // 12.0) for d, t in times.items()}
+        for k in range(days):
+            d = start + timedelta(days=k)
+            t = at[d]
+            if t in tithis and t != at[d - timedelta(days=1)]:
+                found.append((d, kind, t, None))
+            skipped = (t + 1) % 30
+            if skipped in tithis and (at[d + timedelta(days=1)] - t) % 30 == 2:
+                begins = crossing_after(elongation, skipped * 12.0, kaal(times[d]))
+                ends = crossing_after(elongation, ((skipped + 1) % 30) * 12.0, begins)
+                day = civil_date((begins + ends) / 2.0)
+                if day < end:
+                    found.append((day, kind, skipped, None))
     for k in range(days):
         d = start + timedelta(days=k)
-        found = []
-        t = tithi[d]
-        if t != tithi[d - timedelta(days=1)] and t in OBSERVANCE_BY_TITHI:
-            found.append((OBSERVANCE_BY_TITHI[t], t, None))
-        if (tithi[d + timedelta(days=1)] - t) % 30 == 2:
-            skipped = (t + 1) % 30
-            if skipped in OBSERVANCE_BY_TITHI:
-                found.append((OBSERVANCE_BY_TITHI[skipped], skipped, None))
         sign_today = int(lon(local_midnight(d), swe.SUN) // 30.0)
         sign_next = int(lon(local_midnight(d + timedelta(days=1)), swe.SUN) // 30.0)
         if sign_today != sign_next:
-            found.append(("SANKRANTI", None, sign_next))
-        for kind, t_index, sign in sorted(found, key=lambda f: OBSERVANCE_ORDER.index(f[0])):
-            out.append({"date": d.isoformat(), "kind": kind, "tithi": t_index, "sign": sign})
-    return out
+            found.append((d, "SANKRANTI", None, sign_next))
+    found.sort(key=lambda f: (f[0], OBSERVANCE_ORDER.index(f[1])))
+    return [{"date": d.isoformat(), "kind": kind, "tithi": t, "sign": sign} for d, kind, t, sign in found]
 
 
 def main() -> None:
