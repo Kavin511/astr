@@ -76,6 +76,7 @@ import com.astroveda.app.data.RefreshResult
 import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.notif.NotificationPermission
 import com.astroveda.app.notif.rememberNotificationPermissionRequester
+import com.astroveda.app.notif.trialReminderDelay
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -100,13 +101,14 @@ fun PremiumScreen(
     val selected = plans.firstOrNull { it.basePlanId == selectedPlanId } ?: OfferCatalog.defaultChoice(plans)
     var busy by remember { mutableStateOf(false) }
 
-    val trialEndDate = selected?.trial?.let { trial ->
-        val zone = ZoneId.systemDefault()
-        PremiumCopy.formatDate(OfferCatalog.trialEnd(Instant.now(), trial, zone).atZone(zone).toLocalDate(), locale)
-    }.orEmpty()
+    val zone = ZoneId.systemDefault()
+    val now = Instant.now()
+    val trialEnd = selected?.trial?.let { OfferCatalog.trialEnd(now, it, zone) }
+    val trialEndDate = trialEnd?.let { PremiumCopy.formatDate(it.atZone(zone).toLocalDate(), locale) }.orEmpty()
     val canAskNotifications =
         NotificationPermission.needsRuntimePermission(context) && !ReminderSettings.permissionAsked
-    val canRemind = canAskNotifications || NotificationManagerCompat.from(context).areNotificationsEnabled()
+    val canRemind = trialEnd != null && trialReminderDelay(now, trialEnd) != null &&
+        (canAskNotifications || NotificationManagerCompat.from(context).areNotificationsEnabled())
     val requestNotifications = rememberNotificationPermissionRequester(onResult = {})
 
     LaunchedEffect(Unit) {
@@ -157,7 +159,7 @@ fun PremiumScreen(
                             selected?.let { PremiumCopy.terms(it, trialEndDate, t) } ?: t.termsMonthly,
                             style = MaterialTheme.typography.bodyMedium.script(),
                         )
-                        if (selected?.trial != null && canRemind) {
+                        if (canRemind) {
                             Text(
                                 t.trialReminderNote,
                                 style = MaterialTheme.typography.bodySmall.script(),
@@ -187,7 +189,9 @@ fun PremiumScreen(
                                         "trial" to (choice?.trial != null),
                                     ),
                                 )
-                                if (result is PremiumPurchaseResult.Success && choice?.trial != null && canAskNotifications) {
+                                val bought = result is PremiumPurchaseResult.Success ||
+                                    result is PremiumPurchaseResult.Pending
+                                if (bought && choice?.trial != null && canAskNotifications) {
                                     requestNotifications()
                                 }
                                 snackbar.showSnackbar(result.toUserMessage(t))

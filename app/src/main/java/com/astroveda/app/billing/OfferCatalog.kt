@@ -40,7 +40,7 @@ data class PlanOption(
     val intro: PhaseSnapshot?,
 )
 
-/** Mirrors `ProductDetails.RecurrenceMode` so the catalog stays decoupled from the SDK. */
+/** Mirrors `ProductDetails.RecurrenceMode`. */
 object RecurrenceModeCode {
     const val INFINITE_RECURRING = 1
     const val FINITE_RECURRING = 2
@@ -101,7 +101,7 @@ object OfferCatalog {
                     .mapNotNull { o -> trialOf(o)?.let { o to approxDays(it) } }
                     .maxByOrNull { it.second }?.first
                     ?: offersOfPlan.firstOrNull { introOf(it) != null }
-                chosen?.let(::optionOf)?.takeIf { it.period == baseOption.period } ?: baseOption
+                chosen?.let(::optionOf) ?: baseOption
             }
             .sortedBy { it.period != PlanPeriod.YEARLY }
 
@@ -111,13 +111,13 @@ object OfferCatalog {
 
     /**
      * The fresh offer to launch for [chosen], or null when Play no longer
-     * returns it on exactly the terms the user was shown (trial, intro or
-     * price changed), in which case the purchase must not go ahead.
+     * returns it on the terms the user was shown (trial, intro, price or
+     * period changed), in which case the purchase must not go ahead.
      */
     fun relaunchOffer(fresh: List<OfferSnapshot>, chosen: PlanOption): OfferSnapshot? =
         fresh
             .firstOrNull { it.basePlanId == chosen.basePlanId && it.offerId == chosen.offerId }
-            ?.takeIf { optionOf(it)?.copy(offerToken = chosen.offerToken) == chosen }
+            ?.takeIf { optionOf(it)?.let(::termsOf) == termsOf(chosen) }
 
     /** Recurring price per month, in micros (a yearly price divided by 12). */
     fun monthlyEquivalentMicros(p: PlanOption): Long = when (p.period) {
@@ -155,6 +155,12 @@ object OfferCatalog {
             intro = introOf(o),
         )
     }
+
+    private fun termsOf(p: PlanOption): PlanOption = p.copy(
+        offerToken = "",
+        recurring = p.recurring.copy(formattedPrice = ""),
+        intro = p.intro?.copy(formattedPrice = ""),
+    )
 
     private fun usable(o: OfferSnapshot): Boolean =
         !o.isInstallment &&
