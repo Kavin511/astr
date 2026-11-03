@@ -63,6 +63,7 @@ fun NorthIndianChart(
     val surface = MaterialTheme.colorScheme.surface
 
     val textMeasurer = rememberTextMeasurer()
+    val glyphs = ChartGlyphText.current()
 
     // House -> list of abbreviated planet strings (with retrograde marker).
     val planetsByHouse = remember(chart) {
@@ -206,6 +207,7 @@ fun NorthIndianChart(
                     planetStyle = planetTextStyle,
                     isLagna = (house == 1),
                     lagnaStyle = lagnaLabelStyle,
+                    glyphs = glyphs,
                 )
             }
         }
@@ -222,9 +224,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHouseContent(
     planetStyle: TextStyle,
     isLagna: Boolean,
     lagnaStyle: TextStyle,
+    glyphs: ChartGlyphs,
 ) {
     // Layout: rashi numeral on top, then one planet per line beneath it.
-    // Everything is centered around `center`. If House 1, a small "La" tag
+    // Everything is centered around `center`. If House 1, a small lagna tag
     // is drawn above the rashi to indicate the lagna.
     val rashiLayout = textMeasurer.measure(
         text = buildAnnotatedString { append(rashi.toString()) },
@@ -232,11 +235,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHouseContent(
     )
 
     val planetLayouts = planets.map { placement ->
-        val abbrev = planetAbbrev(placement.name)
+        val abbrev = glyphs.planet(placement.name)
         val text = buildAnnotatedString {
             append(abbrev)
             if (placement.retrograde) {
-                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" (R)") }
+                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(" ${glyphs.retro}") }
             }
         }
         textMeasurer.measure(text = text, style = planetStyle)
@@ -244,7 +247,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHouseContent(
 
     val lagnaLayout = if (isLagna) {
         textMeasurer.measure(
-            text = buildAnnotatedString { append("La") },
+            text = buildAnnotatedString { append(glyphs.lagna) },
             style = lagnaStyle,
         )
     } else null
@@ -279,26 +282,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHouseContent(
             topLeft = Offset(center.x - layout.size.width / 2f, cursorY),
         )
         cursorY += layout.size.height + gap
-    }
-}
-
-/**
- * Two-letter graha abbreviations used in printed North-Indian charts.
- * Matches Sanskrit and English name variants produced by the astro engine.
- */
-private fun planetAbbrev(name: String): String {
-    val n = name.trim().lowercase()
-    return when {
-        n.startsWith("su") || n.contains("surya") || n.contains("ravi") -> "Su"
-        n.startsWith("mo") || n.contains("chandra") || n.contains("soma") -> "Mo"
-        n.startsWith("mar") || n.contains("mangal") || n.contains("kuja") -> "Ma"
-        n.startsWith("me") || n.contains("budha") -> "Me"
-        n.startsWith("ju") || n.contains("guru") || n.contains("brihaspati") -> "Ju"
-        n.startsWith("ve") || n.contains("shukra") -> "Ve"
-        n.startsWith("sa") || n.contains("shani") -> "Sa"
-        n.startsWith("ra") || n.contains("rahu") -> "Ra"
-        n.startsWith("ke") || n.contains("ketu") -> "Ke"
-        else -> name.take(2).replaceFirstChar { it.uppercase() }
     }
 }
 

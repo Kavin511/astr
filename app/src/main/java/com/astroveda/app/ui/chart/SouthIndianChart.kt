@@ -70,6 +70,7 @@ fun SouthIndianChart(
     val surface = MaterialTheme.colorScheme.surface
 
     val textMeasurer = rememberTextMeasurer()
+    val glyphs = ChartGlyphText.current()
 
     // sign index -> list of planets in that sign
     val planetsBySign = remember(chart) {
@@ -178,6 +179,7 @@ fun SouthIndianChart(
                     rashiStyle = rashiStyle,
                     planetStyle = planetStyle,
                     houseNumStyle = houseNumStyle,
+                    glyphs = glyphs,
                 )
             }
 
@@ -214,6 +216,7 @@ private fun DrawScope.drawSouthCellContent(
     rashiStyle: TextStyle,
     planetStyle: TextStyle,
     houseNumStyle: TextStyle,
+    glyphs: ChartGlyphs,
 ) {
     // Layout (top to bottom, centered): sign number | house tag | planets.
     val rashiLayout = textMeasurer.measure(
@@ -221,14 +224,14 @@ private fun DrawScope.drawSouthCellContent(
         style = rashiStyle,
     )
     val houseLayout = textMeasurer.measure(
-        text = buildAnnotatedString { append("H$houseNumber") },
+        text = buildAnnotatedString { append(glyphs.house(houseNumber)) },
         style = houseNumStyle,
     )
     val planetLayouts = planets.map { p ->
         val text = buildAnnotatedString {
-            append(siPlanetAbbrev(p.name))
+            append(glyphs.planet(p.name))
             if (p.retrograde) {
-                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append("(R)") }
+                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(glyphs.retro) }
             }
         }
         textMeasurer.measure(text = text, style = planetStyle)
@@ -261,23 +264,6 @@ private fun DrawScope.drawSouthCellContent(
             topLeft = Offset(center.x - layout.size.width / 2f, cursorY),
         )
         cursorY += layout.size.height + gap
-    }
-}
-
-/** Local copy of the planet abbreviation logic (mirrors NorthIndianChart). */
-private fun siPlanetAbbrev(name: String): String {
-    val n = name.trim().lowercase()
-    return when {
-        n.startsWith("su") || n.contains("surya") || n.contains("ravi")          -> "Su"
-        n.startsWith("mo") || n.contains("chandra") || n.contains("soma")        -> "Mo"
-        n.startsWith("mar") || n.contains("mangal") || n.contains("kuja")        -> "Ma"
-        n.startsWith("me") || n.contains("budha")                                 -> "Me"
-        n.startsWith("ju") || n.contains("guru") || n.contains("brihaspati")     -> "Ju"
-        n.startsWith("ve") || n.contains("shukra")                               -> "Ve"
-        n.startsWith("sa") || n.contains("shani")                                -> "Sa"
-        n.startsWith("ra") || n.contains("rahu")                                 -> "Ra"
-        n.startsWith("ke") || n.contains("ketu")                                 -> "Ke"
-        else -> name.take(2).replaceFirstChar { it.uppercase() }
     }
 }
 
