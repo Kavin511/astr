@@ -41,10 +41,12 @@ object ConsentStore {
     private const val PREFS = "consent"
     private const val KEY_GRANTED = "granted"
     private const val KEY_VERSION = "version"
+    private const val KEY_ANALYTICS = "analytics"
 
     private var prefs: SharedPreferences? = null
 
     private var consentState by mutableStateOf(false)
+    private var analyticsState by mutableStateOf(false)
 
     /**
      * Optional hook fired when consent is granted, wired in `AstrApp` to toggle
@@ -62,6 +64,16 @@ object ConsentStore {
         get() = consentState
 
     /**
+     * Whether the user allows Analytics + Crashlytics collection. Separate from
+     * [hasConsented] (the 18+/data-processing acknowledgement) so a user can
+     * stay in the app while opting out of telemetry. Defaults to the same
+     * value as [hasConsented] on first run so existing consented installs keep
+     * sending metrics unless the user explicitly turns the Settings switch off.
+     */
+    val analyticsEnabled: Boolean
+        get() = analyticsState
+
+    /**
      * Load the persisted consent flag. Call this once in `Application.onCreate`
      * before the first composition. Safe to call multiple times — subsequent
      * calls are no-ops (the prefs reference is already set).
@@ -76,6 +88,10 @@ object ConsentStore {
 
         // Re-prompt the user if the policy has been updated since they last consented.
         consentState = storedGranted && storedVersion >= CONSENT_VERSION
+        // Existing consented installs keep analytics on by default; the toggle
+        // defaults to the current consent state so a fresh install opts in only
+        // after the user accepts the first-run consent.
+        analyticsState = p.getBoolean(KEY_ANALYTICS, consentState)
     }
 
     /**
@@ -86,10 +102,25 @@ object ConsentStore {
      */
     fun grant() {
         consentState = true
+        // First-run consent opts the user into telemetry by default; the
+        // Settings switch is the opt-out.
+        if (prefs?.contains(KEY_ANALYTICS) != true) analyticsState = true
         prefs?.edit()
             ?.putBoolean(KEY_GRANTED, true)
             ?.putInt(KEY_VERSION, CONSENT_VERSION)
+            ?.putBoolean(KEY_ANALYTICS, analyticsState)
             ?.apply()
-        onConsentChanged?.invoke(true)
+        onConsentChanged?.invoke(analyticsState)
+    }
+
+    /**
+     * Toggle Analytics + Crashlytics collection without touching the primary
+     * data-processing consent. Called from the Settings "Share usage & crash
+     * reports" switch. Persists so the choice survives restarts.
+     */
+    fun setAnalyticsEnabled(enabled: Boolean) {
+        analyticsState = enabled
+        prefs?.edit()?.putBoolean(KEY_ANALYTICS, enabled)?.apply()
+        onConsentChanged?.invoke(enabled)
     }
 }
