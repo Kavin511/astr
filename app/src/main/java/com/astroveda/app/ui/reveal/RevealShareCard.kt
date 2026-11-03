@@ -64,6 +64,7 @@ import com.astroveda.app.data.Analytics
 import com.astroveda.app.ui.share.saveBitmapToCache
 import com.astroveda.app.ui.share.shareFile
 import com.astroveda.core.LuckyRules
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,11 +76,7 @@ private const val IMAGE_HEIGHT = 1350
 private val CARD_WIDTH = 360.dp
 private val CARD_HEIGHT = 450.dp
 
-/**
- * The cosmic profile as a 4:5 card (WhatsApp-friendly). Laid out at a fixed
- * 360×450 dp with font scale 1, so the exported image looks the same on
- * every device and text size setting.
- */
+/** The cosmic profile as a 4:5 card, laid out at a fixed 360×450 dp with font scale 1. */
 @Composable
 private fun RevealShareCard(content: RevealContent, t: RevealStrings, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
@@ -246,7 +243,7 @@ internal fun RevealShareSheet(content: RevealContent, t: RevealStrings, onDismis
                     if (sharing) return@Button
                     sharing = true
                     scope.launch {
-                        val shared = runCatching {
+                        val shared = try {
                             val bitmap = layer.toImageBitmap().asAndroidBitmap()
                             val uri = withContext(Dispatchers.IO) {
                                 saveBitmapToCache(context, bitmap, "pushya_cosmic_profile.png")
@@ -255,7 +252,12 @@ internal fun RevealShareSheet(content: RevealContent, t: RevealStrings, onDismis
                                 context, uri, "image/png", t.shareSheetTitle,
                                 "${t.madeWith} ✨\n${t.shareInvite} $PLAY_LINK",
                             )
-                        }.isSuccess
+                            true
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            false
+                        }
                         if (shared) {
                             Analytics.log(Analytics.Event.REVEAL_SHARE)
                             Analytics.log(Analytics.Event.SHARE_CARD, mapOf("kind" to "reveal"))

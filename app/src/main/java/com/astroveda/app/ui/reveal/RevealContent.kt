@@ -80,7 +80,7 @@ data class RevealContent(
                 nakshatraDetail = t.padaLord
                     .replace("{pada}", profile.pada.toString())
                     .replace("{lord}", planet(profile.nakshatraLord)),
-                nakshatraTrait = p.nakshatraTrait[profile.nakshatra].orEmpty(),
+                nakshatraTrait = sentence(p.nakshatraTrait[profile.nakshatra].orEmpty()),
                 lagna = p.signName[profile.lagnaSignIndex],
                 lagnaTrait = sentence(p.signTrait[profile.lagnaSignIndex]),
                 rulingPlanet = planet(profile.rulingPlanet),
