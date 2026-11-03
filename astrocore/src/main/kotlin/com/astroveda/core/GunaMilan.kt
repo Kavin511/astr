@@ -1,5 +1,23 @@
 package com.astroveda.core
 
+/** Vashya (control) group of a Moon sign, in the order [GunaMilan] scores them. */
+enum class Vashya { CHATUSHPADA, MANAV, JALCHAR, VANCHAR, KEETA }
+
+/** Classical band of a Guna Milan total. */
+enum class MatchBand { NOT_RECOMMENDED, AVERAGE, GOOD, EXCELLENT }
+
+/** What each koota compared: the structured form of [KootaResult.detail]. */
+sealed interface KootaFacts {
+    data class Varnas(val groom: Varna, val bride: Varna) : KootaFacts
+    data class Vashyas(val groom: Vashya, val bride: Vashya) : KootaFacts
+    data class Taras(val groomToBrideAuspicious: Boolean, val brideToGroomAuspicious: Boolean) : KootaFacts
+    data class Yonis(val groom: Yoni, val bride: Yoni) : KootaFacts
+    data class Maitri(val groomLord: String, val brideLord: String, val groomView: Relation, val brideView: Relation) : KootaFacts
+    data class Ganas(val groom: Gana, val bride: Gana) : KootaFacts
+    data class Bhakoot(val brideFromGroom: Int, val groomFromBride: Int, val dosha: Boolean) : KootaFacts
+    data class Nadis(val groom: Nadi, val bride: Nadi, val dosha: Boolean) : KootaFacts
+}
+
 /**
  * Guna Milan (Ashtakoot) — 36-point compatibility + Mangal Dosha.
  * Ported verbatim from engine/kundli/matchmaking.py, including the koota tables.
@@ -125,23 +143,28 @@ object GunaMilan {
         val gv = VARNA_BY_SIGN.getValue(groomMoonSign)
         val bv = VARNA_BY_SIGN.getValue(brideMoonSign)
         kootas += KootaResult("Varna", if (gv >= bv) 1.0 else 0.0, 1.0,
-            "groom rank $gv vs bride rank $bv")
+            "groom rank $gv vs bride rank $bv",
+            KootaFacts.Varnas(Varna.entries[gv - 1], Varna.entries[bv - 1]))
 
         // 2. Vashya
         val gg = VASHYA_GROUP_BY_SIGN.getValue(groomMoonSign)
         val bg = VASHYA_GROUP_BY_SIGN.getValue(brideMoonSign)
-        kootas += KootaResult("Vashya", VASHYA_MATRIX[gg][bg], 2.0, "groups $gg/$bg")
+        kootas += KootaResult("Vashya", VASHYA_MATRIX[gg][bg], 2.0, "groups $gg/$bg",
+            KootaFacts.Vashyas(Vashya.entries[gg], Vashya.entries[bg]))
 
         // 3. Tara
-        val tara = (if (taraAuspicious(groomMoonNak, brideMoonNak)) 1.5 else 0.0) +
-            (if (taraAuspicious(brideMoonNak, groomMoonNak)) 1.5 else 0.0)
-        kootas += KootaResult("Tara", tara, 3.0, "nakshatra count both ways")
+        val taraGb = taraAuspicious(groomMoonNak, brideMoonNak)
+        val taraBg = taraAuspicious(brideMoonNak, groomMoonNak)
+        val tara = (if (taraGb) 1.5 else 0.0) + (if (taraBg) 1.5 else 0.0)
+        kootas += KootaResult("Tara", tara, 3.0, "nakshatra count both ways",
+            KootaFacts.Taras(taraGb, taraBg))
 
         // 4. Yoni
         val gy = YONI_BY_NAKSHATRA[groomMoonNak]
         val by = YONI_BY_NAKSHATRA[brideMoonNak]
         kootas += KootaResult("Yoni", yoniScore(gy, by), 4.0,
-            "${YONI_ANIMALS[gy]} / ${YONI_ANIMALS[by]}")
+            "${YONI_ANIMALS[gy]} / ${YONI_ANIMALS[by]}",
+            KootaFacts.Yonis(Yoni.entries[gy], Yoni.entries[by]))
 
         // 5. Graha Maitri
         val gl = SIGN_LORD[groomMoonSign]
@@ -149,20 +172,23 @@ object GunaMilan {
         val rel1 = FRIENDSHIP.getValue(gl).getValue(bl)
         val rel2 = FRIENDSHIP.getValue(bl).getValue(gl)
         kootas += KootaResult("Graha Maitri", MAITRI_SCORE.getValue(rel1 to rel2), 5.0,
-            "lords $gl($rel1) / $bl($rel2)")
+            "lords $gl($rel1) / $bl($rel2)",
+            KootaFacts.Maitri(gl, bl, PlanetRelations.relation(gl, bl), PlanetRelations.relation(bl, gl)))
 
         // 6. Gana
         val gga = GANA_BY_NAKSHATRA[groomMoonNak]
         val bga = GANA_BY_NAKSHATRA[brideMoonNak]
         kootas += KootaResult("Gana", GANA_MATRIX[gga][bga], 6.0,
-            "${GANA_NAMES[gga]} / ${GANA_NAMES[bga]}")
+            "${GANA_NAMES[gga]} / ${GANA_NAMES[bga]}",
+            KootaFacts.Ganas(Gana.entries[gga], Gana.entries[bga]))
 
         // 7. Bhakoot
         val d1 = floorMod(brideMoonSign - groomMoonSign, 12) + 1
         val d2 = floorMod(groomMoonSign - brideMoonSign, 12) + 1
         val bhScore = if (setOf(d1, d2) in BHAKOOT_DOSHA_PAIRS) 0.0 else 7.0
         val bhDetail = if (bhScore == 0.0) "dosha (axis $d1-$d2)" else "compatible (axis $d1-$d2)"
-        kootas += KootaResult("Bhakoot", bhScore, 7.0, bhDetail)
+        kootas += KootaResult("Bhakoot", bhScore, 7.0, bhDetail,
+            KootaFacts.Bhakoot(d1, d2, dosha = bhScore == 0.0))
 
         // 8. Nadi
         val gn = NADI_BY_NAKSHATRA[groomMoonNak]
@@ -170,7 +196,8 @@ object GunaMilan {
         val nadiScore = if (gn == bn) 0.0 else 8.0
         val nadiDetail = "${NADI_NAMES[gn]} / ${NADI_NAMES[bn]}" +
             (if (gn == bn) " — Nadi dosha" else "")
-        kootas += KootaResult("Nadi", nadiScore, 8.0, nadiDetail)
+        kootas += KootaResult("Nadi", nadiScore, 8.0, nadiDetail,
+            KootaFacts.Nadis(Nadi.entries[gn], Nadi.entries[bn], dosha = gn == bn))
 
         val total = kootas.sumOf { it.score }
 
@@ -184,7 +211,8 @@ object GunaMilan {
         }
         val mangal = MangalResult(gMang, bMang, groomMarsHouse, brideMarsHouse, mv)
 
-        return MatchResult(total, 36.0, kootas, mangal, verdict(total))
+        val band = band(total)
+        return MatchResult(total, 36.0, kootas, mangal, verdict(band), band)
     }
 
     /** Convenience: compute from two full charts (uses Moon + Mars). */
@@ -197,10 +225,17 @@ object GunaMilan {
         )
     }
 
-    private fun verdict(total: Double): String = when {
-        total < 18 -> "Not recommended (below 18)"
-        total < 25 -> "Acceptable / average (18–24)"
-        total < 32 -> "Good (25–31)"
-        else -> "Excellent (32–36)"
+    private fun band(total: Double): MatchBand = when {
+        total < 18 -> MatchBand.NOT_RECOMMENDED
+        total < 25 -> MatchBand.AVERAGE
+        total < 32 -> MatchBand.GOOD
+        else -> MatchBand.EXCELLENT
+    }
+
+    private fun verdict(band: MatchBand): String = when (band) {
+        MatchBand.NOT_RECOMMENDED -> "Not recommended (below 18)"
+        MatchBand.AVERAGE -> "Acceptable / average (18–24)"
+        MatchBand.GOOD -> "Good (25–31)"
+        MatchBand.EXCELLENT -> "Excellent (32–36)"
     }
 }
