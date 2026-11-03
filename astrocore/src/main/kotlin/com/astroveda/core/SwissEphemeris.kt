@@ -1,5 +1,6 @@
 package com.astroveda.core
 
+import de.thmac.swisseph.DblObj
 import de.thmac.swisseph.SweConst
 import de.thmac.swisseph.SweDate
 import de.thmac.swisseph.SwissEph
@@ -78,6 +79,34 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
         val rc = locked { swe_calc_ut(jdUt, ipl(body), calcFlags, xx, serr) }
         require(rc >= 0) { "swe_calc_ut failed for ${body.displayName}: $serr" }
         return BodyPosition(longitude = xx[0], speed = xx[3])
+    }
+
+    override fun riseSet(
+        jdUtFrom: Double,
+        body: Body,
+        lat: Double,
+        lon: Double,
+        event: RiseSet,
+        mode: RiseSetMode,
+    ): Double? {
+        val eventFlag = when (event) {
+            RiseSet.RISE -> SweConst.SE_CALC_RISE
+            RiseSet.SET -> SweConst.SE_CALC_SET
+        }
+        val modeFlags = when (mode) {
+            RiseSetMode.UPPER_LIMB_REFRACTED -> 0
+            RiseSetMode.CENTRE_UNREFRACTED -> SweConst.SE_BIT_DISC_CENTER or SweConst.SE_BIT_NO_REFRACTION
+        }
+        val tret = DblObj()
+        val serr = StringBuffer()
+        val rc = locked {
+            swe_rise_trans(
+                jdUtFrom, ipl(body), null, SweConst.SEFLG_MOSEPH, eventFlag or modeFlags,
+                doubleArrayOf(lon, lat, 0.0), 0.0, 0.0, tret, serr,
+            )
+        }
+        require(rc != SweConst.ERR) { "swe_rise_trans failed for ${body.displayName}: $serr" }
+        return if (rc == 0) tret.`val` else null
     }
 
     private inline fun <T> locked(block: SwissEph.() -> T): T = synchronized(LOCK) { swe.block() }
