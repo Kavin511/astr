@@ -30,17 +30,54 @@ object VedicInterpreter {
     private fun reading(title: String, sections: List<Section?>): Reading =
         Reading(title, sections.filterNotNull().ifEmpty { listOf(Section("", listOf(title))) })
 
-    /** Current transit sign indices (0..11) for the transit-sensitive topics. */
+    /**
+     * Current transit sign indices (0..11) for the transit-sensitive topics.
+     * Mars, Mercury, Venus and Rahu are optional; Ketu is opposite Rahu.
+     */
     data class TransitContext(
         val saturnSignIndex: Int,
         val jupiterSignIndex: Int,
         val sunSignIndex: Int,
         val moonSignIndex: Int,
+        val marsSignIndex: Int? = null,
+        val mercurySignIndex: Int? = null,
+        val venusSignIndex: Int? = null,
+        val rahuSignIndex: Int? = null,
+    ) {
+        /** Known transit sign index per planet name. */
+        internal fun signs(): Map<String, Int> = buildMap {
+            put("Sun", sunSignIndex)
+            put("Moon", moonSignIndex)
+            marsSignIndex?.let { put("Mars", it) }
+            mercurySignIndex?.let { put("Mercury", it) }
+            put("Jupiter", jupiterSignIndex)
+            venusSignIndex?.let { put("Venus", it) }
+            put("Saturn", saturnSignIndex)
+            rahuSignIndex?.let {
+                put("Rahu", it)
+                put("Ketu", (it + 6) % 12)
+            }
+        }
+    }
+
+    // The life area scored in the header of each natal life topic.
+    private val TOPIC_AREAS = listOf(
+        "personality" to LifeArea.OVERALL,
+        "career" to LifeArea.CAREER,
+        "love" to LifeArea.LOVE,
+        "marriage" to LifeArea.LOVE,
+        "wealth" to LifeArea.MONEY,
+        "health" to LifeArea.HEALTH,
     )
+
+    // Transit weights for the header score of the natal life topics.
+    private val LIFE_TRANSIT_WEIGHTS = mapOf("Jupiter" to 4, "Saturn" to 4)
 
     /**
      * @param ageYears the person's current age (life-stage framing + milestones).
      * @param lang language code ("en","hi","bn",…); falls back to English.
+     * @param now the instant that selects the running dasha; the same chart,
+     *   transit, language and [now] always give the same reading.
      */
     fun interpret(
         chart: Chart,
@@ -48,28 +85,34 @@ object VedicInterpreter {
         transit: TransitContext? = null,
         ageYears: Int? = null,
         lang: String = "en",
+        now: Instant = Instant.now(),
     ): Reading {
         val p = phrasesFor(lang)
+        val s = scorePhrasesFor(lang)
         val key = topic.lowercase().trim()
-        return when {
+        val reading = when {
             key.startsWith("personality") -> personality(p, chart, ageYears)
-            key.startsWith("career")      -> career(p, chart, ageYears)
-            key.startsWith("love")        -> love(p, chart, ageYears)
-            key.startsWith("marriage")    -> marriage(p, chart, ageYears)
-            key.startsWith("wealth")      -> wealth(p, chart, ageYears)
+            key.startsWith("career")      -> career(p, chart, ageYears, now)
+            key.startsWith("love")        -> love(p, chart, ageYears, now)
+            key.startsWith("marriage")    -> marriage(p, chart, ageYears, now)
+            key.startsWith("wealth")      -> wealth(p, chart, ageYears, now)
             key.startsWith("health")      -> health(p, chart, ageYears)
-            key.startsWith("family")      -> family(p, chart, ageYears)
-            key.startsWith("education")   -> education(p, chart, ageYears)
-            key.startsWith("remedies")    -> remedies(p, chart)
-            key.startsWith("dasha")       -> dasha(p, chart, ageYears)
+            key.startsWith("family")      -> family(p, chart, ageYears, now)
+            key.startsWith("education")   -> education(p, chart, ageYears, now)
+            key.startsWith("remedies")    -> remedies(p, chart, now)
+            key.startsWith("dasha")       -> dasha(p, chart, ageYears, now)
             key.startsWith("mangal")      -> mangalDosha(p, chart)
             key.startsWith("sade")        -> sadeSati(p, chart, transit)
-            key.startsWith("today")       -> horoscope(p, chart, transit, Period.DAY)
-            key.startsWith("week")        -> horoscope(p, chart, transit, Period.WEEK)
-            key.startsWith("month")       -> horoscope(p, chart, transit, Period.MONTH)
-            key.startsWith("year")        -> horoscope(p, chart, transit, Period.YEAR)
+            key.startsWith("today")       -> horoscope(p, s, chart, transit, Period.DAY, now)
+            key.startsWith("week")        -> horoscope(p, s, chart, transit, Period.WEEK, now)
+            key.startsWith("month")       -> horoscope(p, s, chart, transit, Period.MONTH, now)
+            key.startsWith("year")        -> horoscope(p, s, chart, transit, Period.YEAR, now)
             else                          -> personality(p, chart, ageYears)
         }
+        val area = TOPIC_AREAS.firstOrNull { key.startsWith(it.first) }?.second ?: return reading
+        val (maha, antar) = currentDasha(chart, now)
+        val scored = AreaScorer.score(chart, area, maha, antar, transit?.signs().orEmpty(), LIFE_TRANSIT_WEIGHTS)
+        return reading.copy(scores = listOf(areaScore(p, s, scored)))
     }
 
     // Exaltation sign index per planet; debilitation is the opposite sign.
@@ -201,9 +244,8 @@ object VedicInterpreter {
     private fun sigsFor(chart: Chart, houses: List<Int>, karakas: List<String>): Set<String> =
         (houses.map { ChartInsights.houseLord(chart, it) } + karakas).toSet()
 
-    private fun timingFor(p: Phrases, chart: Chart, sigs: Set<String>, topicWord: String): String? {
-        val res = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull() ?: return null
-        val now = Instant.now()
+    private fun timingFor(p: Phrases, chart: Chart, sigs: Set<String>, topicWord: String, now: Instant): String? {
+        val res = runCatching { VimshottariDasha.compute(chart, now) }.getOrNull() ?: return null
         val currentMaha = res.current?.maha
         if (currentMaha != null && currentMaha.lord in sigs) {
             return p.timingNow.fmt(
@@ -231,9 +273,8 @@ object VedicInterpreter {
      * the earliest still-open sub-period ruled by a *different* significator.
      * Returns null when no such window exists.
      */
-    private fun peakWindow(p: Phrases, chart: Chart, sigs: Set<String>, topicWord: String): String? {
-        val res = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull() ?: return null
-        val now = Instant.now()
+    private fun peakWindow(p: Phrases, chart: Chart, sigs: Set<String>, topicWord: String, now: Instant): String? {
+        val res = runCatching { VimshottariDasha.compute(chart, now) }.getOrNull() ?: return null
         val maha = res.current?.maha?.takeIf { it.lord in sigs }
             ?: res.mahaDashas.firstOrNull { it.lord in sigs && parseIso(it.startDate)?.isAfter(now) == true }
             ?: return null
@@ -247,11 +288,10 @@ object VedicInterpreter {
         )
     }
 
-    private fun currentDasha(chart: Chart): Pair<String?, String?> {
-        val d = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull()
+    private fun currentDasha(chart: Chart, now: Instant): Pair<String?, String?> {
+        val d = runCatching { VimshottariDasha.compute(chart, now) }.getOrNull()
             ?: return null to null
         val maha = d.current?.maha?.lord
-        val now = Instant.now()
         val antar = d.current?.antarDashas?.firstOrNull { a ->
             runCatching {
                 val s = java.time.OffsetDateTime.parse(a.startDate).toInstant()
@@ -275,10 +315,10 @@ object VedicInterpreter {
     private fun relevantPlanets(chart: Chart, houses: List<Int>, karakas: List<String>): List<String> =
         (karakas + houses.map { ChartInsights.houseLord(chart, it) }).distinct()
 
-    private fun isExalted(planet: String, signIndex: Int) = EXALTATION[planet] == signIndex
-    private fun isDebilitated(planet: String, signIndex: Int) =
+    internal fun isExalted(planet: String, signIndex: Int) = EXALTATION[planet] == signIndex
+    internal fun isDebilitated(planet: String, signIndex: Int) =
         EXALTATION[planet]?.let { (it + 6) % 12 } == signIndex
-    private fun isOwnSign(planet: String, signIndex: Int) =
+    internal fun isOwnSign(planet: String, signIndex: Int) =
         runCatching { ChartInsights.signLord(signIndex) == planet }.getOrDefault(false)
 
     /**
@@ -386,7 +426,7 @@ object VedicInterpreter {
         return reading(p.titlePersonality, listOf(overview, innerNature, birthStar, yogas, strengths, challenges, guidance))
     }
 
-    private fun career(p: Phrases, chart: Chart, age: Int?): Reading {
+    private fun career(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
         val overview = sec(p.hdgWork,
             houseClause(p, chart, 10, p.labelCareer),
             occupantsClause(p, chart, 10),
@@ -398,8 +438,8 @@ object VedicInterpreter {
         val challenges = challengesSection(p, chart, listOf(10), listOf("Sun", "Saturn", "Mercury"), 10)
         val careerSigs = sigsFor(chart, listOf(10), listOf("Sun", "Saturn", "Mercury"))
         val timing = sec(p.hdgTiming,
-            timingFor(p, chart, careerSigs, p.topicCareer),
-            peakWindow(p, chart, careerSigs, p.topicCareer),
+            timingFor(p, chart, careerSigs, p.topicCareer, now),
+            peakWindow(p, chart, careerSigs, p.topicCareer, now),
         )
         val guidance = sec(p.hdgGuidance,
             if (age != null) when {
@@ -413,7 +453,7 @@ object VedicInterpreter {
         return reading(p.titleCareer, listOf(overview, yogas, strengths, challenges, timing, guidance))
     }
 
-    private fun love(p: Phrases, chart: Chart, age: Int?): Reading {
+    private fun love(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
         val overview = sec(p.hdgHeart,
             houseClause(p, chart, 5, p.labelLove5),
             planetClause(p, chart, "Venus", p.leadYour) + p.loveVenusSuffix,
@@ -424,13 +464,13 @@ object VedicInterpreter {
         val strengths = strengthsSection(p, chart, listOf(5, 7), listOf("Venus", "Moon"), 5)
         val challenges = challengesSection(p, chart, listOf(5, 7), listOf("Venus", "Moon"), 5)
         val timing = sec(p.hdgTiming,
-            timingFor(p, chart, sigsFor(chart, listOf(5, 7), listOf("Venus")), p.topicRomance),
+            timingFor(p, chart, sigsFor(chart, listOf(5, 7), listOf("Venus")), p.topicRomance, now),
         )
         val guidance = sec(p.hdgGuidance, p.loveClose)
         return reading(p.titleLove, listOf(overview, strengths, challenges, timing, guidance))
     }
 
-    private fun marriage(p: Phrases, chart: Chart, age: Int?): Reading {
+    private fun marriage(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
         val overview = sec(p.hdgPartner,
             houseClause(p, chart, 7, p.labelMarriage7),
             occupantsClause(p, chart, 7),
@@ -451,14 +491,14 @@ object VedicInterpreter {
                 age < 45 -> p.marriageAgeDepth
                 else -> p.marriageAgeCompanion
             }.fmt("age" to age.toString()) else null,
-            timingFor(p, chart, marriageSigs, p.topicMarriage),
-            peakWindow(p, chart, marriageSigs, p.topicMarriage),
+            timingFor(p, chart, marriageSigs, p.topicMarriage, now),
+            peakWindow(p, chart, marriageSigs, p.topicMarriage, now),
         )
         val guidance = sec(p.hdgGuidance, p.marriageClose)
         return reading(p.titleMarriage, listOf(overview, yogas, strengths, challenges, timing, guidance))
     }
 
-    private fun wealth(p: Phrases, chart: Chart, age: Int?): Reading {
+    private fun wealth(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
         val overview = sec(p.hdgMoney,
             houseClause(p, chart, 2, p.labelWealth2),
             houseClause(p, chart, 11, p.labelWealth11),
@@ -475,8 +515,8 @@ object VedicInterpreter {
                 age < 50 -> p.wealthAgePrime
                 else -> p.wealthAgePreserve
             }.fmt("age" to age.toString()) else null,
-            timingFor(p, chart, wealthSigs, p.topicFinance),
-            peakWindow(p, chart, wealthSigs, p.topicFinance),
+            timingFor(p, chart, wealthSigs, p.topicFinance, now),
+            peakWindow(p, chart, wealthSigs, p.topicFinance, now),
         )
         val guidance = sec(p.hdgGuidance, p.wealthClose)
         return reading(p.titleWealth, listOf(overview, strengths, challenges, timing, guidance))
@@ -505,7 +545,7 @@ object VedicInterpreter {
         return reading(p.titleHealth, listOf(overview, careArea, challenges, guidance))
     }
 
-    private fun family(p: Phrases, chart: Chart, age: Int?): Reading {
+    private fun family(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
         val overview = sec(p.hdgHome,
             houseClause(p, chart, 4, p.labelFamily4),
             houseClause(p, chart, 2, p.labelFamily2),
@@ -516,13 +556,13 @@ object VedicInterpreter {
         val strengths = strengthsSection(p, chart, listOf(4, 2), listOf("Moon", "Venus"), 4)
         val challenges = challengesSection(p, chart, listOf(4, 2), listOf("Moon", "Venus"), 4)
         val timing = sec(p.hdgTiming,
-            timingFor(p, chart, sigsFor(chart, listOf(4, 2), listOf("Moon")), p.topicFamily),
+            timingFor(p, chart, sigsFor(chart, listOf(4, 2), listOf("Moon")), p.topicFamily, now),
         )
         val guidance = sec(p.hdgGuidance, p.familyClose)
         return reading(p.titleFamily, listOf(overview, strengths, challenges, timing, guidance))
     }
 
-    private fun education(p: Phrases, chart: Chart, age: Int?): Reading {
+    private fun education(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
         val overview = sec(p.hdgLearning,
             houseClause(p, chart, 5, p.labelEdu5),
             aspectClause(p, chart, 5),
@@ -538,20 +578,20 @@ object VedicInterpreter {
                 age < 40 -> p.eduAgeMid
                 else -> p.eduAgeElder
             }.fmt("age" to age.toString()) else null,
-            timingFor(p, chart, eduSigs, p.topicStudy),
-            peakWindow(p, chart, eduSigs, p.topicStudy),
+            timingFor(p, chart, eduSigs, p.topicStudy, now),
+            peakWindow(p, chart, eduSigs, p.topicStudy, now),
         )
         val guidance = sec(p.hdgGuidance, p.eduClose)
         return reading(p.titleEducation, listOf(overview, strengths, challenges, timing, guidance))
     }
 
-    private fun remedies(p: Phrases, chart: Chart): Reading {
+    private fun remedies(p: Phrases, chart: Chart, now: Instant): Reading {
         val candidates = chart.planets.filter { it.name in EXALTATION.keys || it.name in setOf("Rahu", "Ketu") }
         val weak = candidates.firstOrNull { c ->
             val debil = EXALTATION[c.name]?.let { (it + 6) % 12 }
             c.signIndex == debil
         } ?: candidates.firstOrNull { it.house in setOf(6, 8, 12) }
-        val (maha, _) = currentDasha(chart)
+        val (maha, _) = currentDasha(chart, now)
 
         val intro = sec(p.hdgOverview, p.remIntro)
         val practices = sec(p.hdgRemedy,
@@ -564,12 +604,12 @@ object VedicInterpreter {
         return reading(p.titleRemedies, listOf(intro, practices))
     }
 
-    private fun dasha(p: Phrases, chart: Chart, age: Int?): Reading {
-        val d = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull()
+    private fun dasha(p: Phrases, chart: Chart, age: Int?, now: Instant): Reading {
+        val d = runCatching { VimshottariDasha.compute(chart, now) }.getOrNull()
         val current = d?.current ?: return reading(p.titleDasha, listOf(sec(p.hdgOverview, p.dashaClose)))
         val maha = current.maha
         val agePart = if (age != null) p.agePartAtAge.fmt("age" to age.toString()) else p.agePartYou
-        val (_, antar) = currentDasha(chart)
+        val (_, antar) = currentDasha(chart, now)
         val currentSec = sec(p.hdgOverview,
             p.dashaCurrent.fmt(
                 "agePart" to agePart, "lord" to pname(p, maha.lord),
@@ -581,7 +621,6 @@ object VedicInterpreter {
                 p.dashaLordHouse.fmt("lord" to pname(p, maha.lord), "ord" to ord(p, it.house), "area" to area(p, it.house))
             },
         )
-        val now = Instant.now()
         val outlook = sec(p.hdgOutlook,
             d.mahaDashas.firstOrNull { parseIso(it.startDate)?.isAfter(now) == true }?.let { next ->
                 p.dashaNext.fmt("lord" to pname(p, next.lord), "year" to yearOf(next.startDate), "theme" to theme(p, next.lord))
@@ -612,9 +651,7 @@ object VedicInterpreter {
         )
         val phaseLine = if (transit != null) {
             val houseFromMoon = ((transit.saturnSignIndex - moon.signIndex + 12) % 12) + 1
-            val phase = when (houseFromMoon) {
-                12 -> p.ssRising; 1 -> p.ssPeak; 2 -> p.ssSetting; else -> null
-            }
+            val phase = sadeSatiPhase(p, houseFromMoon)
             if (phase != null) p.ssTransit.fmt("sign" to sname(p, transit.saturnSignIndex), "phase" to phase)
             else p.ssOutside.fmt("sign" to sname(p, transit.saturnSignIndex))
         } else {
@@ -624,9 +661,63 @@ object VedicInterpreter {
         return reading(p.titleSadeSati, listOf(intro, status))
     }
 
-    private enum class Period { DAY, WEEK, MONTH, YEAR }
+    /** Sade Sati phase text for Saturn in [houseFromMoon], or null outside Sade Sati. */
+    private fun sadeSatiPhase(p: Phrases, houseFromMoon: Int): String? = when (houseFromMoon) {
+        12 -> p.ssRising; 1 -> p.ssPeak; 2 -> p.ssSetting; else -> null
+    }
 
-    private fun horoscope(p: Phrases, chart: Chart, transit: TransitContext?, period: Period): Reading {
+    // =========================================================================
+    // Scores
+    // =========================================================================
+
+    private fun areaScore(p: Phrases, s: ScorePhrases, scored: ScoredArea, reason: Factor? = scored.reason): AreaScore =
+        AreaScore(scored.area, scored.score, why = whyLine(p, s, reason))
+
+    private fun whyLine(p: Phrases, s: ScorePhrases, reason: Factor?): String {
+        val f = reason ?: return s.whyBalanced
+        return s.why.getValue(f.kind).fmt("planet" to pname(p, f.planet), "ord" to (f.house?.let { ord(p, it) } ?: ""))
+    }
+
+    /** A remedy line for a careful area, once per remedy planet across a reading. */
+    private fun practiceLine(p: Phrases, s: ScorePhrases, score: Int, reason: Factor?, used: MutableSet<String>): String? {
+        if (Band.of(score) != Band.CAREFUL) return null
+        val planet = reason?.takeIf { it.weight < 0 }?.planet ?: return null
+        val rem = p.remedy[planet] ?: return null
+        return if (used.add(planet)) s.practice.fmt("rem" to rem) else null
+    }
+
+    private fun natalLucky(chart: Chart): Lucky {
+        val lord = ChartInsights.signLord(chart.ascendant.signIndex)
+        return Lucky(LuckyRules.colourKey(lord), LuckyRules.number(lord), LuckyRules.weekday(lord))
+    }
+
+    // =========================================================================
+    // Horoscopes
+    // =========================================================================
+
+    /**
+     * A horoscope period and the transit weight of each planet it counts.
+     * Planets weighted above 1 drive the period and are named in its overview.
+     */
+    private enum class Period(val weights: Map<String, Int>) {
+        DAY(mapOf("Moon" to 6, "Sun" to 1, "Mars" to 1, "Mercury" to 1, "Jupiter" to 1, "Venus" to 1, "Saturn" to 1, "Rahu" to 1, "Ketu" to 1)),
+        WEEK(mapOf("Moon" to 3, "Mercury" to 4, "Venus" to 4, "Sun" to 1, "Mars" to 1, "Jupiter" to 1, "Saturn" to 1, "Rahu" to 1, "Ketu" to 1)),
+        MONTH(mapOf("Sun" to 6, "Mars" to 2, "Mercury" to 1, "Jupiter" to 1, "Venus" to 1, "Saturn" to 1, "Rahu" to 1, "Ketu" to 1)),
+        YEAR(mapOf("Jupiter" to 6, "Saturn" to 6, "Rahu" to 1, "Ketu" to 1));
+
+        val drivers: List<String> get() = weights.filterValues { it > 1 }.keys.toList()
+    }
+
+    private val SCORED_SECTIONS = listOf(LifeArea.LOVE, LifeArea.CAREER, LifeArea.HEALTH, LifeArea.MONEY)
+
+    private fun horoscope(
+        p: Phrases,
+        s: ScorePhrases,
+        chart: Chart,
+        transit: TransitContext?,
+        period: Period,
+        now: Instant,
+    ): Reading {
         val label = when (period) {
             Period.DAY -> p.periodDay; Period.WEEK -> p.periodWeek
             Period.MONTH -> p.periodMonth; Period.YEAR -> p.periodYear
@@ -635,34 +726,66 @@ object VedicInterpreter {
             Period.DAY -> p.periodDayWord; Period.WEEK -> p.periodWeekWord
             Period.MONTH -> p.periodMonthWord; Period.YEAR -> p.periodYearWord
         }
+        val (maha, antar) = currentDasha(chart, now)
+        val signs = transit?.signs().orEmpty()
+        val scored = LifeArea.entries.map { AreaScorer.score(chart, it, maha, antar, signs, period.weights) }
+        val usedReasons = mutableSetOf<Triple<FactorKind, String, Int?>>()
+        val reasons = scored.associate { sc ->
+            val pick = sc.reasons.firstOrNull { Triple(it.kind, it.planet, it.house) !in usedReasons } ?: sc.reason
+            pick?.let { usedReasons += Triple(it.kind, it.planet, it.house) }
+            sc.area to pick
+        }
+        val scores = scored.map { areaScore(p, s, it, reasons[it.area]) }
+        val usedRemedies = mutableSetOf<String>()
+
         val moon = placement(chart, "Moon")
+        val overall = scored.first { it.area == LifeArea.OVERALL }
         val focus = mutableListOf<String?>()
         if (transit != null && moon != null) {
-            val driver = when (period) {
-                Period.DAY, Period.WEEK -> "Moon" to transit.moonSignIndex
-                Period.MONTH -> "Sun" to transit.sunSignIndex
-                Period.YEAR -> "Jupiter" to transit.jupiterSignIndex
+            period.drivers.forEachIndexed { i, planet ->
+                val sign = signs[planet] ?: return@forEachIndexed
+                val house = Transits.houseFromMoon(sign, moon.signIndex)
+                if (i == 0) {
+                    focus += p.horoDriver.fmt(
+                        "periodWord" to word, "planet" to pname(p, planet),
+                        "ord" to ord(p, house), "area" to area(p, house),
+                    )
+                    focus += p.transitHouse.getOrElse(house - 1) { "" }
+                } else {
+                    focus += s.driverAlso.fmt("planet" to pname(p, planet), "ord" to ord(p, house), "area" to area(p, house))
+                }
             }
-            val houseFromMoon = ((driver.second - moon.signIndex + 12) % 12) + 1
-            focus += p.horoDriver.fmt(
-                "periodWord" to word, "planet" to pname(p, driver.first),
-                "ord" to ord(p, houseFromMoon), "area" to area(p, houseFromMoon),
-            )
-            focus += p.transitHouse.getOrElse(houseFromMoon - 1) { "" }
         } else if (moon != null) {
             focus += p.horoNoTransit.fmt("periodWord" to word, "sign" to sname(p, moon.signIndex), "trait" to trait(p, moon.signIndex))
+        } else {
+            focus += p.horoFallback.fmt("periodWord" to word)
         }
-        val (maha, _) = currentDasha(chart)
-        val overview = sec(p.hdgOverview, focus)
+        focus += s.bandLine.getValue(LifeArea.OVERALL).getValue(Band.of(overall.score))
+        focus += practiceLine(p, s, overall.score, reasons[LifeArea.OVERALL], usedRemedies)
+        val overview = scoredSec(p.hdgOverview, focus, scores.first { it.area == LifeArea.OVERALL })
+
+        val areaSections = SCORED_SECTIONS.map { a ->
+            val sc = scored.first { it.area == a }
+            scoredSec(
+                s.areaHeading.getValue(a),
+                listOf(s.bandLine.getValue(a).getValue(Band.of(sc.score)), practiceLine(p, s, sc.score, reasons[a], usedRemedies)),
+                scores.first { it.area == a },
+            )
+        }
+
+        val sadeSati = if (period == Period.YEAR && transit != null && moon != null) {
+            sadeSatiPhase(p, Transits.houseFromMoon(transit.saturnSignIndex, moon.signIndex))
+                ?.let { p.ssTransit.fmt("sign" to sname(p, transit.saturnSignIndex), "phase" to it) }
+        } else null
         val guidance = sec(p.hdgGuidance,
             if (maha != null) p.horoDasha.fmt("lord" to pname(p, maha), "theme" to theme(p, maha)) else null,
+            sadeSati,
             p.horoClose,
         )
-        val r = reading(label, listOf(overview, guidance))
-        return if (r.paragraphs.isEmpty()) {
-            reading(label, listOf(sec(p.hdgOverview, p.horoFallback.fmt("periodWord" to word))))
-        } else {
-            r
-        }
+        return reading(label, listOf(overview) + areaSections + guidance)
+            .copy(scores = scores, lucky = natalLucky(chart))
     }
+
+    private fun scoredSec(heading: String, paras: List<String?>, score: AreaScore): Section? =
+        sec(heading, paras)?.copy(area = score.area, score = score.score, why = score.why)
 }
