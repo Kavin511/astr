@@ -1,9 +1,9 @@
 APP NAME (30): Pushya – Kundli & Horoscope
 
-SHORT (80): Free Vedic kundli, Guna Milan matchmaking and daily horoscope — in 11 languages.
+SHORT (80): Free Vedic kundli, Guna Milan matchmaking & daily horoscope
 
 FULL:
-Pushya brings authentic Vedic astrology (Jyotish) to your phone — accurate, private, and in your own language.
+Pushya brings Vedic astrology (Jyotish) to your phone - precise chart calculations, private by design, with readings in your own language.
 
 Your birth chart is calculated right on your device using the Swiss Ephemeris and the Lahiri ayanamsa, the standard used by Indian astrologers. Your birth details never leave your phone.
 
@@ -16,7 +16,7 @@ FREE FEATURES
 • Personality reading
 • Share your kundli or a reading as an image
 • Daily horoscope reminder
-• 11 languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia
+• Readings in 11 languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia
 • Offline atlas of Indian cities, towns and villages — no location permission needed
 
 PUSHYA PREMIUM
@@ -31,7 +31,7 @@ Pushya Premium is a monthly subscription (₹199/month in India) that renews aut
 PRIVATE BY DESIGN
 • All astrology calculations happen on your phone
 • No ads
-• Analytics only with your consent
+• Usage analytics only with your consent, and you can turn them off in Settings
 • Delete your account any time from the app
 
 Readings are offered for reflection and guidance, not as certainty or professional advice.
