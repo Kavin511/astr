@@ -7,6 +7,7 @@ import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.FirebaseServices
+import com.astroveda.app.data.PremiumGating
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ProfileStore
 import com.astroveda.app.data.ReminderSettings
@@ -35,6 +36,14 @@ class AstrApp : Application() {
         // consent. Re-apply collection the instant the user grants consent.
         FirebaseServices.init(this, ConsentStore.hasConsented)
         ConsentStore.onConsentChanged = { granted -> FirebaseServices.applyConsent(granted) }
+        val applyPremiumGrant = {
+            PremiumStore.setGranted(
+                PremiumGating.isGranted(AuthManager.user?.uid, FirebaseServices.premiumGrantList())
+            )
+        }
+        AuthManager.onUserChanged = applyPremiumGrant
+        FirebaseServices.onConfigActivated = applyPremiumGrant
+        applyPremiumGrant()
         DailyReminder.createChannel(this) // daily-horoscope reminder channel + job
         DailyReminder.apply(this)         // schedule/cancel per ReminderSettings
     }

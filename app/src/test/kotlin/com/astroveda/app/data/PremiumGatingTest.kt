@@ -71,6 +71,15 @@ class PremiumGatingTest {
         assertEquals("t-unack", need[0].token)
     }
 
+    @Test
+    fun grantListMatchesOnlyExactSignedInUid() {
+        assertTrue(PremiumGating.isGranted("uidA", "uidB, uidA"))
+        assertFalse(PremiumGating.isGranted("uid", "uidA,uidB"))
+        assertFalse(PremiumGating.isGranted(null, "uidA"))
+        assertFalse(PremiumGating.isGranted("", ""))
+        assertFalse(PremiumGating.isGranted("uidA", ""))
+    }
+
     private fun snap(
         sku: String,
         state: Int,

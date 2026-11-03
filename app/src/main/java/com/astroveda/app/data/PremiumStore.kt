@@ -40,6 +40,9 @@ object PremiumStore {
     private val _isPremium = MutableStateFlow(false)
     val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
 
+    private var playPremium = false
+    private var granted = false
+
     private val _localizedPrice = MutableStateFlow<String?>(null)
     val localizedPrice: StateFlow<String?> = _localizedPrice.asStateFlow()
 
@@ -56,7 +59,7 @@ object PremiumStore {
         debuggable = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
-        _isPremium.value = p.getBoolean(KEY_PREMIUM, false)
+        setPlayPremium(p.getBoolean(KEY_PREMIUM, false))
         _localizedPrice.value = p.getString(KEY_PRICE, null)
         scope.launch { refresh() }
     }
@@ -76,14 +79,14 @@ object PremiumStore {
      */
     suspend fun refresh(): RefreshResult {
         val ctx = appContext ?: return RefreshResult.Unavailable
-        if (debuggable) return RefreshResult.Updated(_isPremium.value)
+        if (debuggable) return RefreshResult.Updated(playPremium)
         return mutex.withLock {
             runCatching {
                 PremiumBillingSession(ctx).use { session ->
                     if (!session.connect()) return@use RefreshResult.Unavailable
                     val purchases = session.querySubscriptions() ?: return@use RefreshResult.Unavailable
                     val premium = PremiumGating.isPremium(purchases)
-                    _isPremium.value = premium
+                    setPlayPremium(premium)
                     persistPremium(premium)
                     val unack = PremiumGating.needsAcknowledgement(purchases)
                     unack.forEach { snap ->
@@ -106,7 +109,7 @@ object PremiumStore {
     /** Opens the Play purchase sheet; outcome maps to [PremiumPurchaseResult]. */
     suspend fun subscribe(activity: Activity): PremiumPurchaseResult {
         if (debuggable) {
-            _isPremium.value = true
+            setPlayPremium(true)
             persistPremium(true)
             return PremiumPurchaseResult.Success
         }
@@ -119,7 +122,7 @@ object PremiumStore {
                     when (result) {
                         is PremiumBillingSession.FlowOutcome.Purchased -> {
                             session.acknowledge(result.token)
-                            _isPremium.value = true
+                            setPlayPremium(true)
                             persistPremium(true)
                             PremiumPurchaseResult.Success
                         }
@@ -128,7 +131,7 @@ object PremiumStore {
                             val purchases = session.querySubscriptions()
                                 ?: return@use PremiumPurchaseResult.Error("Couldn't reach Google Play. Try again.")
                             if (PremiumGating.isPremium(purchases)) {
-                                _isPremium.value = true
+                                setPlayPremium(true)
                                 persistPremium(true)
                                 PremiumGating.needsAcknowledgement(purchases).forEach {
                                     session.acknowledge(it.token)
@@ -144,6 +147,17 @@ object PremiumStore {
                 }
             }.getOrElse { PremiumPurchaseResult.Error(it.message ?: "Payment failed.") }
         }
+    }
+
+    /** Premium granted out-of-band (Remote Config reviewer/staff list), on top of Play. */
+    fun setGranted(value: Boolean) {
+        granted = value
+        _isPremium.value = playPremium || granted
+    }
+
+    private fun setPlayPremium(value: Boolean) {
+        playPremium = value
+        _isPremium.value = playPremium || granted
     }
 
     private fun persistPremium(value: Boolean) {
@@ -200,6 +214,10 @@ object PremiumGating {
             PremiumStore.PRODUCT_ID in it.productIds &&
                 it.state == PurchaseStateCode.PURCHASED
         }
+
+    /** True when [uid] appears in the comma-separated Remote Config grant list. */
+    fun isGranted(uid: String?, grantList: String): Boolean =
+        !uid.isNullOrBlank() && grantList.split(',').any { it.trim() == uid }
 
     /** The subset that must be acknowledged within 3 days or Play auto-refunds. */
     fun needsAcknowledgement(purchases: List<PurchaseSnapshot>): List<PurchaseSnapshot> =
