@@ -124,11 +124,23 @@ class DailyOutlookTest {
         assertEquals(sunday.sunset, horas[12].window.start)
         assertEquals(sunday.nextSunrise, horas[23].window.end)
 
+        val next = DAY.plusDays(1)
         val leoLagna = DailyOutlook.lucky(natal(moonLon = 15.0, ascLon = 125.0), sunday)
-        assertEquals(Hora("Sun", TimeWindow(ist(DAY, "06:00"), ist(DAY, "07:00"))), leoLagna.hora)
+        assertEquals(
+            listOf(
+                Hora("Sun", TimeWindow(ist(DAY, "06:00"), ist(DAY, "07:00"))),
+                Hora("Sun", TimeWindow(ist(DAY, "20:00"), ist(DAY, "21:00"))),
+                Hora("Sun", TimeWindow(ist(next, "03:00"), ist(next, "04:00"))),
+            ),
+            leoLagna.horas,
+        )
+        assertEquals(leoLagna.horas[0], leoLagna.horaAfter(ist(DAY, "05:00")))
+        assertEquals(leoLagna.horas[0], leoLagna.horaAfter(ist(DAY, "06:30")))
+        assertEquals(leoLagna.horas[1], leoLagna.horaAfter(ist(DAY, "10:00")))
+        assertNull(leoLagna.horaAfter(ist(next, "04:00")))
 
         val ariesLagna = DailyOutlook.lucky(natal(moonLon = 15.0, ascLon = 10.0), sunday)
-        assertEquals(Hora("Mars", TimeWindow(ist(DAY, "19:00"), ist(DAY, "20:00"))), ariesLagna.hora)
+        assertEquals(Hora("Mars", TimeWindow(ist(DAY, "19:00"), ist(DAY, "20:00"))), ariesLagna.horas.first())
         assertEquals(7, ariesLagna.number)
     }
 
@@ -137,7 +149,7 @@ class DailyOutlookTest {
         fun seg(at: String, score: Int) = DayScore(
             ist(DAY, at), score, Band.of(score), 1, emptyList(), DayFactor(DayFactorKind.CHANDRABALA, 0),
         )
-        val lucky = DailyLucky("red", "Mars", 9, "Mars", null)
+        val lucky = DailyLucky("red", "Mars", 9, "Mars", emptyList())
         val outlook = DayOutlook("Sun", listOf(seg("06:00", 60), seg("10:00", 66), seg("15:00", 48)), lucky)
 
         assertEquals(60, outlook.at(ist(DAY, "03:00")).score)
@@ -180,9 +192,12 @@ class DailyOutlookTest {
         assertEquals(DayFactor(DayFactorKind.TARABALA, -10, tara = 3), swatiEnds.why)
         assertEquals(swatiEnds, o.nextShift(ist(LocalDate.of(2024, 11, 1), "20:00")))
 
-        assertEquals(DailyLucky("pink", "Venus", 4, "Rahu", o.lucky.hora), o.lucky)
-        assertEquals("Jupiter", o.lucky.hora!!.lord)
-        assertTrue(Duration.between(ist(LocalDate.of(2024, 11, 1), "16:40:48"), o.lucky.hora!!.window.start).abs() < Duration.ofMinutes(1))
+        assertEquals(DailyLucky("pink", "Venus", 4, "Rahu", o.lucky.horas), o.lucky)
+        assertEquals(listOf("Jupiter", "Jupiter"), o.lucky.horas.map { it.lord })
+        val diwali = LocalDate.of(2024, 11, 1)
+        assertTrue(Duration.between(ist(diwali, "16:40:48"), o.lucky.horas[0].window.start).abs() < Duration.ofMinutes(1))
+        val evening = o.lucky.horaAfter(ist(diwali, "20:00"))!!
+        assertTrue(Duration.between(ist(diwali.plusDays(1), "00:04:54"), evening.window.start).abs() < Duration.ofMinutes(1))
     }
 
     private fun ist(date: LocalDate, time: String): Instant = LocalDateTime.parse("${date}T$time").atZone(ist).toInstant()

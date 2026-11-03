@@ -22,22 +22,25 @@ internal data class TodayData(
 )
 
 /**
- * Computes the Today content off the main thread and keeps the latest result,
- * so returning to the tab is instant; a new date, city, chart or ayanamsa
- * computes afresh. The Panchang is always Lahiri; the day score uses the
- * chart's own ayanamsa.
+ * Computes the Today content off the main thread and keeps the latest
+ * results: the Panchang and observances per (date, place), the personal
+ * outlook additionally per chart and ayanamsa. The Panchang is always
+ * Lahiri; the day score uses the chart's own ayanamsa.
  */
 internal object TodayRepository {
     const val OBSERVANCE_DAYS = 30
 
-    private data class Key(val date: LocalDate, val place: Place, val chart: Chart, val config: ChartConfig)
+    private data class DayKey(val date: LocalDate, val place: Place)
+    private data class Key(val day: DayKey, val chart: Chart, val config: ChartConfig)
+    private class Calendar(val panchang: Panchang, val observances: List<ObservanceDay>)
 
     private val lahiri = ChartConfig()
     private val ephemerides = HashMap<ChartConfig, Ephemeris>()
+    private var calendar: Pair<DayKey, Calendar>? = null
     private var latest: Pair<Key, TodayData>? = null
 
     private fun key(date: LocalDate, city: City, chart: Chart, config: ChartConfig) =
-        Key(date, Place(city.lat, city.lon, city.tz), chart, config)
+        Key(DayKey(date, Place(city.lat, city.lon, city.tz)), chart, config)
 
     @Synchronized
     fun cached(date: LocalDate, city: City, chart: Chart, config: ChartConfig): TodayData? =
@@ -46,13 +49,20 @@ internal object TodayRepository {
     suspend fun load(date: LocalDate, city: City, chart: Chart, config: ChartConfig): TodayData =
         cached(date, city, chart, config) ?: withContext(Dispatchers.Default) {
             val key = key(date, city, chart, config)
-            val panchang = PanchangEngine.compute(ephemeris(lahiri), date, key.place)
+            val cal = calendar(key.day)
             TodayData(
-                panchang = panchang,
-                outlook = DailyOutlook.compute(ephemeris(config), chart, panchang),
-                observances = PanchangEngine.observances(ephemeris(lahiri), date, OBSERVANCE_DAYS, key.place),
+                panchang = cal.panchang,
+                outlook = DailyOutlook.compute(ephemeris(config), chart, cal.panchang),
+                observances = cal.observances,
             ).also { store(key, it) }
         }
+
+    private fun calendar(day: DayKey): Calendar =
+        synchronized(this) { calendar?.takeIf { it.first == day }?.second }
+            ?: Calendar(
+                PanchangEngine.compute(ephemeris(lahiri), day.date, day.place),
+                PanchangEngine.observances(ephemeris(lahiri), day.date, OBSERVANCE_DAYS, day.place),
+            ).also { synchronized(this) { calendar = day to it } }
 
     @Synchronized
     private fun store(key: Key, data: TodayData) {

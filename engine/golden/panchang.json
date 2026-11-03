@@ -2393,19 +2393,19 @@
           "sign": null
         },
         {
-          "date": "2024-10-27",
+          "date": "2024-10-28",
           "kind": "EKADASHI",
           "tithi": 25,
           "sign": null
         },
         {
-          "date": "2024-10-30",
+          "date": "2024-10-29",
           "kind": "PRADOSH",
           "tithi": 27,
           "sign": null
         },
         {
-          "date": "2024-10-31",
+          "date": "2024-10-30",
           "kind": "MASIK_SHIVARATRI",
           "tithi": 28,
           "sign": null
@@ -2423,7 +2423,7 @@
           "sign": null
         },
         {
-          "date": "2024-11-14",
+          "date": "2024-11-13",
           "kind": "PRADOSH",
           "tithi": 12,
           "sign": null
@@ -2439,6 +2439,12 @@
           "kind": "SANKRANTI",
           "tithi": null,
           "sign": 7
+        },
+        {
+          "date": "2024-11-18",
+          "kind": "SANKASHTI_CHATURTHI",
+          "tithi": 18,
+          "sign": null
         }
       ]
     },
@@ -2493,7 +2499,7 @@
           "sign": null
         },
         {
-          "date": "2025-01-28",
+          "date": "2025-01-27",
           "kind": "MASIK_SHIVARATRI",
           "tithi": 28,
           "sign": null

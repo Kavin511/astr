@@ -81,14 +81,19 @@ object PanchangEngine {
     val GULIKA_PART = listOf(7, 6, 5, 4, 3, 2, 1)
 
     private const val WEDNESDAY = 3
+    private const val TWO_MUHURTAS = 96.0 / 1440.0
 
-    private val OBSERVANCE_BY_TITHI = mapOf(
-        10 to Observance.EKADASHI, 25 to Observance.EKADASHI,
-        14 to Observance.PURNIMA,
-        29 to Observance.AMAVASYA,
-        12 to Observance.PRADOSH, 27 to Observance.PRADOSH,
-        18 to Observance.SANKASHTI_CHATURTHI,
-        28 to Observance.MASIK_SHIVARATRI,
+    private class DayTimes(val sunrise: Double, val sunset: Double, val nextSunrise: Double, val moonrise: Double)
+
+    private class Vrat(val observance: Observance, val tithis: Set<Int>, val kaal: (DayTimes) -> Double)
+
+    private val VRATS = listOf(
+        Vrat(Observance.EKADASHI, setOf(10, 25)) { it.sunrise - TWO_MUHURTAS },
+        Vrat(Observance.PURNIMA, setOf(14)) { it.sunrise },
+        Vrat(Observance.AMAVASYA, setOf(29)) { it.sunrise },
+        Vrat(Observance.PRADOSH, setOf(12, 27)) { it.sunset + TWO_MUHURTAS },
+        Vrat(Observance.SANKASHTI_CHATURTHI, setOf(18)) { it.moonrise },
+        Vrat(Observance.MASIK_SHIVARATRI, setOf(28)) { (it.sunset + it.nextSunrise) / 2 },
     )
 
     fun paksha(tithi: Int): Paksha = if (tithi < 15) Paksha.SHUKLA else Paksha.KRISHNA
@@ -146,42 +151,64 @@ object PanchangEngine {
     }
 
     /**
-     * Tithi vrats and Sankrantis over [days] civil days from [from]. A tithi
-     * vrat falls on the day whose sunrise tithi it is (only the first day of a
-     * vriddhi tithi), or on the day a kshaya tithi starts and ends; Sankranti
-     * falls on the civil day the Sun enters a new sidereal sign.
+     * Vrats and Sankrantis over [days] civil days from [from]. A vrat falls on
+     * the day whose tithi at the vrat's kaal is the vrat tithi: Ekadashi at
+     * arunodaya (two muhurtas before sunrise), Purnima and Amavasya at
+     * sunrise, Pradosh at the close of pradosh kaal (two muhurtas after
+     * sunset), Sankashti Chaturthi at moonrise and Masik Shivaratri at
+     * nishita (mid-night). A tithi in force at two kaals counts on the first
+     * day; one that falls between two kaals counts on the civil day holding
+     * its midpoint. Sankranti falls on the civil day the Sun enters a new
+     * sidereal sign.
      */
     fun observances(eph: Ephemeris, from: LocalDate, days: Int, place: Place): List<ObservanceDay> {
-        val terms = Terms(eph)
-        val tithi = (-1..days).associate { k ->
-            val d = from.plusDays(k.toLong())
-            d to terms.tithi.index(sunrise(eph, d, place))
-        }
         val zone = ZoneId.of(place.tz)
+        val tithi = Terms(eph).tithi
+        val end = from.plusDays(days.toLong())
+        val sunrises = (-1..days + 1).associate { k ->
+            from.plusDays(k.toLong()).let { it to sunrise(eph, it, place) }
+        }
+        val times = (-1..days).associate { k ->
+            val d = from.plusDays(k.toLong())
+            val sunrise = sunrises.getValue(d)
+            val sunset = sun(eph, sunrise, place, RiseSet.SET)
+            val moonrise = eph.riseSet(
+                sunset - 0.25, Body.MOON, place.lat, place.lon, RiseSet.RISE, RiseSetMode.CENTRE_UNREFRACTED,
+            ) ?: throw IllegalStateException("The Moon does not rise at ${place.lat}, ${place.lon}")
+            d to DayTimes(sunrise, sunset, sunrises.getValue(d.plusDays(1)), moonrise)
+        }
+
+        val out = ArrayList<ObservanceDay>()
+        for (vrat in VRATS) {
+            val at = times.mapValues { (_, t) -> tithi.index(vrat.kaal(t)) }
+            for (k in 0 until days) {
+                val d = from.plusDays(k.toLong())
+                val t = at.getValue(d)
+                if (t in vrat.tithis && t != at.getValue(d.minusDays(1))) {
+                    out += ObservanceDay(d, vrat.observance, tithi = t)
+                }
+                val skipped = (t + 1) % 30
+                if (skipped in vrat.tithis && Math.floorMod(at.getValue(d.plusDays(1)) - t, 30) == 2) {
+                    val starts = AngleSearch.after(tithi.angle, skipped * tithi.arc, vrat.kaal(times.getValue(d)))
+                    val ends = AngleSearch.after(tithi.angle, ((skipped + 1) % 30) * tithi.arc, starts)
+                    val day = instant((starts + ends) / 2).atZone(zone).toLocalDate()
+                    if (day.isBefore(end)) out += ObservanceDay(day, vrat.observance, tithi = skipped)
+                }
+            }
+        }
+
         fun sunSignAtMidnight(d: LocalDate): Int =
             Derivation.signIndex(Derivation.norm360(
                 eph.bodySidereal(eph.julianDayUt(d.atStartOfDay(zone).toInstant()), Body.SUN).longitude,
             ))
-
-        val out = ArrayList<ObservanceDay>()
         var signToday = sunSignAtMidnight(from)
         for (k in 0 until days) {
             val d = from.plusDays(k.toLong())
-            val found = ArrayList<ObservanceDay>(2)
-            val t = tithi.getValue(d)
-            if (t != tithi.getValue(d.minusDays(1))) {
-                OBSERVANCE_BY_TITHI[t]?.let { found += ObservanceDay(d, it, tithi = t) }
-            }
-            if (Math.floorMod(tithi.getValue(d.plusDays(1)) - t, 30) == 2) {
-                val skipped = (t + 1) % 30
-                OBSERVANCE_BY_TITHI[skipped]?.let { found += ObservanceDay(d, it, tithi = skipped) }
-            }
             val signNext = sunSignAtMidnight(d.plusDays(1))
-            if (signNext != signToday) found += ObservanceDay(d, Observance.SANKRANTI, signIndex = signNext)
+            if (signNext != signToday) out += ObservanceDay(d, Observance.SANKRANTI, signIndex = signNext)
             signToday = signNext
-            out += found.sortedBy { it.observance.ordinal }
         }
-        return out
+        return out.sortedWith(compareBy<ObservanceDay>({ it.date }, { it.observance.ordinal }))
     }
 
     private fun sunrise(eph: Ephemeris, date: LocalDate, place: Place): Double {

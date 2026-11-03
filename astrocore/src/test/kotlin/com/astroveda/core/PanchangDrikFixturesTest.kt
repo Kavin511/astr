@@ -8,6 +8,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.Year
 import java.time.ZoneId
 
 /**
@@ -151,5 +152,49 @@ class PanchangDrikFixturesTest {
         val sankranti = PanchangEngine.observances(eph, LocalDate.parse("2025-01-10"), 10, kolkata)
             .filter { it.observance == Observance.SANKRANTI }
         assertEquals(listOf(ObservanceDay(LocalDate.parse(d), Observance.SANKRANTI, signIndex = 9)), sankranti)
+    }
+
+    @Test
+    fun vratDatesMatchDrikYearListsForNewDelhi() {
+        val newDelhi = Place(28.63576, 77.22445)
+        for ((year, lists) in DRIK_VRATS) {
+            val got = PanchangEngine.observances(eph, LocalDate.of(year, 1, 1), Year.of(year).length(), newDelhi)
+                .groupBy({ it.observance }, { it.date })
+            for ((observance, days) in lists) {
+                val expected = days.split(" ").map { LocalDate.parse("$year-$it") }.map { DRIK_VAISHNAVA_DAY[it] ?: it }
+                assertEquals("$year $observance", expected, got[observance].orEmpty())
+            }
+        }
+    }
+
+    private companion object {
+        /** Drik's vrat lists for New Delhi (drikpanchang.com/vrats, read 2026-11-03). */
+        val DRIK_VRATS = mapOf(
+            2024 to mapOf(
+                Observance.EKADASHI to "01-07 01-21 02-06 02-20 03-06 03-20 04-05 04-19 05-04 05-19 06-02 06-18 " +
+                    "07-02 07-17 07-31 08-16 08-29 09-14 09-28 10-13 10-28 11-12 11-26 12-11 12-26",
+                Observance.PURNIMA to "01-25 02-24 03-25 04-23 05-23 06-22 07-21 08-19 09-18 10-17 11-15 12-15",
+                Observance.AMAVASYA to "01-11 02-09 03-10 04-08 05-08 06-06 07-05 08-04 09-02 10-02 11-01 12-01 12-30",
+                Observance.PRADOSH to "01-09 01-23 02-07 02-21 03-08 03-22 04-06 04-21 05-05 05-20 06-04 06-19 " +
+                    "07-03 07-18 08-01 08-17 08-31 09-15 09-29 10-15 10-29 11-13 11-28 12-13 12-28",
+                Observance.SANKASHTI_CHATURTHI to "01-29 02-28 03-28 04-27 05-26 06-25 07-24 08-22 09-21 10-20 11-18 12-18",
+                Observance.MASIK_SHIVARATRI to "01-09 02-08 03-08 04-07 05-06 06-04 07-04 08-02 09-01 09-30 10-30 11-29 12-29",
+            ),
+            2025 to mapOf(
+                Observance.EKADASHI to "01-10 01-25 02-08 02-24 03-10 03-25 04-08 04-24 05-08 05-23 06-06 06-21 " +
+                    "07-06 07-21 08-05 08-19 09-03 09-17 10-03 10-17 11-01 11-15 12-01 12-15 12-30",
+                Observance.PRADOSH to "01-11 01-27 02-09 02-25 03-11 03-27 04-10 04-25 05-09 05-24 06-08 06-23 " +
+                    "07-08 07-22 08-06 08-20 09-05 09-19 10-04 10-18 11-03 11-17 12-02 12-17",
+                Observance.SANKASHTI_CHATURTHI to "01-17 02-16 03-17 04-16 05-16 06-14 07-14 08-12 09-10 10-10 11-08 12-07",
+                Observance.MASIK_SHIVARATRI to "01-27 02-26 03-27 04-26 05-25 06-23 07-23 08-21 09-19 10-19 11-18 12-18",
+            ),
+        )
+
+        /** Smarta Ekadashis that the arunodaya rule places on Drik's listed Gauna/Vaishnava day instead. */
+        val DRIK_VAISHNAVA_DAY = mapOf(
+            LocalDate.of(2024, 10, 13) to LocalDate.of(2024, 10, 14),
+            LocalDate.of(2025, 6, 21) to LocalDate.of(2025, 6, 22),
+            LocalDate.of(2025, 11, 1) to LocalDate.of(2025, 11, 2),
+        )
     }
 }
