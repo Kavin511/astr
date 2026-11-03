@@ -45,6 +45,9 @@ object AuthManager {
     var user: FirebaseUser? by mutableStateOf(null)
         private set
 
+    /** Invoked whenever the signed-in user changes (sign-in, sign-out, delete). */
+    var onUserChanged: (() -> Unit)? = null
+
     /** True when a real (non-anonymous) user is signed in. */
     val isSignedIn: Boolean get() = user != null
 
@@ -80,6 +83,7 @@ object AuthManager {
             user = auth.currentUser
             auth.addAuthStateListener { firebaseAuth ->
                 user = firebaseAuth.currentUser
+                onUserChanged?.invoke()
                 Log.d(TAG, "auth state -> ${user?.uid ?: "signed out"}")
             }
         }.onFailure { t ->

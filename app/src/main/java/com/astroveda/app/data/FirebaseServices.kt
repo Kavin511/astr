@@ -34,6 +34,11 @@ object FirebaseServices {
     const val RC_PAYWALL_ENABLED = "paywall_enabled"
     /** Free minutes granted to new users before metering kicks in. */
     const val RC_FREE_MINUTES = "free_minutes"
+    /** Comma-separated Firebase UIDs that get Pushya Premium without a purchase (Play reviewer). */
+    const val RC_PREMIUM_GRANT_UIDS = "premium_grant_uids"
+
+    /** Invoked after Remote Config values are activated. */
+    var onConfigActivated: (() -> Unit)? = null
 
     private val defaults: Map<String, Any> = mapOf(
         // Fall back to the chat client's compiled-in model so Remote Config only
@@ -41,6 +46,7 @@ object FirebaseServices {
         RC_GEMINI_MODEL to GeminiChatClient.DEFAULT_MODEL,
         RC_PAYWALL_ENABLED to true,
         RC_FREE_MINUTES to 5L,
+        RC_PREMIUM_GRANT_UIDS to "",
     )
 
     private var appContext: Context? = null
@@ -84,13 +90,15 @@ object FirebaseServices {
                     .build()
             )
             rc.setDefaultsAsync(defaults)
-            rc.fetchAndActivate()
+            rc.fetchAndActivate().addOnCompleteListener { onConfigActivated?.invoke() }
         }.onFailure { Log.w(TAG, "Remote Config init failed", it) }
     }
 
     /** Current Gemini model id, overridable via Remote Config. */
     fun geminiModel(): String =
         remoteString(RC_GEMINI_MODEL, defaults[RC_GEMINI_MODEL] as String)
+
+    fun premiumGrantList(): String = remoteString(RC_PREMIUM_GRANT_UIDS, "")
 
     private fun remoteString(key: String, fallback: String): String {
         if (!configured) return fallback
