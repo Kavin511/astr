@@ -1,6 +1,8 @@
 package com.astroveda.app.ui.kundli
 
+import com.astroveda.app.data.AstroSettings.Language
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -58,5 +60,16 @@ class KundliFormatTest {
         assertEquals("Sun", en.planet("Sun"))
         assertEquals("Libra", en.sign(6))
         assertEquals("Purva Ashadha", en.nakshatra("Purva Ashadha"))
+    }
+
+    @Test
+    fun everyAppLanguageWritesLatinDigits() {
+        for (lang in Language.entries) {
+            val locale = KundliFormat.locale(lang.code)
+            assertEquals(lang.code, "1985", KundliFormat.integer(1985, locale))
+            assertEquals(lang.code, "23.85", KundliFormat.decimal(23.8543, 2, locale))
+            assertEquals(lang.code, "12°30′", KundliFormat.degreesMinutes(12.5, locale))
+            assertTrue(lang.code, KundliFormat.date("2031-03-12T06:30Z", ZoneOffset.UTC, locale).matches(Regex("12 .+ 2031")))
+        }
     }
 }

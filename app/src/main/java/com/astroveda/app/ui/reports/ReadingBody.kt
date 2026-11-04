@@ -65,7 +65,7 @@ import java.util.Locale
 
 /** Numbers and weekday names in the app language. */
 internal class ReadingFormat(langCode: String) {
-    private val locale = Locale(langCode, "IN")
+    private val locale = Locale.Builder().setLanguage(langCode).setRegion("IN").setUnicodeLocaleKeyword("nu", "latn").build()
     private val numbers = NumberFormat.getIntegerInstance(locale)
 
     fun number(n: Int): String = numbers.format(n.toLong())
