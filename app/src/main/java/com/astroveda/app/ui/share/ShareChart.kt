@@ -42,9 +42,11 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.chart.VedicChart
 import com.astroveda.core.Chart
+import com.astroveda.core.phrasesFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,7 +63,9 @@ fun ChartShareCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val moonSign = chart.planets.firstOrNull { it.name == "Moon" }?.signEn
+    val t = ShareText.current()
+    val phrases = phrasesFor(AstroSettings.language.code)
+    val moonSign = chart.planets.firstOrNull { it.name == "Moon" }?.let { phrases.signName[it.signIndex] }
     Column(
         modifier = modifier
             .width(360.dp)
@@ -83,7 +87,7 @@ fun ChartShareCard(
 
         Spacer(Modifier.height(14.dp))
         Text(
-            if (!personName.isNullOrBlank()) "$personName's Kundli" else "My Kundli",
+            if (!personName.isNullOrBlank()) t.kundliOf.replace("{name}", personName) else t.myKundli,
             style = MaterialTheme.typography.headlineMedium,
             color = scheme.onSurface,
         )
@@ -93,8 +97,8 @@ fun ChartShareCard(
         Spacer(Modifier.height(12.dp))
         Text(
             buildString {
-                append("Lagna ${chart.ascendant.signEn}")
-                if (moonSign != null) append("  ·  Moon ${moonSign}")
+                append("${t.lagna} ${phrases.signName[chart.ascendant.signIndex]}")
+                if (moonSign != null) append("  ·  ${phrases.planetName["Moon"] ?: "Moon"} $moonSign")
             },
             style = MaterialTheme.typography.titleSmall,
             color = scheme.onSurface,
@@ -103,7 +107,7 @@ fun ChartShareCard(
         HorizontalDivider(color = scheme.primary.copy(alpha = 0.25f))
         Spacer(Modifier.height(12.dp))
         Text(
-            "✨ Your free Vedic birth chart · Pushya",
+            t.chartFooter,
             style = MaterialTheme.typography.labelMedium,
             color = scheme.onSurfaceVariant,
         )
@@ -121,6 +125,7 @@ fun ChartShareSheet(
     val scope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
     var sharing by remember { mutableStateOf(false) }
+    val t = ShareText.current()
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -130,7 +135,7 @@ fun ChartShareSheet(
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Share your kundli", style = MaterialTheme.typography.titleMedium)
+            Text(t.shareYourKundli, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(16.dp))
 
             Column(
@@ -153,7 +158,8 @@ fun ChartShareSheet(
                             val uri = withContext(Dispatchers.IO) {
                                 saveBitmapToCache(context, bitmap, "pushya_kundli.png")
                             }
-                            shareImage(context, uri, "My Kundli")
+                            shareImage(context, uri, t.shareKundli, t.kundliImageText)
+                            Analytics.log(Analytics.Event.SHARE_CARD, mapOf("kind" to "kundli_image"))
                         }
                         sharing = false
                         onDismiss()
@@ -164,7 +170,7 @@ fun ChartShareSheet(
             ) {
                 Icon(Icons.Filled.Share, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Share image")
+                Text(t.shareImage)
             }
             Spacer(Modifier.height(12.dp))
         }

@@ -54,6 +54,7 @@ data class KootaResult(
     val score: Double,
     val max: Double,
     val detail: String,
+    val facts: KootaFacts,
 )
 
 /** Mangal Dosha (Manglik) outcome for a pair. */
@@ -72,4 +73,5 @@ data class MatchResult(
     val kootas: List<KootaResult>,
     val mangal: MangalResult,
     val verdict: String,
+    val band: MatchBand,
 )

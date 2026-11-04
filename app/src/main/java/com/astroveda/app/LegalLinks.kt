@@ -16,4 +16,6 @@ object LegalLinks {
 
     // Google Play requires a web-based account-deletion option for apps that support sign-in.
     const val ACCOUNT_DELETION_URL = "https://pushya-astrology.web.app/delete-account.html"
+
+    const val SUPPORT_EMAIL = "kavinalmighty@gmail.com"
 }

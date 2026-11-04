@@ -7,7 +7,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import android.Manifest
+import android.app.Activity
 import android.app.TimePickerDialog
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
@@ -22,20 +29,29 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.notif.DailyReminder
+import com.astroveda.app.notif.NotificationPermission
+import com.astroveda.app.notif.rememberNotificationPermissionRequester
 import com.astroveda.app.theme.MyApplicationTheme
+import com.astroveda.app.ui.l10n.AppFormat
 import com.astroveda.core.Ayanamsa
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Settings screen for chart-calculation preferences.
@@ -80,6 +96,7 @@ fun SettingsScreen(
 @Composable
 private fun PrivacyCard() {
     val enabled = ConsentStore.analyticsEnabled
+    val t = SettingsText.current()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -90,9 +107,9 @@ private fun PrivacyCard() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Share usage & crash reports", style = MaterialTheme.typography.titleSmall)
+                    Text(t.shareUsageTitle, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Helps us improve Pushya. Never includes your birth details.",
+                        t.shareUsageBody,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -111,9 +128,43 @@ private fun PrivacyCard() {
 @Composable
 private fun DailyReminderCard() {
     val context = LocalContext.current
+    val t = SettingsText.current()
     val enabled = ReminderSettings.enabled
     val hour = ReminderSettings.hour
     val minute = ReminderSettings.minute
+    var allowed by remember { mutableStateOf(notificationsAllowed(context)) }
+    LifecycleResumeEffect(Unit) {
+        allowed = notificationsAllowed(context)
+        onPauseOrDispose { }
+    }
+    val requestPermission = rememberNotificationPermissionRequester { granted ->
+        allowed = notificationsAllowed(context)
+        if (granted) {
+            ReminderSettings.enabled = true
+            DailyReminder.apply(context)
+        }
+    }
+    val setReminder: (Boolean) -> Unit = { on ->
+        val action = ReminderToggle.onToggle(
+            turnOn = on,
+            notificationsAllowed = allowed,
+            needsRuntimePermission = NotificationPermission.needsRuntimePermission(context),
+            permissionAsked = ReminderSettings.permissionAsked,
+            showRationale = showsNotificationRationale(context),
+        )
+        when (action) {
+            ReminderToggle.Action.ENABLE, ReminderToggle.Action.DISABLE -> {
+                ReminderSettings.enabled = on
+                DailyReminder.apply(context)
+            }
+            ReminderToggle.Action.REQUEST_PERMISSION -> requestPermission()
+            ReminderToggle.Action.OPEN_SETTINGS -> {
+                ReminderSettings.enabled = true
+                DailyReminder.apply(context)
+                openNotificationSettings(context)
+            }
+        }
+    }
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -125,20 +176,26 @@ private fun DailyReminderCard() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Daily reminder", style = MaterialTheme.typography.titleSmall)
+                    Text(t.reminderTitle, style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "A gentle nudge to read today's horoscope.",
+                        t.reminderBody,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Switch(
                     checked = enabled,
-                    onCheckedChange = {
-                        ReminderSettings.enabled = it
-                        DailyReminder.apply(context)
-                    },
+                    onCheckedChange = setReminder,
                 )
+            }
+
+            if (enabled && !allowed) {
+                Text(
+                    t.notificationsBlocked,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TextButton(onClick = { setReminder(true) }) { Text(t.turnOnNotifications) }
             }
 
             if (enabled) {
@@ -163,12 +220,16 @@ private fun DailyReminderCard() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "Reminder time",
+                        t.reminderTime,
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = LocalTime.of(hour, minute).format(DateTimeFormatter.ofPattern("h:mm a")),
+                        text = AppFormat.time(
+                            LocalTime.of(hour, minute),
+                            DateFormat.is24HourFormat(context),
+                            AstroSettings.language,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -182,14 +243,15 @@ private fun DailyReminderCard() {
 
 @Composable
 private fun LanguageCard() {
+    val t = SettingsText.current()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Language", style = MaterialTheme.typography.titleSmall)
+            Text(t.languageTitle, style = MaterialTheme.typography.titleSmall)
             Text(
-                "Your readings, chat and horoscope are written in this language.",
+                t.languageBody,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -250,16 +312,16 @@ private fun LanguageRow(
 
 @Composable
 private fun AyanamsaCard() {
+    val t = SettingsText.current()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Ayanamsa", style = MaterialTheme.typography.titleSmall)
+            Text(t.ayanamsaTitle, style = MaterialTheme.typography.titleSmall)
 
             Text(
-                "Lahiri is the standard for Vedic astrology in India. " +
-                    "Changing the ayanamsa recomputes your chart the next time you cast.",
+                t.ayanamsaBody,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -275,6 +337,7 @@ private fun AyanamsaCard() {
                 Ayanamsa.entries.forEach { option ->
                     AyanamsaRow(
                         option = option,
+                        label = t.ayanamsaNames.getValue(option),
                         selected = AstroSettings.ayanamsa == option,
                         onSelect = { AstroSettings.ayanamsa = option },
                     )
@@ -287,6 +350,7 @@ private fun AyanamsaCard() {
 @Composable
 private fun AyanamsaRow(
     option: Ayanamsa,
+    label: String,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
@@ -310,7 +374,7 @@ private fun AyanamsaRow(
             ),
         )
         Text(
-            text = option.label,
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -320,15 +384,16 @@ private fun AyanamsaRow(
 
 @Composable
 private fun ChartStyleCard() {
+    val t = SettingsText.current()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Chart style", style = MaterialTheme.typography.titleSmall)
+            Text(t.chartStyleTitle, style = MaterialTheme.typography.titleSmall)
 
             Text(
-                "Pick the regional layout you're used to.",
+                t.chartStyleBody,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -341,7 +406,7 @@ private fun ChartStyleCard() {
             Column(modifier = Modifier.selectableGroup()) {
                 AstroSettings.ChartStyle.entries.forEach { option ->
                     ChartStyleRow(
-                        option = option,
+                        label = t.chartStyleNames.getValue(option),
                         selected = AstroSettings.chartStyle == option,
                         onSelect = { AstroSettings.chartStyle = option },
                     )
@@ -353,7 +418,7 @@ private fun ChartStyleCard() {
 
 @Composable
 private fun ChartStyleRow(
-    option: AstroSettings.ChartStyle,
+    label: String,
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
@@ -377,10 +442,28 @@ private fun ChartStyleRow(
             ),
         )
         Text(
-            text = option.label,
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
         )
     }
+}
+
+private fun notificationsAllowed(context: Context): Boolean =
+    NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+private fun showsNotificationRationale(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        (context as? Activity)?.let {
+            ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.POST_NOTIFICATIONS)
+        } == true
+
+private fun openNotificationSettings(context: Context) {
+    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    }
+    runCatching { context.startActivity(intent) }
 }
 
 // -- Preview ------------------------------------------------------------------

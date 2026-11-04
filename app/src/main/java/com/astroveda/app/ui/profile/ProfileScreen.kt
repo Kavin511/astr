@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.StarRate
+import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -48,6 +50,7 @@ import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReauthRequired
 import com.astroveda.app.data.Wallet
+import com.astroveda.app.feedback.Feedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -60,24 +63,25 @@ fun ProfileScreen(
     onOpenPremium: () -> Unit = {},
 ) {
     // Confirmation dialog and inline success/failure banner state.
-    // `deleteMessage` doubles as both the transient status line (green tick or
+    // `deleteStatus` doubles as both the transient status line (green tick or
     // red error) and the source for the auto-dismiss LaunchedEffect below.
     var showDeleteDialog by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    var deleteMessage by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var deleteStatus by remember { mutableStateOf<DeleteStatus?>(null) }
     // Firebase requires a fresh sign-in before deleting an older session; the
     // re-auth OTP dialog opens when deleteAccount returns ReauthRequired.
     var reauthState by remember { mutableStateOf<ReauthDialogState?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val s = com.astroveda.app.ui.strings()
+    val t = ProfileText.current()
 
     // Auto-clear success banner after a few seconds so it doesn't linger.
     // Errors persist until the next user action so they can be read fully.
-    LaunchedEffect(deleteMessage) {
-        val msg = deleteMessage
-        if (msg != null && msg.second) {
+    LaunchedEffect(deleteStatus) {
+        if (deleteStatus == DeleteStatus.DELETED) {
             delay(4000)
-            deleteMessage = null
+            deleteStatus = null
         }
     }
 
@@ -92,12 +96,12 @@ fun ProfileScreen(
             deleting = false
             showDeleteDialog = false
             result.fold(
-                onSuccess = { deleteMessage = "Account deleted." to true },
+                onSuccess = { deleteStatus = DeleteStatus.DELETED },
                 onFailure = { e ->
                     if (e is ReauthRequired) {
                         reauthState = ReauthDialogState(phoneNumber = e.phoneNumber)
                     } else {
-                        deleteMessage = (e.message ?: "Failed to delete account.") to false
+                        deleteStatus = DeleteStatus.FAILED
                     }
                 },
             )
@@ -111,7 +115,6 @@ fun ProfileScreen(
             .padding(horizontal = 12.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        val s = com.astroveda.app.ui.strings()
         Text(s.profileTitle, style = MaterialTheme.typography.headlineMedium)
 
         // -- Account ------------------------------------------------------
@@ -119,12 +122,11 @@ fun ProfileScreen(
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    if (signedIn) AuthManager.displayName() else "Guest",
+                    AuthManager.displayName() ?: t.guest,
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    if (signedIn) "Signed in. You can delete your account any time."
-                    else "Optional — sign in with your phone number. You can delete your account any time.",
+                    if (signedIn) t.signedInNote else t.guestNote,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -143,8 +145,8 @@ fun ProfileScreen(
         val isPremium by PremiumStore.isPremium.collectAsState()
         NavRow(
             icon = Icons.Filled.AutoAwesome,
-            title = "Pushya Premium",
-            trailing = if (isPremium) "Active" else "Upgrade",
+            title = t.premiumTitle,
+            trailing = if (isPremium) t.premiumActive else t.premiumUpgrade,
             onClick = onOpenPremium,
         )
 
@@ -152,7 +154,7 @@ fun ProfileScreen(
         if (com.astroveda.app.data.Features.CHAT_ENABLED) {
             NavRow(
                 icon = Icons.Filled.AccountBalanceWallet,
-                title = "Wallet",
+                title = s.wallet,
                 trailing = "₹${Wallet.balanceRupees().toLong()}",
                 onClick = onOpenWallet,
             )
@@ -161,8 +163,8 @@ fun ProfileScreen(
         // -- Settings -----------------------------------------------------
         NavRow(
             icon = Icons.Filled.Settings,
-            title = "Settings",
-            trailing = "Ayanamsa · chart style",
+            title = s.settings,
+            trailing = t.settingsHint,
             onClick = onOpenSettings,
         )
 
@@ -172,14 +174,15 @@ fun ProfileScreen(
         if (signedIn) {
             NavRow(
                 icon = Icons.Filled.DeleteForever,
-                title = "Delete account",
-                trailing = "Permanent",
+                title = s.deleteAccount,
+                trailing = t.deleteHint,
                 onClick = { if (!deleting) showDeleteDialog = true },
             )
         }
 
         // Transient status banner for the delete flow (success or error).
-        deleteMessage?.let { (message, isSuccess) ->
+        deleteStatus?.let { status ->
+            val isSuccess = status == DeleteStatus.DELETED
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = if (isSuccess) {
@@ -195,17 +198,35 @@ fun ProfileScreen(
                 },
             ) {
                 Text(
-                    text = message,
+                    text = when (status) {
+                        DeleteStatus.DELETED -> t.accountDeleted
+                        DeleteStatus.FAILED -> t.deleteFailed
+                        DeleteStatus.CANCELLED -> t.deleteCancelled
+                    },
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
         }
 
+        // -- Help & rating ------------------------------------------------
+        NavRow(
+            icon = Icons.Filled.SupportAgent,
+            title = t.helpFeedback,
+            trailing = t.helpFeedbackHint,
+            onClick = { Feedback.openEmail(context) },
+        )
+        NavRow(
+            icon = Icons.Filled.StarRate,
+            title = t.ratePushya,
+            trailing = "",
+            onClick = { Feedback.openStoreListing(context) },
+        )
+
         // -- Legal --------------------------------------------------------
         NavRow(
             icon = Icons.Filled.Policy,
-            title = "Privacy Policy",
+            title = t.privacyPolicy,
             trailing = "",
             onClick = {
                 val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
@@ -216,15 +237,14 @@ fun ProfileScreen(
         // -- About --------------------------------------------------------
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("About", style = MaterialTheme.typography.titleSmall)
+                Text(s.about, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "Pushya's astrologers are AI companions, not real people. Kundli and " +
-                        "matchmaking use the Lahiri (Vedic) system, computed on your device.",
+                    t.aboutBody,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    "Place data © GeoNames, licensed under CC BY 4.0.",
+                    t.placeData,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -242,12 +262,8 @@ fun ProfileScreen(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { if (!deleting) showDeleteDialog = false },
-            title = { Text("Delete account?") },
-            text = {
-                Text(
-                    "This permanently deletes your account and data. This cannot be undone."
-                )
-            },
+            title = { Text(t.deleteTitle) },
+            text = { Text(t.deleteBody) },
             confirmButton = {
                 TextButton(
                     enabled = !deleting,
@@ -256,14 +272,14 @@ fun ProfileScreen(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
                 ) {
-                    Text(if (deleting) "Deleting…" else "Delete")
+                    Text(if (deleting) t.deleting else t.delete)
                 }
             },
             dismissButton = {
                 TextButton(
                     enabled = !deleting,
                     onClick = { showDeleteDialog = false },
-                ) { Text("Cancel") }
+                ) { Text(s.cancel) }
             },
         )
     }
@@ -276,7 +292,7 @@ fun ProfileScreen(
             state = state,
             onDismiss = {
                 reauthState = null
-                deleteMessage = "Account not deleted. Try again when you're ready." to false
+                deleteStatus = DeleteStatus.CANCELLED
             },
             onUpdate = { reauthState = it },
             onVerified = {
@@ -286,6 +302,8 @@ fun ProfileScreen(
         )
     }
 }
+
+private enum class DeleteStatus { DELETED, FAILED, CANCELLED }
 
 /** State for the re-auth OTP dialog — all transient; nothing is persisted. */
 private data class ReauthDialogState(
@@ -309,14 +327,16 @@ private fun ReauthOtpDialog(
     val phone = state.phoneNumber
     val busy = state.sending || state.verifying
     val inOtpStep = state.verificationId != null
+    val s = com.astroveda.app.ui.strings()
+    val t = ProfileText.current()
 
     fun sendCode() {
         if (phone.isNullOrBlank()) {
-            onUpdate(state.copy(error = "No phone number on file. Please sign out and sign in again."))
+            onUpdate(state.copy(error = t.noPhoneOnFile))
             return
         }
         if (activity == null) {
-            onUpdate(state.copy(error = "Unable to start verification — please reopen the app."))
+            onUpdate(state.copy(error = t.cantStartVerification))
             return
         }
         onUpdate(state.copy(sending = true, error = null))
@@ -331,14 +351,11 @@ private fun ReauthOtpDialog(
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("Confirm it's you") },
+        title = { Text(t.reauthTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    if (phone.isNullOrBlank())
-                        "Your session is older than a few minutes. Deleting an account needs a fresh sign-in."
-                    else
-                        "Your session is older than a few minutes. We'll send a 6-digit code to $phone to confirm it's you, then delete your account.",
+                    if (phone.isNullOrBlank()) t.reauthBody else t.reauthBodyPhone.replace("{phone}", phone),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (inOtpStep) {
@@ -349,7 +366,7 @@ private fun ReauthOtpDialog(
                                 onUpdate(state.copy(otpCode = digits, error = null))
                             }
                         },
-                        placeholder = { Text("6-digit code") },
+                        placeholder = { Text(t.sixDigitCode) },
                         singleLine = true,
                         enabled = !busy,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -379,16 +396,16 @@ private fun ReauthOtpDialog(
                             onError = { msg -> onUpdate(state.copy(verifying = false, error = msg)) },
                         )
                     },
-                ) { Text(if (state.verifying) "Verifying…" else "Verify & delete") }
+                ) { Text(if (state.verifying) t.verifying else t.verifyAndDelete) }
             } else {
                 TextButton(
                     enabled = !busy,
                     onClick = { sendCode() },
-                ) { Text(if (state.sending) "Sending…" else "Send code") }
+                ) { Text(if (state.sending) t.sending else t.sendCode) }
             }
         },
         dismissButton = {
-            TextButton(enabled = !busy, onClick = onDismiss) { Text("Cancel") }
+            TextButton(enabled = !busy, onClick = onDismiss) { Text(s.cancel) }
         },
     )
 }

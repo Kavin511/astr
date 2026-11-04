@@ -64,7 +64,7 @@ fun LanguageSheet(onDismiss: () -> Unit) {
         ) {
             // Sheet title
             Text(
-                text = "Choose language",
+                text = LanguageText.current().chooseLanguage,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
             )
