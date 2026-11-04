@@ -33,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,7 +71,7 @@ fun ReportsScreen(
     onConsumeInitialTopic: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
 ) {
-    var openTopic by remember { mutableStateOf<ReadingTopic?>(null) }
+    var openTopic by rememberSaveable { mutableStateOf<ReadingTopic?>(null) }
     val isPremium by PremiumStore.isPremium.collectAsState()
 
     val tryOpen: (ReadingTopic) -> Unit = { topic -> openTopic = topic }
