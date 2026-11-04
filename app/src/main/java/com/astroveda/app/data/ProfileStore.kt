@@ -121,7 +121,9 @@ object ProfileStore {
             name = p[K_NAME] ?: "",
         )
         val config = p[K_AYANAMSA]?.let { runCatching { ChartConfig(ayanamsa = Ayanamsa.valueOf(it)) }.getOrNull() }
-            ?: AstroSettings.chartConfig()
+            ?: AstroSettings.chartConfig().also { fallback ->
+                runCatching { appContext.dataStore.edit { it[K_AYANAMSA] = fallback.ayanamsa.name } }
+            }
         runCatching {
             val chart = Astro.engine(config).computeChart(birth)
             UserProfile.restore(birth, chart, config, p[K_CITY])
