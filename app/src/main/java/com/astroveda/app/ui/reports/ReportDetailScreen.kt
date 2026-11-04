@@ -1,6 +1,7 @@
 package com.astroveda.app.ui.reports
 
 import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,7 +24,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,28 +32,34 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.app.audio.TtsReader
 import com.astroveda.app.audio.rememberTtsReader
+import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.PremiumStore
+import com.astroveda.app.data.ReadingAccess
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
+import com.astroveda.app.data.ValueMoments
 import com.astroveda.core.Reading
-import com.astroveda.core.Section
 import com.astroveda.core.VedicInterpreter
+import java.time.Instant
 
 // ---------------------------------------------------------------------------
 // ViewModel state
@@ -64,43 +69,51 @@ import com.astroveda.core.VedicInterpreter
 sealed class ReadingState {
     object Loading : ReadingState()
     data class Ready(val reading: Reading) : ReadingState()
-    data class Error(val message: String) : ReadingState()
+    /** [missingChart] when there are no birth details yet, else the interpreter failed. */
+    data class Error(val missingChart: Boolean) : ReadingState()
 }
 
 // ---------------------------------------------------------------------------
 // ViewModel
 // ---------------------------------------------------------------------------
 
-/** Transit-sensitive topics whose reading depends on today's planetary positions. */
+/** Topics whose reading or header score reads today's planetary positions. */
 private fun ReadingTopic.needsTransit(): Boolean = when (this) {
-    ReadingTopic.TODAY, ReadingTopic.WEEK, ReadingTopic.MONTH,
-    ReadingTopic.YEAR, ReadingTopic.SADE_SATI -> true
-    else -> false
+    ReadingTopic.FAMILY, ReadingTopic.EDUCATION, ReadingTopic.REMEDIES,
+    ReadingTopic.DASHA, ReadingTopic.MANGAL_DOSHA -> false
+    else -> true
 }
 
 /**
  * Produces the reading for a single [ReadingTopic] from the deterministic,
  * on-device [VedicInterpreter] — no network, no AI, no per-reading cost. The
- * same chart always yields the same reading. Transit-sensitive topics also read
- * today's planetary positions via [TransitProvider]. Keyed by [topic.id] via
- * [ReportDetailViewModelFactory] so each topic gets its own instance.
+ * same chart always yields the same reading. Transit-sensitive topics read
+ * today's planetary positions from [TransitProvider] for the same instant the
+ * dasha is read at. Keyed by [topic.id] via [ReportDetailViewModelFactory] so
+ * each topic gets its own instance.
  */
 class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
 
     var state by mutableStateOf<ReadingState>(ReadingState.Loading)
         private set
 
+    private var language: AstroSettings.Language? = null
+
+    /** Computes the reading unless one already exists in the current app language. */
     fun fetchIfNeeded() {
-        if (state !is ReadingState.Loading) return
+        val lang = AstroSettings.language
+        if (state !is ReadingState.Loading && lang == language) return
+        language = lang
         val chart = UserProfile.chart ?: run {
-            state = ReadingState.Error("Birth details are required to generate this reading.")
+            state = ReadingState.Error(missingChart = true)
             return
         }
         // Reading today's horoscope is the streak-building event (retention hook).
         if (topic == ReadingTopic.TODAY) StreakStore.recordVisitToday()
         state = runCatching {
+            val now = Instant.now()
             val transit = if (topic.needsTransit()) {
-                runCatching { TransitProvider.current() }.getOrNull()
+                runCatching { TransitProvider.current(now) }.getOrNull()
             } else null
             // Current age from the saved birth date makes readings life-stage aware.
             val age = UserProfile.birth?.let { b ->
@@ -111,12 +124,12 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                     ).years
                 }.getOrNull()?.takeIf { it in 0..120 }
             }
-            VedicInterpreter.interpret(chart, topic.id, transit, age, AstroSettings.language.code)
+            VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now)
         }.fold(
             onSuccess = { ReadingState.Ready(it) },
             onFailure = {
                 Log.e("ReportDetail", "interpret() failed for ${topic.id}", it)
-                ReadingState.Error("This reading couldn't be prepared. Please try again.")
+                ReadingState.Error(missingChart = false)
             },
         )
     }
@@ -151,6 +164,10 @@ class ReportDetailViewModelFactory(private val topic: ReadingTopic) : ViewModelP
  * "← Back" [TextButton] at the top, matching the pattern used in
  * [SettingsScreen]. [onOpenPremium] opens the paywall overlay.
  *
+ * A premium topic opened by a free user is a preview: the score header and the
+ * first [ReadingAccess.freeSectionCount] sections in full, the rest locked
+ * behind an unlock card; Listen and Share use the free part only.
+ *
  * Guard: if [UserProfile.chart] is null when the composable enters
  * composition the ViewModel surfaces a message asking the user to add birth
  * details rather than crashing.
@@ -170,9 +187,27 @@ fun ReportDetailScreen(
     // rememberTtsReader() creates one TtsReader per composition and shuts it
     // down automatically via DisposableEffect when this screen leaves.
     val tts = rememberTtsReader()
+    val t = ReadingText.current()
+    val isPremium by PremiumStore.isPremium.collectAsState()
+    val upgradeHint by PremiumStore.upgradeHint.collectAsState()
+    val freeCount = ReadingAccess.freeSectionCount(topic, isPremium)
+    val activity = LocalActivity.current
+    val language = AstroSettings.language
 
-    // Trigger the fetch the first time this composable enters composition.
-    LaunchedEffect(topic.id) { viewModel.fetchIfNeeded() }
+    // Fetch on first composition, and again when the app language changes.
+    LaunchedEffect(topic.id, language) { viewModel.fetchIfNeeded() }
+
+    val ready = viewModel.state is ReadingState.Ready
+    var reported by rememberSaveable(topic.id) { mutableStateOf(false) }
+    LaunchedEffect(topic.id, ready) {
+        if (!ready || reported) return@LaunchedEffect
+        reported = true
+        Analytics.log(
+            Analytics.Event.READING_OPEN,
+            mapOf("topic" to topic.id, "preview" to (freeCount != null)),
+        )
+        activity?.let { ValueMoments.readingViewed(it, topic.id) }
+    }
 
     Column(
         modifier = modifier
@@ -195,41 +230,32 @@ fun ReportDetailScreen(
             )
         }
 
-        ReadingContent(
-            state = viewModel.state,
-            tts = tts,
-            topicTitle = topic.title,
-            onRetry = { viewModel.retry() },
-            onRegenerate = { viewModel.regenerate() },
-        )
+        when (val state = viewModel.state) {
+            is ReadingState.Loading -> ReadingLoadingCard()
+            is ReadingState.Ready -> ReadingBody(
+                reading = state.reading,
+                freeCount = freeCount,
+                tts = tts,
+                t = t,
+                topicTitle = topic.title,
+                upgradeHint = upgradeHint,
+                onRegenerate = { viewModel.regenerate() },
+                onOpenPremium = onOpenPremium,
+            )
+            is ReadingState.Error -> ReadingErrorCard(
+                message = if (state.missingChart) t.needsBirthDetails else t.readingFailed,
+                t = t,
+                onRetry = { viewModel.retry() },
+            )
+        }
 
-        ReadingDisclaimer()
+        ReadingDisclaimer(t)
     }
 }
 
 // ---------------------------------------------------------------------------
 // Content composables
 // ---------------------------------------------------------------------------
-
-@Composable
-private fun ReadingContent(
-    state: ReadingState,
-    tts: TtsReader,
-    topicTitle: String,
-    onRetry: () -> Unit,
-    onRegenerate: () -> Unit,
-) {
-    when (state) {
-        is ReadingState.Loading -> ReadingLoadingCard()
-        is ReadingState.Ready   -> ReadingTextCard(
-            reading = state.reading,
-            tts = tts,
-            topicTitle = topicTitle,
-            onRegenerate = onRegenerate,
-        )
-        is ReadingState.Error   -> ReadingErrorCard(message = state.message, onRetry = onRetry)
-    }
-}
 
 @Composable
 private fun ReadingLoadingCard() {
@@ -256,15 +282,27 @@ private fun ReadingLoadingCard() {
     }
 }
 
+/**
+ * Actions, score header, lucky row and section cards of a ready reading.
+ * [freeCount] (from [ReadingAccess.freeSectionCount]) splits the sections into
+ * the visible part and the locked preview tail.
+ */
 @Composable
-private fun ReadingTextCard(
+private fun ReadingBody(
     reading: Reading,
+    freeCount: Int?,
     tts: TtsReader,
+    t: ReadingStrings,
     topicTitle: String,
+    upgradeHint: String?,
     onRegenerate: () -> Unit,
+    onOpenPremium: () -> Unit,
 ) {
-    // Flattened plain text (incl. headings) drives TTS and the share card.
-    val text = remember(reading) { reading.text() }
+    val langCode = AstroSettings.language.code
+    val format = remember(langCode) { ReadingFormat(langCode) }
+    val text = remember(reading, freeCount) { ReadingPreview.visibleText(reading, freeCount) }
+    val locked = ReadingPreview.lockedSections(reading, freeCount)
+    val headerArea = reading.scores.firstOrNull()?.area
 
     var showShareSheet by remember { mutableStateOf(false) }
     if (showShareSheet) {
@@ -275,90 +313,52 @@ private fun ReadingTextCard(
             onDismiss = { showShareSheet = false },
         )
     }
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
-        Column(modifier = Modifier.padding(20.dp)) {
 
-            // -- Action row: Listen · Share · Regenerate ----------------------
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ListenButton(tts = tts, text = text)
-                IconButton(onClick = { showShareSheet = true }) {
-                    Icon(
-                        imageVector = Icons.Filled.Share,
-                        contentDescription = "Share reading",
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                IconButton(onClick = onRegenerate) {
-                    Icon(
-                        imageVector = Icons.Filled.Refresh,
-                        contentDescription = "Regenerate reading",
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-
-            // Show a non-blocking warning when the device has no voice data for
-            // the chosen language. The user must install it from device settings.
-            if (!tts.available) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Audio isn't available for this language on your device.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // -- Action row: Listen · Share · Regenerate --------------------------
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ListenButton(tts = tts, text = text, t = t)
+            IconButton(onClick = { showShareSheet = true }) {
+                Icon(
+                    imageVector = Icons.Filled.Share,
+                    contentDescription = t.shareDescription,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant,
-            )
-
-            // -- Reading body: one labelled block per section -----------------
-            reading.sections.forEachIndexed { index, section ->
-                ReadingSection(section = section, isFirst = index == 0)
+            IconButton(onClick = onRegenerate) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = t.regenerateDescription,
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
-    }
-}
 
-/**
- * One labelled block of a reading — a heading (unless blank) followed by its
- * body paragraphs. Uses the system font so any Indian script renders (the brand
- * font is Latin-only).
- */
-@Composable
-private fun ReadingSection(section: Section, isFirst: Boolean) {
-    if (section.heading.isNotBlank()) {
-        Text(
-            text = section.heading,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-            ),
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(top = if (isFirst) 0.dp else 20.dp, bottom = 8.dp),
-        )
-    }
-    section.paragraphs.forEachIndexed { index, paragraph ->
-        Text(
-            text = paragraph,
-            style = MaterialTheme.typography.bodyLarge.copy(
-                lineHeight = 28.sp,
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-            ),
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(top = if (index == 0) 0.dp else 12.dp),
-        )
+        // Show a non-blocking warning when the device has no voice data for
+        // the chosen language. The user must install it from device settings.
+        if (!tts.available) {
+            Text(
+                text = t.audioUnavailable,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Default),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (reading.scores.isNotEmpty()) ScoreHeader(reading.scores, t, format)
+        reading.lucky?.let { LuckyRow(it, t, format, langCode) }
+
+        ReadingPreview.freeSections(reading, freeCount).forEach { section ->
+            SectionCard(section, t, format, showScore = section.area != null && section.area != headerArea)
+        }
+
+        if (locked.isNotEmpty()) {
+            LockedSections(locked, t, format)
+            UnlockCard(t, upgradeHint, onOpenPremium)
+        }
     }
 }
 
@@ -372,7 +372,7 @@ private fun ReadingSection(section: Section, isFirst: Boolean) {
  *   whenever the user changes the language in Settings.
  */
 @Composable
-private fun ListenButton(tts: TtsReader, text: String) {
+private fun ListenButton(tts: TtsReader, text: String, t: ReadingStrings) {
     val language = AstroSettings.language   // Compose-observable read
     val speaking = tts.isSpeaking
 
@@ -383,19 +383,19 @@ private fun ListenButton(tts: TtsReader, text: String) {
     ) {
         Icon(
             imageVector = if (speaking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
-            contentDescription = if (speaking) "Stop audio" else "Listen to reading",
+            contentDescription = if (speaking) t.stopDescription else t.listenDescription,
             modifier = Modifier.size(18.dp),
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = if (speaking) "Stop" else "Listen",
-            style = MaterialTheme.typography.labelLarge,
+            text = if (speaking) t.stop else t.listen,
+            style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Default),
         )
     }
 }
 
 @Composable
-private fun ReadingErrorCard(message: String, onRetry: () -> Unit) {
+private fun ReadingErrorCard(message: String, t: ReadingStrings, onRetry: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(
             color = MaterialTheme.colorScheme.errorContainer,
@@ -405,12 +405,12 @@ private fun ReadingErrorCard(message: String, onRetry: () -> Unit) {
             Text(
                 text = message,
                 color = MaterialTheme.colorScheme.onErrorContainer,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Default),
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             )
         }
         TextButton(onClick = onRetry) {
-            Text("Try again", style = MaterialTheme.typography.labelLarge)
+            Text(t.tryAgain, style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Default))
         }
     }
 }
@@ -420,10 +420,10 @@ private fun ReadingErrorCard(message: String, onRetry: () -> Unit) {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun ReadingDisclaimer() {
+private fun ReadingDisclaimer(t: ReadingStrings) {
     Text(
-        text = "For reflective guidance only — not certainties.",
-        style = MaterialTheme.typography.labelSmall,
+        text = t.disclaimer,
+        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = Modifier

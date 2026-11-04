@@ -117,17 +117,16 @@ object ChartInsights {
             ?.let { placementLine(it) }
             ?: "$name: not found in chart"
 
-    /** Current Maha Dasha lord, or null when the dasha cannot be determined. */
-    private fun currentDashaLord(chart: Chart): String? =
+    /** Maha Dasha lord running at [now], or null when the dasha cannot be determined. */
+    private fun currentDashaLord(chart: Chart, now: Instant): String? =
         runCatching {
-            VimshottariDasha.compute(chart, Instant.now()).current?.maha?.lord
+            VimshottariDasha.compute(chart, now).current?.maha?.lord
         }.getOrNull()
 
-    /** Current Antar Dasha lord, or null. */
-    private fun currentAntarLord(chart: Chart): String? =
+    /** Antar Dasha lord running at [now], or null. */
+    private fun currentAntarLord(chart: Chart, now: Instant): String? =
         runCatching {
-            val dasha = VimshottariDasha.compute(chart, Instant.now()).current ?: return@runCatching null
-            val now = Instant.now()
+            val dasha = VimshottariDasha.compute(chart, now).current ?: return@runCatching null
             dasha.antarDashas.firstOrNull { antar ->
                 val start = java.time.OffsetDateTime.parse(antar.startDate).toInstant()
                 val end = java.time.OffsetDateTime.parse(antar.endDate).toInstant()
@@ -150,97 +149,98 @@ object ChartInsights {
      * Any unrecognised topic falls through to the general summary.
      *
      * The returned string is plain text (no markdown) so it embeds cleanly
-     * in a Gemini prompt without rendering artefacts.
+     * in a Gemini prompt without rendering artefacts. [now] selects the
+     * running dasha.
      */
-    fun factorsFor(chart: Chart, topic: String): String {
+    fun factorsFor(chart: Chart, topic: String, now: Instant = Instant.now()): String {
         val key = topic.lowercase().trim()
         return when {
-            key.startsWith("career")         -> careerFactors(chart)
-            key.startsWith("love")           -> loveFactors(chart)
-            key.startsWith("marriage")       -> marriageFactors(chart)
-            key.startsWith("health")         -> healthFactors(chart)
-            key.startsWith("wealth")         -> wealthFactors(chart)
-            key.startsWith("family")         -> familyFactors(chart)
-            key.startsWith("education")      -> educationFactors(chart)
-            key.startsWith("personality")    -> personalityFactors(chart)
-            key.startsWith("today")          -> horoscopeFactors(chart, "Today")
-            key.startsWith("week")           -> horoscopeFactors(chart, "This Week")
-            key.startsWith("month")          -> horoscopeFactors(chart, "This Month")
-            key.startsWith("year")           -> horoscopeFactors(chart, "This Year")
-            key.startsWith("dasha")          -> dashaFactors(chart)
-            key.startsWith("sade_sati")      -> sadeSatiFactors(chart)
-            key.startsWith("mangal_dosha")   -> mangalDoshaFactors(chart)
-            key.startsWith("remedies")       -> remediesFactors(chart)
-            else                             -> generalFactors(chart)
+            key.startsWith("career")         -> careerFactors(chart, now)
+            key.startsWith("love")           -> loveFactors(chart, now)
+            key.startsWith("marriage")       -> marriageFactors(chart, now)
+            key.startsWith("health")         -> healthFactors(chart, now)
+            key.startsWith("wealth")         -> wealthFactors(chart, now)
+            key.startsWith("family")         -> familyFactors(chart, now)
+            key.startsWith("education")      -> educationFactors(chart, now)
+            key.startsWith("personality")    -> personalityFactors(chart, now)
+            key.startsWith("today")          -> horoscopeFactors(chart, "Today", now)
+            key.startsWith("week")           -> horoscopeFactors(chart, "This Week", now)
+            key.startsWith("month")          -> horoscopeFactors(chart, "This Month", now)
+            key.startsWith("year")           -> horoscopeFactors(chart, "This Year", now)
+            key.startsWith("dasha")          -> dashaFactors(chart, now)
+            key.startsWith("sade_sati")      -> sadeSatiFactors(chart, now)
+            key.startsWith("mangal_dosha")   -> mangalDoshaFactors(chart, now)
+            key.startsWith("remedies")       -> remediesFactors(chart, now)
+            else                             -> generalFactors(chart, now)
         }
     }
 
     // -- Topic implementations -------------------------------------------------
 
-    private fun careerFactors(chart: Chart): String = buildString {
+    private fun careerFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("CAREER FACTORS:")
         appendLine(houseLine(chart, 10))   // karma bhava
         appendLine(houseLine(chart, 2))    // wealth / income
         appendLine(houseLine(chart, 11))   // gains / ambitions
         appendLine("Saturn: ${namedPlanetLine(chart, "Saturn")}")
         appendLine("Sun (authority, recognition): ${namedPlanetLine(chart, "Sun")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun loveFactors(chart: Chart): String = buildString {
+    private fun loveFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("LOVE FACTORS:")
         appendLine(houseLine(chart, 5))    // romance, affection
         appendLine(houseLine(chart, 7))    // partnerships
         appendLine("Venus (relationships): ${namedPlanetLine(chart, "Venus")}")
         appendLine("Moon (emotions): ${namedPlanetLine(chart, "Moon")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun marriageFactors(chart: Chart): String = buildString {
+    private fun marriageFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("MARRIAGE FACTORS:")
         appendLine(houseLine(chart, 7))    // spouse / partnership
         appendLine("Venus: ${namedPlanetLine(chart, "Venus")}")
         appendLine("Jupiter (blessings, dharma): ${namedPlanetLine(chart, "Jupiter")}")
         appendLine("Mars (Mangal dosha check) — natal house: ${namedPlanetLine(chart, "Mars")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun healthFactors(chart: Chart): String = buildString {
+    private fun healthFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("HEALTH FACTORS:")
         appendLine(houseLine(chart, 1))    // lagna / body / vitality
         appendLine(houseLine(chart, 6))    // illness, debts, enemies
         val ascLordName = houseLord(chart, 1)
         appendLine("Ascendant lord ($ascLordName): ${namedPlanetLine(chart, ascLordName)}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun wealthFactors(chart: Chart): String = buildString {
+    private fun wealthFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("WEALTH FACTORS:")
         appendLine(houseLine(chart, 2))    // accumulated wealth, speech
         appendLine(houseLine(chart, 11))   // income, gains
         appendLine("Jupiter (abundance): ${namedPlanetLine(chart, "Jupiter")}")
         appendLine("Venus (material comforts): ${namedPlanetLine(chart, "Venus")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun familyFactors(chart: Chart): String = buildString {
+    private fun familyFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("FAMILY FACTORS:")
         appendLine(houseLine(chart, 2))    // immediate family, speech
         appendLine(houseLine(chart, 4))    // mother, home, roots
         appendLine("Moon (nurturing, home): ${namedPlanetLine(chart, "Moon")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun educationFactors(chart: Chart): String = buildString {
+    private fun educationFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("EDUCATION FACTORS:")
         appendLine(houseLine(chart, 4))    // schooling, foundational learning
         appendLine(houseLine(chart, 5))    // intellect, creativity, higher studies
         appendLine("Mercury (intellect, communication): ${namedPlanetLine(chart, "Mercury")}")
         appendLine("Jupiter (wisdom, higher learning): ${namedPlanetLine(chart, "Jupiter")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun personalityFactors(chart: Chart): String = buildString {
+    private fun personalityFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("PERSONALITY FACTORS:")
         val ascSign = AstroConstants.SIGNS_EN[chart.ascendant.signIndex]
         val ascNak = chart.ascendant.nakshatra
@@ -253,30 +253,29 @@ object ChartInsights {
         if (firstHousePlanets.isNotEmpty()) {
             appendLine("Planets in 1st house: ${firstHousePlanets.joinToString { it.name }}")
         }
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun horoscopeFactors(chart: Chart, period: String): String = buildString {
+    private fun horoscopeFactors(chart: Chart, period: String, now: Instant): String = buildString {
         appendLine("$period HOROSCOPE FACTORS:")
         val ascSign = AstroConstants.SIGNS_EN[chart.ascendant.signIndex]
         appendLine("Ascendant: $ascSign")
         appendLine("Moon sign: ${namedPlanetLine(chart, "Moon")}")
         appendLine("Sun sign: ${namedPlanetLine(chart, "Sun")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
         appendLine("(Note: real transit positions are supplied separately to the AI prompt.)")
     }
 
-    private fun dashaFactors(chart: Chart): String = buildString {
+    private fun dashaFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("DASHA FACTORS:")
         val ascSign = AstroConstants.SIGNS_EN[chart.ascendant.signIndex]
         val moonSign = chart.planets.firstOrNull { it.name == "Moon" }?.signEn ?: "unknown"
         appendLine("Ascendant: $ascSign; Moon sign: $moonSign")
-        val dasha = runCatching { VimshottariDasha.compute(chart, Instant.now()) }.getOrNull()
+        val dasha = runCatching { VimshottariDasha.compute(chart, now) }.getOrNull()
         if (dasha != null) {
             val current = dasha.current
             if (current != null) {
                 appendLine("Maha Dasha: ${current.maha.lord} (${current.maha.startDate.take(10)} to ${current.maha.endDate.take(10)})")
-                val now = Instant.now()
                 val activeAntar = current.antarDashas.firstOrNull { antar ->
                     val start = java.time.OffsetDateTime.parse(antar.startDate).toInstant()
                     val end = java.time.OffsetDateTime.parse(antar.endDate).toInstant()
@@ -298,17 +297,17 @@ object ChartInsights {
         }
     }
 
-    private fun sadeSatiFactors(chart: Chart): String = buildString {
+    private fun sadeSatiFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("SADE SATI FACTORS:")
         val moon = chart.planets.firstOrNull { it.name == "Moon" }
         appendLine("Moon sign: ${moon?.signEn ?: "unknown"} (house ${moon?.house ?: "?"})")
         appendLine("(Sade Sati occurs when transiting Saturn moves through the 12th, 1st, and 2nd signs from the natal Moon.)")
         appendLine("Natal Saturn: ${namedPlanetLine(chart, "Saturn")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
         appendLine("(Current transit Saturn position is supplied separately to the AI prompt.)")
     }
 
-    private fun mangalDoshaFactors(chart: Chart): String = buildString {
+    private fun mangalDoshaFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("MANGAL DOSHA FACTORS:")
         val mars = chart.planets.firstOrNull { it.name == "Mars" }
         if (mars != null) {
@@ -322,10 +321,10 @@ object ChartInsights {
         appendLine("Venus: ${namedPlanetLine(chart, "Venus")}")
         appendLine("Jupiter: ${namedPlanetLine(chart, "Jupiter")}")
         appendLine(houseLine(chart, 7))
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun remediesFactors(chart: Chart): String = buildString {
+    private fun remediesFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("REMEDIES CONTEXT FACTORS:")
         val ascLord = houseLord(chart, 1)
         appendLine("Ascendant: ${AstroConstants.SIGNS_EN[chart.ascendant.signIndex]} (lord: $ascLord)")
@@ -334,10 +333,10 @@ object ChartInsights {
         appendLine("Saturn (karmic planet): ${namedPlanetLine(chart, "Saturn")}")
         appendLine("Mars: ${namedPlanetLine(chart, "Mars")}")
         appendLine("Rahu: ${namedPlanetLine(chart, "Rahu")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
-    private fun generalFactors(chart: Chart): String = buildString {
+    private fun generalFactors(chart: Chart, now: Instant): String = buildString {
         appendLine("GENERAL CHART FACTORS:")
         val ascSign = AstroConstants.SIGNS_EN[chart.ascendant.signIndex]
         val ascNak = chart.ascendant.nakshatra
@@ -346,16 +345,16 @@ object ChartInsights {
         appendLine("Ascendant lord ($ascLord): ${namedPlanetLine(chart, ascLord)}")
         appendLine("Moon: ${namedPlanetLine(chart, "Moon")}")
         appendLine("Sun: ${namedPlanetLine(chart, "Sun")}")
-        appendMahaAntar(chart)
+        appendMahaAntar(chart, now)
     }
 
     // -------------------------------------------------------------------------
     // Shared Maha/Antar Dasha append helper (used by every topic)
     // -------------------------------------------------------------------------
 
-    private fun StringBuilder.appendMahaAntar(chart: Chart) {
-        val maha = currentDashaLord(chart)
-        val antar = currentAntarLord(chart)
+    private fun StringBuilder.appendMahaAntar(chart: Chart, now: Instant) {
+        val maha = currentDashaLord(chart, now)
+        val antar = currentAntarLord(chart, now)
         if (maha != null) {
             append("Current Maha Dasha lord: $maha")
             if (antar != null) append("; Antar Dasha lord: $antar")

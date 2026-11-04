@@ -246,7 +246,7 @@ private fun ReadingCard(
             } else {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Open ${topic.title} reading",
+                    contentDescription = ReadingText.current().openReading.replace("{title}", topic.title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                 )
