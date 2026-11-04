@@ -25,7 +25,7 @@ FREE FEATURES
 • Personality reading, and a free preview of every other reading
 • Share your kundli or a reading as an image
 • Daily reminder at the time you choose
-• The whole app in 11 languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia
+• Use Pushya in 11 languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia
 
 PUSHYA PREMIUM
 Unlock every personalised reading worked out from your chart, each with life-area scores and the chart reasons behind them:

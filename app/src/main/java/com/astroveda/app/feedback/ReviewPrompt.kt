@@ -16,6 +16,7 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** When the Play in-app review may be requested. */
@@ -26,18 +27,18 @@ internal object ReviewEligibility {
 
     /**
      * Right after a full (not preview) reading, for a user on a streak of at
-     * least [MIN_STREAK_DAYS] days, outside their first app launch, and at
-     * most once per [MIN_DAYS_BETWEEN_ASKS] days.
+     * least [MIN_STREAK_DAYS] days who has read in more than one app session
+     * ([readingSessions]), at most once per [MIN_DAYS_BETWEEN_ASKS] days.
      */
     fun isEligible(
         streakDays: Int,
-        launches: Int,
+        readingSessions: Int,
         lastAskedAtMillis: Long,
         nowMillis: Long,
         preview: Boolean,
     ): Boolean =
         streakDays >= MIN_STREAK_DAYS &&
-            launches > 1 &&
+            readingSessions > 1 &&
             !preview &&
             (lastAskedAtMillis == NEVER ||
                 nowMillis - lastAskedAtMillis >= TimeUnit.DAYS.toMillis(MIN_DAYS_BETWEEN_ASKS))
@@ -48,17 +49,15 @@ object ReviewPrompt : ValueMoments.Listener {
     private const val TAG = "ReviewPrompt"
     private const val PREFS = "review_prompt"
     private const val KEY_LAST_ASKED = "last_asked_at"
-    private const val KEY_LAUNCHES = "launches"
+    private const val KEY_READING_SESSIONS = "reading_sessions"
 
     private var prefs: SharedPreferences? = null
-    private var launches = 0
+    private var sessionCounted = false
+    private var request: Job? = null
 
-    /** Call once from Application.onCreate; counts this launch and starts listening. */
+    /** Call once from Application.onCreate. */
     fun init(context: Context) {
-        val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs = p
-        launches = p.getInt(KEY_LAUNCHES, 0) + 1
-        p.edit().putInt(KEY_LAUNCHES, launches).apply()
+        prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         ValueMoments.addListener(this)
     }
 
@@ -66,21 +65,28 @@ object ReviewPrompt : ValueMoments.Listener {
         val p = prefs ?: return
         val owner = activity as? LifecycleOwner ?: return
         val topic = ReadingTopic.entries.firstOrNull { it.id == topicId } ?: return
+        if (!sessionCounted) {
+            sessionCounted = true
+            p.edit().putInt(KEY_READING_SESSIONS, p.getInt(KEY_READING_SESSIONS, 0) + 1).apply()
+        }
+        if (request?.isActive == true) return
         val now = System.currentTimeMillis()
         val eligible = ReviewEligibility.isEligible(
             streakDays = StreakStore.current,
-            launches = launches,
+            readingSessions = p.getInt(KEY_READING_SESSIONS, 0),
             lastAskedAtMillis = p.getLong(KEY_LAST_ASKED, ReviewEligibility.NEVER),
             nowMillis = now,
             preview = ReadingAccess.isPreview(topic, PremiumStore.isPremium.value),
         )
         if (!eligible) return
-        p.edit().putLong(KEY_LAST_ASKED, now).apply()
-        Analytics.log(Analytics.Event.REVIEW_PROMPT)
         val manager = ReviewManagerFactory.create(activity)
-        owner.lifecycleScope.launch {
-            runCatching { manager.launchReview(activity, manager.requestReview()) }
-                .onFailure { Log.w(TAG, "in-app review unavailable", it) }
+        request = owner.lifecycleScope.launch {
+            runCatching {
+                val info = manager.requestReview()
+                p.edit().putLong(KEY_LAST_ASKED, now).apply()
+                Analytics.log(Analytics.Event.REVIEW_PROMPT)
+                manager.launchReview(activity, info)
+            }.onFailure { Log.w(TAG, "in-app review unavailable", it) }
         }
     }
 }

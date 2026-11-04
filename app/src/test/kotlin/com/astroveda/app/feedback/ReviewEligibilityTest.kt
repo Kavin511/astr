@@ -12,16 +12,16 @@ class ReviewEligibilityTest {
 
     private fun eligible(
         streakDays: Int = 3,
-        launches: Int = 2,
+        readingSessions: Int = 2,
         lastAskedAtMillis: Long = ReviewEligibility.NEVER,
         nowMillis: Long = now,
         preview: Boolean = false,
-    ) = ReviewEligibility.isEligible(streakDays, launches, lastAskedAtMillis, nowMillis, preview)
+    ) = ReviewEligibility.isEligible(streakDays, readingSessions, lastAskedAtMillis, nowMillis, preview)
 
     @Test
-    fun aThreeDayStreakAfterTheFirstLaunchIsEligibleWhenNeverAsked() {
+    fun aThreeDayStreakAfterTheFirstReadingSessionIsEligibleWhenNeverAsked() {
         assertTrue(eligible())
-        assertTrue(eligible(streakDays = 40, launches = 300))
+        assertTrue(eligible(streakDays = 40, readingSessions = 300))
     }
 
     @Test
@@ -31,9 +31,9 @@ class ReviewEligibilityTest {
     }
 
     @Test
-    fun theFirstLaunchNeverAsks() {
-        assertFalse(eligible(launches = 1))
-        assertFalse(eligible(launches = 0))
+    fun theFirstReadingSessionNeverAsks() {
+        assertFalse(eligible(readingSessions = 1))
+        assertFalse(eligible(readingSessions = 0))
     }
 
     @Test
