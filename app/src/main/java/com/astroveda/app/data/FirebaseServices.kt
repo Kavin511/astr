@@ -66,7 +66,7 @@ object FirebaseServices {
     fun init(context: Context, consentGranted: Boolean, analyticsEnabled: Boolean) {
         appContext = context.applicationContext
         if (!configured) return
-        applyConsent(analyticsEnabled)
+        applyConsent(consentGranted && analyticsEnabled)
         if (consentGranted) ensureRemoteConfigStarted()
     }
 
