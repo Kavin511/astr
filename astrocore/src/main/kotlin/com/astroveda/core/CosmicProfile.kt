@@ -11,8 +11,9 @@ enum class Modality { MOVABLE, FIXED, DUAL }
 /**
  * The "this is you" facts of a natal chart for the cosmic-profile reveal.
  * Rashi, nakshatra, element, modality, gana and yoni are read from the Moon;
- * the ruling planet is the lagna lord; the lucky colour, number and day
- * belong to the Moon-sign lord. Language-free: the app names everything.
+ * the ruling planet is the lagna lord, and the lucky colour, number and day
+ * are its own ([LuckyRules.natal]), as in every reading. Language-free: the
+ * app names everything.
  */
 data class CosmicProfile(
     val moonSignIndex: Int,
@@ -35,7 +36,6 @@ data class CosmicProfile(
         fun of(chart: Chart, now: Instant): CosmicProfile {
             val moon = chart.planet("Moon")
             val lagna = chart.ascendant.signIndex
-            val rashiLord = ChartInsights.signLord(moon.signIndex)
             return CosmicProfile(
                 moonSignIndex = moon.signIndex,
                 nakshatraIndex = moon.nakshatraIndex,
@@ -48,11 +48,7 @@ data class CosmicProfile(
                 modality = modality(moon.signIndex),
                 gana = NatalAttributes.gana(moon.nakshatraIndex),
                 yoni = NatalAttributes.yoni(moon.nakshatraIndex),
-                lucky = Lucky(
-                    colourKey = LuckyRules.colourKey(rashiLord),
-                    number = LuckyRules.number(rashiLord),
-                    weekday = LuckyRules.weekday(rashiLord),
-                ),
+                lucky = LuckyRules.natal(chart),
                 mahadasha = VimshottariDasha.compute(chart, now).current?.maha,
             )
         }
