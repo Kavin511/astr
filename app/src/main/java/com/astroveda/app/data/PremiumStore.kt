@@ -14,6 +14,7 @@ import com.astroveda.app.billing.PremiumBillingSession
 import com.astroveda.app.notif.TrialReminder
 import com.astroveda.app.ui.premium.PremiumCopy
 import com.astroveda.app.ui.premium.PremiumText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -169,6 +170,7 @@ object PremiumStore {
                 PremiumBillingSession(activity).use { session ->
                     val connected = session.connect()
                     if (!connected) return@use PremiumPurchaseResult.Error(t.playUnavailable)
+                    rememberPending(chosen(choice))
                     val result = session.launchSubscriptionFlow(activity, choice, obfuscatedAccountId())
                     when (result) {
                         is PremiumBillingSession.FlowOutcome.Purchased -> {
@@ -178,10 +180,7 @@ object PremiumStore {
                             persistPremium(true)
                             PremiumPurchaseResult.Success
                         }
-                        is PremiumBillingSession.FlowOutcome.Pending -> {
-                            rememberPending(chosen(choice))
-                            PremiumPurchaseResult.Pending
-                        }
+                        is PremiumBillingSession.FlowOutcome.Pending -> PremiumPurchaseResult.Pending
                         is PremiumBillingSession.FlowOutcome.AlreadyOwned -> {
                             val purchases = session.querySubscriptions()
                                 ?: return@use PremiumPurchaseResult.Error(t.playUnreachable)
@@ -192,20 +191,29 @@ object PremiumStore {
                                     completePending(it)
                                     session.acknowledge(it.token)
                                 }
+                                forgetPending()
                                 PremiumPurchaseResult.Success
                             } else {
                                 PremiumPurchaseResult.Error(t.stillProcessing)
                             }
                         }
                         is PremiumBillingSession.FlowOutcome.OfferChanged -> {
+                            forgetPending()
                             setOffers(result.offers)
                             PremiumPurchaseResult.OfferChanged
                         }
-                        is PremiumBillingSession.FlowOutcome.UserCancelled -> PremiumPurchaseResult.UserCancelled
-                        is PremiumBillingSession.FlowOutcome.Error -> PremiumPurchaseResult.Error(result.message)
+                        is PremiumBillingSession.FlowOutcome.UserCancelled -> {
+                            forgetPending()
+                            PremiumPurchaseResult.UserCancelled
+                        }
+                        is PremiumBillingSession.FlowOutcome.Error -> {
+                            forgetPending()
+                            PremiumPurchaseResult.Error(result.message)
+                        }
                     }
                 }
             }.getOrElse {
+                if (it is CancellationException) throw it
                 Log.w(TAG, "subscribe failed: ${it.message}")
                 PremiumPurchaseResult.Error(UserFacingErrors.localize(UserFacingErrors.PAYMENT_FAILED))
             }
@@ -266,10 +274,7 @@ object PremiumStore {
             ?.putString(KEY_PURCHASE_TOKEN, token)
             ?.putString(KEY_PURCHASE_BASE_PLAN, plan.basePlanId)
             ?.putString(KEY_PURCHASE_OFFER, plan.offerId)
-            ?.remove(KEY_PENDING_BASE_PLAN)
-            ?.remove(KEY_PENDING_OFFER)
-            ?.remove(KEY_PENDING_TRIAL)
-            ?.remove(KEY_PENDING_FIRST_CHARGE)
+            ?.removePending()
             ?.apply()
         val ctx = appContext ?: return
         val trial = plan.trial ?: return
@@ -289,6 +294,16 @@ object PremiumStore {
             ?.putString(KEY_PENDING_FIRST_CHARGE, plan.firstCharge)
             ?.apply()
     }
+
+    private fun forgetPending() {
+        prefs?.edit()?.removePending()?.apply()
+    }
+
+    private fun SharedPreferences.Editor.removePending(): SharedPreferences.Editor =
+        remove(KEY_PENDING_BASE_PLAN)
+            .remove(KEY_PENDING_OFFER)
+            .remove(KEY_PENDING_TRIAL)
+            .remove(KEY_PENDING_FIRST_CHARGE)
 
     private fun completePending(purchase: PurchaseSnapshot) {
         val p = prefs ?: return
@@ -312,7 +327,7 @@ object PremiumStore {
     private const val TAG = "PremiumStore"
 }
 
-/** What was bought: saved at purchase, or held while a payment is pending. */
+/** What was bought: saved at purchase, or held from opening the Play sheet until the purchase is recorded. */
 private data class ChosenPlan(
     val basePlanId: String,
     val offerId: String?,
