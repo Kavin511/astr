@@ -81,9 +81,9 @@ object DailyReminder {
         val request = PeriodicWorkRequestBuilder<DailyHoroscopeWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(initialDelayMillis(), TimeUnit.MILLISECONDS)
             .build()
-        // UPDATE (not KEEP) so changing the reminder time re-applies immediately.
+        // CANCEL_AND_REENQUEUE so the next run is the next occurrence of the configured time.
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request,
+            WORK_NAME, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request,
         )
     }
 
