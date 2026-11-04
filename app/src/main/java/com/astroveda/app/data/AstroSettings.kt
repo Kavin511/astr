@@ -19,11 +19,7 @@ import com.astroveda.core.ChartConfig
 object AstroSettings {
 
     /** Visual layout of the chart — same data, different regional convention. */
-    enum class ChartStyle(val label: String) {
-        NORTH("North Indian"),
-        SOUTH("South Indian"),
-        EAST("East Indian"),
-    }
+    enum class ChartStyle { NORTH, SOUTH, EAST }
 
     /**
      * App/content language. [nativeLabel] is shown in the language picker in its

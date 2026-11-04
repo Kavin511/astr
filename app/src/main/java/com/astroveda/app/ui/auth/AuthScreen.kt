@@ -67,6 +67,7 @@ fun AuthScreen(
     // to show the reCAPTCHA/Play Integrity bottom sheet.
     val context = LocalContext.current
     val activity = context as? Activity
+    val t = AuthText.current()
 
     // ── UI state ──────────────────────────────────────────────────────────────
     var phoneDigits by remember { mutableStateOf("") }       // 10 raw digits
@@ -86,11 +87,11 @@ fun AuthScreen(
     fun sendCode() {
         val digits = phoneDigits.trim()
         if (digits.length != 10) {
-            error = "Enter a 10-digit Indian mobile number."
+            error = t.enterTenDigits
             return
         }
         if (activity == null) {
-            error = "Unable to start verification — please restart the app."
+            error = t.cantStartVerification
             return
         }
         clearError()
@@ -116,7 +117,7 @@ fun AuthScreen(
     fun verifyOtp() {
         val vid = verificationId ?: return
         if (otpCode.trim().length != 6) {
-            error = "Enter the 6-digit code we sent you."
+            error = t.enterSixDigits
             return
         }
         clearError()
@@ -152,10 +153,7 @@ fun AuthScreen(
         )
 
         Text(
-            text = if (inOtpStep)
-                "Enter the 6-digit code sent to ${e164()}."
-            else
-                "We'll text you a 6-digit code to verify your number.",
+            text = if (inOtpStep) t.otpIntro.replace("{phone}", e164()) else t.phoneIntro,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -202,7 +200,7 @@ fun AuthScreen(
                 shape = MaterialTheme.shapes.small,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = "Error: $msg" },
+                    .semantics { contentDescription = t.errorDescription.replace("{message}", msg) },
             ) {
                 Text(
                     text = msg,
@@ -219,7 +217,7 @@ fun AuthScreen(
                 CircularProgressIndicator(
                     modifier = Modifier
                         .size(36.dp)
-                        .semantics { contentDescription = "Verifying, please wait" },
+                        .semantics { contentDescription = t.verifyingWait },
                 )
             }
         } else {
@@ -231,7 +229,7 @@ fun AuthScreen(
                     .heightIn(min = 48.dp),
             ) {
                 Text(
-                    text = if (inOtpStep) "Verify" else "Send code",
+                    text = if (inOtpStep) t.verify else t.sendCode,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -250,7 +248,7 @@ fun AuthScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp),
             ) {
-                Text("Change number / Resend")
+                Text(t.changeNumber)
             }
         }
 
@@ -269,7 +267,8 @@ private fun PhoneEntrySection(
     enabled: Boolean,
     onDone: () -> Unit,
 ) {
-    Text("Mobile number", style = MaterialTheme.typography.titleSmall)
+    val t = AuthText.current()
+    Text(t.mobileNumber, style = MaterialTheme.typography.titleSmall)
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -293,7 +292,7 @@ private fun PhoneEntrySection(
             modifier = Modifier.weight(1f),
             placeholder = {
                 Text(
-                    "10-digit number",
+                    t.tenDigitNumber,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -309,7 +308,7 @@ private fun PhoneEntrySection(
     }
 
     Text(
-        text = "Standard SMS rates may apply.",
+        text = t.smsRates,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -325,8 +324,9 @@ private fun OtpEntrySection(
     onDone: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
+    val t = AuthText.current()
 
-    Text("Verification code", style = MaterialTheme.typography.titleSmall)
+    Text(t.verificationCode, style = MaterialTheme.typography.titleSmall)
 
     OutlinedTextField(
         value = otpCode,
@@ -336,7 +336,7 @@ private fun OtpEntrySection(
             .focusRequester(focusRequester),
         placeholder = {
             Text(
-                "6-digit code",
+                t.sixDigitCode,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -351,7 +351,7 @@ private fun OtpEntrySection(
     )
 
     Text(
-        text = "Check your SMS inbox. The code is valid for 60 seconds.",
+        text = t.codeValidity,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -361,13 +361,14 @@ private fun OtpEntrySection(
 
 @Composable
 private fun GuestSection(onSignedIn: () -> Unit) {
+    val t = AuthText.current()
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text = "Not ready to sign in?",
+            text = t.notReady,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -376,13 +377,13 @@ private fun GuestSection(onSignedIn: () -> Unit) {
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
             Text(
-                "Continue as guest",
+                t.continueAsGuest,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "In guest mode your kundli stays only on this device.",
+            text = t.guestNote,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp),

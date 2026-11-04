@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import com.astroveda.app.data.AstroSettings
 
 /**
  * Vedic-astrology app theme.
@@ -102,5 +103,6 @@ fun MyApplicationTheme(
     content: @Composable () -> Unit,
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    val typography = if (AstroSettings.language == AstroSettings.Language.ENGLISH) Typography else SystemFontTypography
+    MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
 }

@@ -52,13 +52,12 @@ object AuthManager {
     val isSignedIn: Boolean get() = user != null
 
     /**
-     * Human-readable identifier for the current session.
-     * Returns the phone number if available, then email, then "Guest".
+     * Human-readable identifier for the current session: the phone number if
+     * available, then email, else null.
      */
-    fun displayName(): String =
+    fun displayName(): String? =
         user?.phoneNumber?.takeIf { it.isNotBlank() }
             ?: user?.email?.takeIf { it.isNotBlank() }
-            ?: "Guest"
 
     // -------------------------------------------------------------------------
     // Lifecycle
@@ -273,7 +272,7 @@ object AuthManager {
     ) {
         val current = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
         if (current == null) {
-            onError("You're signed out — sign in again to continue.")
+            onError(UserFacingErrors.localize(UserFacingErrors.SIGNED_OUT))
             return
         }
         runCatching {

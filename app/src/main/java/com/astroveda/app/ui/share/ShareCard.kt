@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.data.Analytics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,6 +76,7 @@ fun ShareCard(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val t = ShareText.current()
     Column(
         modifier = modifier
             .width(340.dp)
@@ -101,7 +103,7 @@ fun ShareCard(
         Text(title, style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface)
         if (!personName.isNullOrBlank()) {
             Text(
-                "for $personName",
+                t.forName.replace("{name}", personName),
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurfaceVariant,
             )
@@ -118,7 +120,7 @@ fun ShareCard(
         HorizontalDivider(color = scheme.primary.copy(alpha = 0.25f))
         Spacer(Modifier.height(12.dp))
         Text(
-            "✨ Your free Vedic reading · Pushya",
+            t.readingFooter,
             style = MaterialTheme.typography.labelMedium,
             color = scheme.onSurfaceVariant,
         )
@@ -141,6 +143,7 @@ fun ShareCardSheet(
     val scope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
     var sharing by remember { mutableStateOf(false) }
+    val t = ShareText.current()
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -150,7 +153,7 @@ fun ShareCardSheet(
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Share your reading", style = MaterialTheme.typography.titleMedium)
+            Text(t.shareYourReading, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(16.dp))
 
             // Draw the card into a capturable graphics layer.
@@ -174,7 +177,8 @@ fun ShareCardSheet(
                             val uri = withContext(Dispatchers.IO) {
                                 saveBitmapToCache(context, bitmap, "pushya_reading.png")
                             }
-                            shareImage(context, uri, title)
+                            shareImage(context, uri, t.shareReading, t.readingImageText.replace("{title}", title))
+                            Analytics.log(Analytics.Event.SHARE_CARD, mapOf("kind" to "reading_image"))
                         }
                         sharing = false
                         onDismiss()
@@ -185,10 +189,16 @@ fun ShareCardSheet(
             ) {
                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Share image")
+                Text(t.shareImage)
             }
-            TextButton(onClick = { shareText(context, title, text); onDismiss() }) {
-                Text("Share as text instead")
+            TextButton(
+                onClick = {
+                    shareText(context, t.shareReading, "${t.readingTextHeader.replace("{title}", title)}\n\n$text")
+                    Analytics.log(Analytics.Event.SHARE_CARD, mapOf("kind" to "reading_text"))
+                    onDismiss()
+                },
+            ) {
+                Text(t.shareAsText)
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -197,13 +207,13 @@ fun ShareCardSheet(
 
 // -- Sharing plumbing ---------------------------------------------------------
 
-internal fun shareImage(context: Context, uri: android.net.Uri, title: String) =
-    shareFile(context, uri, "image/png", "Share reading", "$title — my Vedic reading from Pushya ✨")
+internal fun shareImage(context: Context, uri: android.net.Uri, chooserTitle: String, text: String) =
+    shareFile(context, uri, "image/png", chooserTitle, text)
 
-private fun shareText(context: Context, title: String, text: String) {
+private fun shareText(context: Context, chooserTitle: String, text: String) {
     val intent = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, "$title — my reading from Pushya:\n\n$text")
+        putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(intent, "Share reading"))
+    context.startActivity(Intent.createChooser(intent, chooserTitle))
 }

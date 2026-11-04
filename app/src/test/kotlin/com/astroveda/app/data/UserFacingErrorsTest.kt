@@ -78,6 +78,42 @@ class UserFacingErrorsTest {
     }
 
     @Test
+    fun messagesFollowTheAppLanguage() {
+        val raw = "The verification code from SMS/TOTP is invalid."
+        assertEquals(
+            "यह कोड सही नहीं है। SMS देखकर फिर से कोशिश करें।",
+            UserFacingErrors.auth(raw, UserFacingErrors.SOMETHING_WENT_WRONG, AstroSettings.Language.HINDI),
+        )
+        assertEquals(
+            "உங்கள் எண்ணைச் சரிபார்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+            UserFacingErrors.auth("INTERNAL_ERROR", UserFacingErrors.VERIFICATION_FAILED, AstroSettings.Language.TAMIL),
+        )
+        assertEquals(
+            "Google Play ಅನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+            UserFacingErrors.billing(BillingResponseCode.NETWORK_ERROR, AstroSettings.Language.KANNADA),
+        )
+    }
+
+    @Test
+    fun everyConstantLocalizesAndOtherTextPassesThrough() {
+        val constants = listOf(
+            UserFacingErrors.VERIFICATION_FAILED,
+            UserFacingErrors.SOMETHING_WENT_WRONG,
+            UserFacingErrors.PAYMENT_FAILED,
+            UserFacingErrors.SIGNED_OUT,
+        )
+        for (lang in AstroSettings.Language.entries) {
+            val localized = constants.map { UserFacingErrors.localize(it, lang) }
+            assertEquals(lang.name, constants.size, localized.toSet().size)
+            if (lang == AstroSettings.Language.ENGLISH) assertEquals(constants, localized)
+            else localized.forEach { assertFalse("${lang.name}: $it", it in constants) }
+        }
+        val custom = "Your Pushya Premium is active."
+        assertEquals(custom, UserFacingErrors.localize(custom, AstroSettings.Language.MARATHI))
+        assertEquals(custom, UserFacingErrors.auth("INTERNAL", custom, AstroSettings.Language.MARATHI))
+    }
+
+    @Test
     fun unknownBillingCodeIsGenericAndHasNoCodeNumber() {
         val msg = UserFacingErrors.billing(BillingResponseCode.DEVELOPER_ERROR)
         assertEquals(UserFacingErrors.PAYMENT_FAILED, msg)

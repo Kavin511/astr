@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.birth
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.UserProfile
@@ -41,7 +43,8 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val birthState = rememberBirthEntryState()
     var isCasting by remember { mutableStateOf(false) }
-    var castError by remember { mutableStateOf<String?>(null) }
+    var castFailed by remember { mutableStateOf(false) }
+    val t = BirthText.current()
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(20.dp)) {
         // Hero prompt above the form.
@@ -53,14 +56,13 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "Unlock your personal readings",
+                text = t.onboardingTitle,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "Add your birth details once — we'll read your stars for career, " +
-                    "love, health and the year ahead.",
+                text = t.onboardingBody,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -69,17 +71,17 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
         }
 
         // Inline birth-entry form (reuses the shared component).
-        BirthEntry(state = birthState, title = "Your birth details")
+        BirthEntry(state = birthState, title = t.yourBirthDetails)
 
         // Error surface — shown only when the last cast attempt failed.
-        castError?.let { message ->
+        if (castFailed) {
             Surface(
                 color = MaterialTheme.colorScheme.errorContainer,
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(
-                    text = message,
+                    text = t.castFailed,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -92,7 +94,7 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
             onClick = {
                 val b = birth ?: return@Button
                 isCasting = true
-                castError = null
+                castFailed = false
                 scope.launch {
                     val result = runCatching {
                         withContext(Dispatchers.Default) {
@@ -101,7 +103,12 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
                         }
                     }
                     isCasting = false
-                    result.onFailure { castError = it.message ?: "Something went wrong. Please try again." }
+                    result
+                        .onSuccess { Analytics.log(Analytics.Event.ONBOARDING_COMPLETE) }
+                        .onFailure {
+                            Log.w("BirthOnboarding", "cast failed", it)
+                            castFailed = true
+                        }
                     // On success UserProfile.chart becomes non-null via mutableStateOf,
                     // which triggers recomposition and renders the host's chart content.
                 }
@@ -118,7 +125,7 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
         ) {
             Text(
-                if (isCasting) "Setting up your readings…" else "Get my readings",
+                if (isCasting) t.settingUp else t.getReadings,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
