@@ -405,9 +405,6 @@ private fun Plans(
         )
         return
     }
-    val monthly = plans.firstOrNull { it.period == PlanPeriod.MONTHLY }
-    val yearly = plans.firstOrNull { it.period == PlanPeriod.YEARLY }
-    val savings = if (monthly != null && yearly != null) OfferCatalog.savingsPercent(monthly, yearly) else null
     Column(
         modifier = Modifier.selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -418,8 +415,7 @@ private fun Plans(
                 selected = option.basePlanId == selected?.basePlanId,
                 badges = listOfNotNull(
                     option.trial?.let { PremiumCopy.trialBadge(it, t) },
-                    savings?.takeIf { option.period == PlanPeriod.YEARLY }
-                        ?.let { PremiumCopy.fill(t.saveBadge, "percent" to it) },
+                    PremiumCopy.saveBadge(option, plans, t),
                 ),
                 perMonth = PremiumCopy.perMonth(option, t, locale),
                 t = t,

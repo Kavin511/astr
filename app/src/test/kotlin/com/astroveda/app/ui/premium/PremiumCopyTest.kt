@@ -37,6 +37,23 @@ class PremiumCopyTest {
     ).single()
 
     @Test
+    fun eachYearlyPlanShowsItsOwnSaving() {
+        val twoYearly = OfferCatalog.planOptions(
+            listOf(
+                OfferFixtures.monthly,
+                OfferFixtures.yearly,
+                OfferSnapshot("yearly-plus", null, "t", emptyList(), listOf(recurring(1_499_000_000L, "₹1,499", "P1Y"))),
+            ),
+        )
+        val badges = twoYearly.associate { it.basePlanId to PremiumCopy.saveBadge(it, twoYearly, en) }
+        assertEquals("Save 58%", badges["yearly"])
+        assertEquals("Save 37%", badges["yearly-plus"])
+        assertNull(badges["monthly"])
+        assertNull(PremiumCopy.saveBadge(yearlyPlain, listOf(yearlyPlain), en))
+        assertEquals("58% बचत", PremiumCopy.saveBadge(yearlyTrial, plans, hi))
+    }
+
+    @Test
     fun durationsReadNaturally() {
         assertEquals("1 day", PremiumCopy.duration(Period.ofDays(1), en))
         assertEquals("7 days", PremiumCopy.duration(Period.ofDays(7), en))
