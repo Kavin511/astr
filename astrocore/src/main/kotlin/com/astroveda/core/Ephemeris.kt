@@ -1,5 +1,7 @@
 package com.astroveda.core
 
+import java.time.Instant
+
 /**
  * The astronomy seam.
  *
@@ -23,7 +25,34 @@ interface Ephemeris {
 
     /** Sidereal position + daily speed of a body. speed < 0 => retrograde. */
     fun bodySidereal(jdUt: Double, body: Body): BodyPosition
+
+    /** Julian Day in UT for an instant (JD 2440587.5 = the Unix epoch). */
+    fun julianDayUt(instant: Instant): Double =
+        instant.toEpochMilli() / VimshottariDasha.MILLIS_PER_DAY + 2440587.5
+
+    /**
+     * Julian Day (UT) of the first rise or set of [body] at or after [jdUtFrom]
+     * at sea level, or null when the body does not rise or set (circumpolar).
+     * [mode] picks the point of the disc that touches the horizon.
+     */
+    fun riseSet(
+        jdUtFrom: Double,
+        body: Body,
+        lat: Double,
+        lon: Double,
+        event: RiseSet,
+        mode: RiseSetMode = RiseSetMode.UPPER_LIMB_REFRACTED,
+    ): Double?
 }
+
+enum class RiseSet { RISE, SET }
+
+/**
+ * Horizon convention for [Ephemeris.riseSet]: the disc's upper limb with
+ * standard atmospheric refraction (civil sunrise), or the disc centre on the
+ * geometric horizon (Drik Panchang's moonrise and moonset).
+ */
+enum class RiseSetMode { UPPER_LIMB_REFRACTED, CENTRE_UNREFRACTED }
 
 /** Sidereal longitude (deg) and speed (deg/day; negative = retrograde). */
 data class BodyPosition(val longitude: Double, val speed: Double)
