@@ -1,10 +1,12 @@
 package com.astroveda.app.ui.today
 
+import com.astroveda.core.AreaScore
 import com.astroveda.core.AstroConstants
 import com.astroveda.core.Band
 import com.astroveda.core.DayFactor
 import com.astroveda.core.DayFactorKind
 import com.astroveda.core.DayScore
+import com.astroveda.core.LifeArea
 import com.astroveda.core.Observance
 import com.astroveda.core.ObservanceDay
 import com.astroveda.core.Paksha
@@ -85,6 +87,10 @@ internal fun TodayStrings.why(factor: DayFactor, phrases: Phrases, moonSignLord:
         }
     }
 }
+
+/** [score] as the Today reading's overall score, with the reason line the Today card shows. */
+internal fun TodayStrings.overall(score: DayScore, phrases: Phrases, moonSignLord: String): AreaScore =
+    AreaScore(LifeArea.OVERALL, score.score, score.band, why(score.why, phrases, moonSignLord))
 
 /** The practical tip: the band's advice plus what the Moon's house from the natal Moon brings. */
 internal fun TodayStrings.tip(score: DayScore, phrases: Phrases): String {

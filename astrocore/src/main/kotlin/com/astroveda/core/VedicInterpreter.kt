@@ -78,6 +78,9 @@ object VedicInterpreter {
      * @param lang language code ("en","hi","bn",…); falls back to English.
      * @param now the instant that selects the running dasha; the same chart,
      *   transit, language and [now] always give the same reading.
+     * @param dayScore the [DailyOutlook] day score at [now], already phrased;
+     *   when given it is the Today horoscope's OVERALL score, so Today shows
+     *   one number for the day. Other topics ignore it.
      */
     fun interpret(
         chart: Chart,
@@ -86,6 +89,7 @@ object VedicInterpreter {
         ageYears: Int? = null,
         lang: String = "en",
         now: Instant = Instant.now(),
+        dayScore: AreaScore? = null,
     ): Reading {
         val p = phrasesFor(lang)
         val s = scorePhrasesFor(lang)
@@ -103,7 +107,7 @@ object VedicInterpreter {
             key.startsWith("dasha")       -> dasha(p, chart, ageYears, now)
             key.startsWith("mangal")      -> mangalDosha(p, chart)
             key.startsWith("sade")        -> sadeSati(p, chart, transit)
-            key.startsWith("today")       -> horoscope(p, s, chart, transit, Period.DAY, now)
+            key.startsWith("today")       -> horoscope(p, s, chart, transit, Period.DAY, now, dayScore)
             key.startsWith("week")        -> horoscope(p, s, chart, transit, Period.WEEK, now)
             key.startsWith("month")       -> horoscope(p, s, chart, transit, Period.MONTH, now)
             key.startsWith("year")        -> horoscope(p, s, chart, transit, Period.YEAR, now)
@@ -717,6 +721,7 @@ object VedicInterpreter {
         transit: TransitContext?,
         period: Period,
         now: Instant,
+        dayScore: AreaScore? = null,
     ): Reading {
         val label = when (period) {
             Period.DAY -> p.periodDay; Period.WEEK -> p.periodWeek
@@ -735,11 +740,13 @@ object VedicInterpreter {
             pick?.let { usedReasons += Triple(it.kind, it.planet, it.house) }
             sc.area to pick
         }
-        val scores = scored.map { areaScore(p, s, it, reasons[it.area]) }
+        val scores = scored.map {
+            if (it.area == LifeArea.OVERALL && dayScore != null) dayScore else areaScore(p, s, it, reasons[it.area])
+        }
         val usedRemedies = mutableSetOf<String>()
 
         val moon = placement(chart, "Moon")
-        val overall = scored.first { it.area == LifeArea.OVERALL }
+        val overall = scores.first { it.area == LifeArea.OVERALL }
         val focus = mutableListOf<String?>()
         if (transit != null && moon != null) {
             period.drivers.forEachIndexed { i, planet ->

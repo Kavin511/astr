@@ -46,11 +46,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.app.audio.TtsReader
 import com.astroveda.app.audio.rememberTtsReader
 import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.PanchangSettings
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingAccess
 import com.astroveda.app.data.ReadingTopic
@@ -58,11 +60,22 @@ import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.ValueMoments
+import com.astroveda.app.ui.today.TodayRepository
+import com.astroveda.app.ui.today.TodayText
+import com.astroveda.app.ui.today.overall
+import com.astroveda.core.AreaScore
 import com.astroveda.core.Chart
+import com.astroveda.core.ChartConfig
+import com.astroveda.core.ChartInsights
 import com.astroveda.core.Reading
 import com.astroveda.core.VedicInterpreter
+import com.astroveda.core.phrasesFor
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 // ---------------------------------------------------------------------------
 // ViewModel state
@@ -92,8 +105,9 @@ private fun ReadingTopic.needsTransit(): Boolean = when (this) {
  * on-device [VedicInterpreter] — no network, no AI, no per-reading cost. The
  * same chart always yields the same reading. Transit-sensitive topics read
  * today's planetary positions from [TransitProvider] for the same instant the
- * dasha is read at. Keyed by [topic.id] via [ReportDetailViewModelFactory] so
- * each topic gets its own instance.
+ * dasha is read at, and Today's overall score is the Today home's day score
+ * ([TodayRepository]) for that instant. Keyed by [topic.id] via
+ * [ReportDetailViewModelFactory] so each topic gets its own instance.
  */
 class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
 
@@ -104,6 +118,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
     private data class Basis(val language: AstroSettings.Language, val chart: Chart?, val day: LocalDate?)
 
     private var basis: Basis? = null
+    private var job: Job? = null
 
     /**
      * Computes the reading unless one already exists for the current app
@@ -117,32 +132,37 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         val next = Basis(lang, current, LocalDate.now().takeIf { topic.needsTransit() })
         if (state !is ReadingState.Loading && next == basis) return
         basis = next
+        job?.cancel()
         val chart = current ?: run {
             state = ReadingState.Error(missingChart = true)
             return
         }
-        state = runCatching {
+        val config = UserProfile.chartConfig
+        job = viewModelScope.launch {
             val now = Instant.now()
-            val transit = if (topic.needsTransit()) {
-                runCatching { TransitProvider.current(UserProfile.chartConfig, now) }.getOrNull()
-            } else null
-            // Current age from the saved birth date makes readings life-stage aware.
-            val age = UserProfile.birth?.let { b ->
-                runCatching {
-                    java.time.Period.between(
-                        java.time.LocalDate.of(b.year, b.month, b.day),
-                        java.time.LocalDate.now(),
-                    ).years
-                }.getOrNull()?.takeIf { it in 0..120 }
-            }
-            VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now)
-        }.fold(
-            onSuccess = { ReadingState.Ready(it) },
-            onFailure = {
-                Log.e("ReportDetail", "interpret() failed for ${topic.id}", it)
-                ReadingState.Error(missingChart = false)
-            },
-        )
+            val dayScore = if (topic == ReadingTopic.TODAY) todayScore(chart, config, now, lang) else null
+            state = runCatching {
+                val transit = if (topic.needsTransit()) {
+                    runCatching { TransitProvider.current(config, now) }.getOrNull()
+                } else null
+                // Current age from the saved birth date makes readings life-stage aware.
+                val age = UserProfile.birth?.let { b ->
+                    runCatching {
+                        java.time.Period.between(
+                            java.time.LocalDate.of(b.year, b.month, b.day),
+                            java.time.LocalDate.now(),
+                        ).years
+                    }.getOrNull()?.takeIf { it in 0..120 }
+                }
+                VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now, dayScore)
+            }.fold(
+                onSuccess = { ReadingState.Ready(it) },
+                onFailure = {
+                    Log.e("ReportDetail", "interpret() failed for ${topic.id}", it)
+                    ReadingState.Error(missingChart = false)
+                },
+            )
+        }
     }
 
     fun retry() {
@@ -154,6 +174,24 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
     fun regenerate() {
         state = ReadingState.Loading
         fetchIfNeeded()
+    }
+}
+
+/** The Today home's day score at [now] for the Panchang city, or null when it can't be computed. */
+private suspend fun todayScore(chart: Chart, config: ChartConfig, now: Instant, lang: AstroSettings.Language): AreaScore? {
+    val city = PanchangSettings.city ?: return null
+    return try {
+        val outlook = TodayRepository.load(now.atZone(ZoneId.of(city.tz)).toLocalDate(), city, chart, config).outlook
+        TodayText.forLanguage(lang).overall(
+            outlook.at(now),
+            phrasesFor(lang.code),
+            ChartInsights.signLord(chart.planet("Moon").signIndex),
+        )
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("ReportDetail", "day score unavailable", e)
+        null
     }
 }
 
