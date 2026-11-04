@@ -80,15 +80,41 @@ class PremiumGatingTest {
         assertFalse(PremiumGating.isGranted("uidA", ""))
     }
 
+    @Test
+    fun willRenewOnlyWhileAutoRenewIsOn() {
+        assertTrue(PremiumGating.willRenew(listOf(snap(premium, PurchaseStateCode.PURCHASED, acknowledged = true))))
+        assertFalse(
+            PremiumGating.willRenew(
+                listOf(snap(premium, PurchaseStateCode.PURCHASED, acknowledged = true, autoRenewing = false)),
+            ),
+        )
+        assertFalse(PremiumGating.willRenew(listOf(snap(premium, PurchaseStateCode.PENDING, acknowledged = false))))
+        assertFalse(PremiumGating.willRenew(listOf(snap("recharge_100", PurchaseStateCode.PURCHASED, acknowledged = true))))
+        assertFalse(PremiumGating.willRenew(emptyList()))
+    }
+
+    @Test
+    fun obfuscatedAccountIdIsSha256Hex() {
+        assertEquals(
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            sha256Hex("abc"),
+        )
+        val id = sha256Hex("3f2c1f0e-6a59-4b8e-9d1c-0b7f3a2e5d41")
+        assertEquals(64, id.length)
+        assertTrue(id.all { it in '0'..'9' || it in 'a'..'f' })
+    }
+
     private fun snap(
         sku: String,
         state: Int,
         acknowledged: Boolean,
         token: String = "token",
+        autoRenewing: Boolean = true,
     ): PurchaseSnapshot = PurchaseSnapshot(
         productIds = listOf(sku),
         state = state,
         acknowledged = acknowledged,
         token = token,
+        autoRenewing = autoRenewing,
     )
 }
