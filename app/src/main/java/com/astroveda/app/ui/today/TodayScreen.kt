@@ -248,11 +248,11 @@ private fun Typography.withFontFamily(f: FontFamily) = Typography(
 
 @Composable
 private fun Greeting(t: TodayStrings, date: LocalDate, locale: Locale) {
-    val name = UserProfile.birth?.name?.trim().orEmpty()
+    val name = UserProfile.givenName
     val dateText = remember(date, locale) { DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(date) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            if (name.isEmpty()) t.namaste else t.namasteName.fill("name" to name),
+            if (name == null) t.namaste else t.namasteName.fill("name" to name),
             style = MaterialTheme.typography.headlineMedium,
         )
         Text(

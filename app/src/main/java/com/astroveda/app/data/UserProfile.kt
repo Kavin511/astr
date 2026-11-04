@@ -56,6 +56,9 @@ object UserProfile {
         this.cityLabel = null
     }
 
+    /** The name typed at birth entry, or null when none was given. */
+    val givenName: String? get() = birth?.givenName()
+
     /** A compact chart summary for the AI prompt, or null if no chart is set. */
     fun chartSummary(): String? {
         val c = chart ?: return null
@@ -79,3 +82,6 @@ object UserProfile {
         }.trim()
     }
 }
+
+/** [BirthInput.name] without the "Chart" placeholder saved for a blank name; null when none was given. */
+fun BirthInput.givenName(): String? = name.trim().takeUnless { it.isEmpty() || it == "Chart" }
