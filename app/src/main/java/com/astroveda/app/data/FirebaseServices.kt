@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus
+import com.google.firebase.analytics.FirebaseAnalytics.ConsentType
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -69,8 +71,9 @@ object FirebaseServices {
     }
 
     /**
-     * Enable or disable Analytics + Crashlytics collection to match the user's
-     * privacy consent. Called from [init] at startup and from
+     * Enable or disable Analytics + Crashlytics collection, and Analytics
+     * storage, to match the user's privacy consent. The advertising consent
+     * types stay denied. Called from [init] at startup and from
      * [ConsentStore.grant] the moment consent is given. Safe to call before
      * Firebase is configured (no-op).
      */
@@ -78,7 +81,17 @@ object FirebaseServices {
         val ctx = appContext ?: return
         if (!configured) return
         runCatching {
-            FirebaseAnalytics.getInstance(ctx).setAnalyticsCollectionEnabled(granted)
+            FirebaseAnalytics.getInstance(ctx).run {
+                setAnalyticsCollectionEnabled(granted)
+                setConsent(
+                    mapOf(
+                        ConsentType.ANALYTICS_STORAGE to if (granted) ConsentStatus.GRANTED else ConsentStatus.DENIED,
+                        ConsentType.AD_STORAGE to ConsentStatus.DENIED,
+                        ConsentType.AD_USER_DATA to ConsentStatus.DENIED,
+                        ConsentType.AD_PERSONALIZATION to ConsentStatus.DENIED,
+                    )
+                )
+            }
             FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = granted
         }.onFailure { Log.w(TAG, "applyConsent failed", it) }
     }
