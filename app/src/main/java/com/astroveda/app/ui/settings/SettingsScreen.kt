@@ -184,7 +184,7 @@ private fun DailyReminderCard() {
                     )
                 }
                 Switch(
-                    checked = enabled && allowed,
+                    checked = enabled,
                     onCheckedChange = setReminder,
                 )
             }
@@ -198,7 +198,7 @@ private fun DailyReminderCard() {
                 TextButton(onClick = { setReminder(true) }) { Text(t.turnOnNotifications) }
             }
 
-            if (enabled && allowed) {
+            if (enabled) {
                 HorizontalDivider(
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                     color = MaterialTheme.colorScheme.outlineVariant,
