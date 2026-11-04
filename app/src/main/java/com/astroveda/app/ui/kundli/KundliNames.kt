@@ -27,8 +27,9 @@ fun String.fill(vararg slots: Pair<String, Any>): String =
 /** Number and date formatting for Kundli tables in the app language's [Locale]. */
 object KundliFormat {
 
-    /** The formatting locale for app language [langCode], e.g. ta-IN. */
-    fun locale(langCode: String): Locale = Locale.Builder().setLanguage(langCode).setRegion("IN").build()
+    /** The formatting locale for app language [langCode], e.g. ta-IN, with Latin (ASCII) digits. */
+    fun locale(langCode: String): Locale =
+        Locale.Builder().setLanguage(langCode).setRegion("IN").setUnicodeLocaleKeyword("nu", "latn").build()
 
     fun integer(value: Int, locale: Locale): String = String.format(locale, "%d", value)
 
@@ -44,7 +45,7 @@ object KundliFormat {
     fun date(iso: String, zone: ZoneId, locale: Locale): String =
         OffsetDateTime.parse(iso).atZoneSameInstant(zone).format(localized(DateTimeFormatter.ofPattern("d MMM yyyy"), locale))
 
-    /** [formatter] in [locale], writing that locale's digits like [decimal] does. */
+    /** [formatter] in [locale], writing the same digits as [decimal]. */
     fun localized(formatter: DateTimeFormatter, locale: Locale): DateTimeFormatter =
         formatter.withLocale(locale).withDecimalStyle(DecimalStyle.of(locale))
 }
