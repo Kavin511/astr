@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.app.audio.TtsReader
 import com.astroveda.app.audio.rememberTtsReader
@@ -57,9 +58,11 @@ import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.ValueMoments
+import com.astroveda.core.Chart
 import com.astroveda.core.Reading
 import com.astroveda.core.VedicInterpreter
 import java.time.Instant
+import java.time.LocalDate
 
 // ---------------------------------------------------------------------------
 // ViewModel state
@@ -97,19 +100,27 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
     var state by mutableStateOf<ReadingState>(ReadingState.Loading)
         private set
 
-    private var language: AstroSettings.Language? = null
+    /** What the current [state] was computed for: language, chart and, for transit topics, the day. */
+    private data class Basis(val language: AstroSettings.Language, val chart: Chart?, val day: LocalDate?)
 
-    /** Computes the reading unless one already exists in the current app language. */
+    private var basis: Basis? = null
+
+    /**
+     * Computes the reading unless one already exists for the current app
+     * language and chart and, for transit topics, for today.
+     */
     fun fetchIfNeeded() {
         val lang = AstroSettings.language
-        if (state !is ReadingState.Loading && lang == language) return
-        language = lang
-        val chart = UserProfile.chart ?: run {
+        val current = UserProfile.chart
+        // Reading today's horoscope is the streak-building event (retention hook).
+        if (topic == ReadingTopic.TODAY && current != null) StreakStore.recordVisitToday()
+        val next = Basis(lang, current, LocalDate.now().takeIf { topic.needsTransit() })
+        if (state !is ReadingState.Loading && next == basis) return
+        basis = next
+        val chart = current ?: run {
             state = ReadingState.Error(missingChart = true)
             return
         }
-        // Reading today's horoscope is the streak-building event (retention hook).
-        if (topic == ReadingTopic.TODAY) StreakStore.recordVisitToday()
         state = runCatching {
             val now = Instant.now()
             val transit = if (topic.needsTransit()) {
@@ -194,8 +205,11 @@ fun ReportDetailScreen(
     val activity = LocalActivity.current
     val language = AstroSettings.language
 
-    // Fetch on first composition, and again when the app language changes.
-    LaunchedEffect(topic.id, language) { viewModel.fetchIfNeeded() }
+    // Fetch on first composition, on every resume and when the app language changes.
+    LifecycleResumeEffect(topic.id, language) {
+        viewModel.fetchIfNeeded()
+        onPauseOrDispose { }
+    }
 
     val ready = viewModel.state is ReadingState.Ready
     var reported by rememberSaveable(topic.id) { mutableStateOf(false) }
