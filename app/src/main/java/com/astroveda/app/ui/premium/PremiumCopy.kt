@@ -101,6 +101,12 @@ object PremiumCopy {
         else -> t.legalMonthly
     }
 
+    /** "Save 58%" for a yearly [p] against the monthly plan among [plans]; null when there is no such saving. */
+    fun saveBadge(p: PlanOption, plans: List<PlanOption>, t: PremiumStrings): String? =
+        plans.firstOrNull { it.period == PlanPeriod.MONTHLY }
+            ?.let { OfferCatalog.savingsPercent(it, p) }
+            ?.let { fill(t.saveBadge, "percent" to it) }
+
     /** Short upgrade CTA: "7 days free" when a trial is offered, else the default plan's price. */
     fun upgradeHint(options: List<PlanOption>, t: PremiumStrings): String? {
         options.firstNotNullOfOrNull { it.trial }?.let { return trialBadge(it, t) }
