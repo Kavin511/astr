@@ -207,7 +207,7 @@ object PremiumStore {
                 }
             }.getOrElse {
                 Log.w(TAG, "subscribe failed: ${it.message}")
-                PremiumPurchaseResult.Error(UserFacingErrors.PAYMENT_FAILED)
+                PremiumPurchaseResult.Error(UserFacingErrors.localize(UserFacingErrors.PAYMENT_FAILED))
             }
         }
     }
