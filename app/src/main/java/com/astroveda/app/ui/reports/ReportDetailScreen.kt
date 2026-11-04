@@ -138,6 +138,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
             return
         }
         val config = UserProfile.chartConfig
+        state = ReadingState.Loading
         job = viewModelScope.launch {
             val now = Instant.now()
             val dayScore = if (topic == ReadingTopic.TODAY) todayScore(chart, config, now, lang) else null
