@@ -1,7 +1,6 @@
 package com.astroveda.app.ui.chart
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +15,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextMeasurer
@@ -97,13 +97,14 @@ fun EastIndianChart(
     chart: Chart,
     modifier: Modifier = Modifier,
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val lineColor = if (dark) ChartLineDark else ChartLineLight
     val planetColor = if (dark) ChartPlanetDark else ChartPlanetLight
     val accentColor = ChartAccent
     val surface = MaterialTheme.colorScheme.surface
 
     val textMeasurer = rememberTextMeasurer()
+    val glyphs = ChartGlyphText.current()
 
     // house -> list of planets
     val planetsByHouse = remember(chart) {
@@ -261,6 +262,7 @@ fun EastIndianChart(
                     rashiStyle = rashiStyle,
                     planetStyle = planetStyle,
                     lagnaStyle = lagnaStyle,
+                    glyphs = glyphs,
                 )
             }
 
@@ -327,6 +329,7 @@ private fun DrawScope.drawEastCellContent(
     rashiStyle: TextStyle,
     planetStyle: TextStyle,
     lagnaStyle: TextStyle,
+    glyphs: ChartGlyphs,
 ) {
     val rashiLayout = textMeasurer.measure(
         text = buildAnnotatedString { append(rashi.toString()) },
@@ -334,15 +337,15 @@ private fun DrawScope.drawEastCellContent(
     )
     val lagnaLayout = if (isLagna) {
         textMeasurer.measure(
-            text = buildAnnotatedString { append("La") },
+            text = buildAnnotatedString { append(glyphs.lagna) },
             style = lagnaStyle,
         )
     } else null
     val planetLayouts = planets.map { p ->
         val text = buildAnnotatedString {
-            append(eiPlanetAbbrev(p.name))
+            append(glyphs.planet(p.name))
             if (p.retrograde) {
-                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append("(R)") }
+                withStyle(SpanStyle(fontWeight = FontWeight.Normal)) { append(glyphs.retro) }
             }
         }
         textMeasurer.measure(text = text, style = planetStyle)
@@ -367,23 +370,6 @@ private fun DrawScope.drawEastCellContent(
     for (layout in planetLayouts) {
         drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, cursorY))
         cursorY += layout.size.height + gap
-    }
-}
-
-/** Local copy of the planet abbreviation logic (mirrors NorthIndianChart). */
-private fun eiPlanetAbbrev(name: String): String {
-    val n = name.trim().lowercase()
-    return when {
-        n.startsWith("su") || n.contains("surya") || n.contains("ravi")          -> "Su"
-        n.startsWith("mo") || n.contains("chandra") || n.contains("soma")        -> "Mo"
-        n.startsWith("mar") || n.contains("mangal") || n.contains("kuja")        -> "Ma"
-        n.startsWith("me") || n.contains("budha")                                 -> "Me"
-        n.startsWith("ju") || n.contains("guru") || n.contains("brihaspati")     -> "Ju"
-        n.startsWith("ve") || n.contains("shukra")                               -> "Ve"
-        n.startsWith("sa") || n.contains("shani")                                -> "Sa"
-        n.startsWith("ra") || n.contains("rahu")                                 -> "Ra"
-        n.startsWith("ke") || n.contains("ketu")                                 -> "Ke"
-        else -> name.take(2).replaceFirstChar { it.uppercase() }
     }
 }
 

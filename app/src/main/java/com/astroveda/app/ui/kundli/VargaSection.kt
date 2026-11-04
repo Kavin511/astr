@@ -52,7 +52,9 @@ fun VargaSection(
     val vargaChart = remember(chart, selected) {
         Varga.divisional(chart, selected)
     }
-    val meta = remember(selected) { metaFor(selected) }
+    val k = KundliText.current()
+    val names = rememberKundliNames()
+    val meta = remember(selected, k) { metaFor(selected, k) }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -67,8 +69,8 @@ fun VargaSection(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = "Divisional charts",
-                style = MaterialTheme.typography.titleMedium,
+                text = k.divisionalCharts,
+                style = scriptSafe(MaterialTheme.typography.titleMedium),
             )
 
             VargaSelector(
@@ -78,7 +80,7 @@ fun VargaSection(
 
             Text(
                 text = meta.caption,
-                style = MaterialTheme.typography.bodySmall,
+                style = scriptSafe(MaterialTheme.typography.bodySmall),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -92,8 +94,8 @@ fun VargaSection(
             // orient themselves in the varga at a glance.
             val asc = vargaChart.ascendant
             Text(
-                text = "${meta.shortName} lagna: ${asc.signEn}",
-                style = MaterialTheme.typography.bodyMedium,
+                text = k.vargaLagna.fill("varga" to meta.shortName, "sign" to names.sign(asc.signIndex)),
+                style = scriptSafe(MaterialTheme.typography.bodyMedium),
             )
         }
     }
@@ -181,21 +183,9 @@ private data class VargaMeta(
     val caption: String,
 )
 
-private fun metaFor(division: Int): VargaMeta = when (division) {
-    1 -> VargaMeta(
-        shortName = "D1",
-        caption = "D1 · Rashi — whole life, overall themes and disposition.",
-    )
-    9 -> VargaMeta(
-        shortName = "D9",
-        caption = "D9 · Navamsa — marriage, dharma and inner strength of planets.",
-    )
-    10 -> VargaMeta(
-        shortName = "D10",
-        caption = "D10 · Dasamsa — career, profession and public standing.",
-    )
-    else -> VargaMeta(
-        shortName = "D$division",
-        caption = "D$division divisional chart.",
-    )
+private fun metaFor(division: Int, k: KundliStrings): VargaMeta = when (division) {
+    1 -> VargaMeta(shortName = "D1", caption = k.captionD1)
+    9 -> VargaMeta(shortName = "D9", caption = k.captionD9)
+    10 -> VargaMeta(shortName = "D10", caption = k.captionD10)
+    else -> VargaMeta(shortName = "D$division", caption = "D$division")
 }
