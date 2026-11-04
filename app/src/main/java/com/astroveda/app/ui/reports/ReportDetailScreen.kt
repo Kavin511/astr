@@ -114,8 +114,16 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
     var state by mutableStateOf<ReadingState>(ReadingState.Loading)
         private set
 
-    /** What the current [state] was computed for: language, chart and, for transit topics, the day. */
-    private data class Basis(val language: AstroSettings.Language, val chart: Chart?, val day: LocalDate?)
+    /**
+     * What the current [state] was computed for: language, chart, for transit
+     * topics the day, and for Today the start of the Today card's current score segment.
+     */
+    private data class Basis(
+        val language: AstroSettings.Language,
+        val chart: Chart?,
+        val day: LocalDate?,
+        val segment: Instant? = null,
+    )
 
     private var basis: Basis? = null
     private var job: Job? = null
@@ -129,7 +137,13 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         val current = UserProfile.chart
         // Reading today's horoscope is the streak-building event (retention hook).
         if (topic == ReadingTopic.TODAY && current != null) StreakStore.recordVisitToday()
-        val next = Basis(lang, current, LocalDate.now().takeIf { topic.needsTransit() })
+        val config = UserProfile.chartConfig
+        val next = Basis(
+            lang,
+            current,
+            LocalDate.now().takeIf { topic.needsTransit() },
+            current?.takeIf { topic == ReadingTopic.TODAY }?.let { todaySegment(it, config, Instant.now()) },
+        )
         if (state !is ReadingState.Loading && next == basis) return
         basis = next
         job?.cancel()
@@ -137,11 +151,11 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
             state = ReadingState.Error(missingChart = true)
             return
         }
-        val config = UserProfile.chartConfig
         state = ReadingState.Loading
         job = viewModelScope.launch {
             val now = Instant.now()
             val dayScore = if (topic == ReadingTopic.TODAY) todayScore(chart, config, now, lang) else null
+            if (dayScore != null && basis == next) basis = next.copy(segment = todaySegment(chart, config, now))
             state = runCatching {
                 val transit = if (topic.needsTransit()) {
                     runCatching { TransitProvider.current(config, now) }.getOrNull()
@@ -177,6 +191,13 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         state = ReadingState.Loading
         fetchIfNeeded()
     }
+}
+
+/** When the Today card's score segment at [now] began, or null when that day isn't loaded yet. */
+private fun todaySegment(chart: Chart, config: ChartConfig, now: Instant): Instant? {
+    val city = PanchangSettings.city ?: return null
+    val date = now.atZone(ZoneId.of(city.tz)).toLocalDate()
+    return TodayRepository.cached(date, city, chart, config)?.outlook?.at(now)?.from
 }
 
 /** The Today home's day score at [now] for the Panchang city, or null when it can't be computed. */
