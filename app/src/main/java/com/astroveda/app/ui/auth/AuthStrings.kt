@@ -23,6 +23,8 @@ data class AuthStrings(
     val notReady: String = "Not ready to sign in?",
     val continueAsGuest: String = "Continue as guest",
     val guestNote: String = "Your kundli always stays on this device. Signing in is optional.",
+    val noAccountNeeded: String =
+        "You don't need an account. Pushya works fully without one, and Premium belongs to your Google Play account.",
 )
 
 val AuthText = Localized(
@@ -48,6 +50,7 @@ val AuthText = Localized(
             notReady = "अभी साइन इन नहीं करना चाहते?",
             continueAsGuest = "अतिथि के रूप में जारी रखें",
             guestNote = "आपकी कुंडली हमेशा इसी डिवाइस पर रहती है। साइन इन करना वैकल्पिक है।",
+            noAccountNeeded = "आपको खाते की ज़रूरत नहीं है। Pushya बिना खाते के पूरी तरह काम करता है, और Premium आपके Google Play खाते से जुड़ा रहता है।",
         ),
         Language.BENGALI to AuthStrings(
             phoneIntro = "আপনার নম্বর যাচাই করতে আমরা SMS-এ 6 সংখ্যার একটি কোড পাঠাব।",
@@ -69,6 +72,7 @@ val AuthText = Localized(
             notReady = "এখনই সাইন ইন করতে চান না?",
             continueAsGuest = "অতিথি হিসেবে চালিয়ে যান",
             guestNote = "আপনার কুণ্ডলী সবসময় এই ডিভাইসেই থাকে। সাইন ইন করা ঐচ্ছিক।",
+            noAccountNeeded = "আপনার অ্যাকাউন্টের প্রয়োজন নেই। অ্যাকাউন্ট ছাড়াই Pushya পুরোপুরি কাজ করে, আর Premium আপনার Google Play অ্যাকাউন্টের সঙ্গে যুক্ত থাকে।",
         ),
         Language.TELUGU to AuthStrings(
             phoneIntro = "మీ నంబర్‌ను ధృవీకరించడానికి 6 అంకెల కోడ్‌ను SMS ద్వారా పంపుతాం.",
@@ -90,6 +94,7 @@ val AuthText = Localized(
             notReady = "ఇప్పుడే సైన్ ఇన్ చేయాలనుకోవడం లేదా?",
             continueAsGuest = "అతిథిగా కొనసాగండి",
             guestNote = "మీ జాతకం ఎల్లప్పుడూ ఈ పరికరంలోనే ఉంటుంది. సైన్ ఇన్ ఐచ్ఛికం.",
+            noAccountNeeded = "మీకు ఖాతా అవసరం లేదు. ఖాతా లేకుండానే Pushya పూర్తిగా పనిచేస్తుంది, Premium మీ Google Play ఖాతాతోనే ఉంటుంది.",
         ),
         Language.MARATHI to AuthStrings(
             phoneIntro = "तुमचा नंबर पडताळण्यासाठी आम्ही 6 अंकी कोड SMS ने पाठवू.",
@@ -111,6 +116,7 @@ val AuthText = Localized(
             notReady = "आत्ता साइन इन करायचे नाही?",
             continueAsGuest = "पाहुणे म्हणून पुढे चला",
             guestNote = "तुमची कुंडली नेहमी याच डिव्हाइसवर राहते. साइन इन करणे ऐच्छिक आहे.",
+            noAccountNeeded = "तुम्हाला खात्याची गरज नाही. Pushya खात्याशिवाय पूर्णपणे काम करते आणि Premium तुमच्या Google Play खात्याशी जोडलेले राहते.",
         ),
         Language.TAMIL to AuthStrings(
             phoneIntro = "உங்கள் எண்ணைச் சரிபார்க்க 6 இலக்கக் குறியீட்டை SMS மூலம் அனுப்புவோம்.",
@@ -132,6 +138,7 @@ val AuthText = Localized(
             notReady = "இப்போது உள்நுழைய விருப்பமில்லையா?",
             continueAsGuest = "விருந்தினராகத் தொடரவும்",
             guestNote = "உங்கள் ஜாதகம் எப்போதும் இந்தச் சாதனத்திலேயே இருக்கும். உள்நுழைவது விருப்பத்திற்குரியது.",
+            noAccountNeeded = "உங்களுக்குக் கணக்கு தேவையில்லை. கணக்கு இல்லாமலேயே Pushya முழுமையாக இயங்கும்; Premium உங்கள் Google Play கணக்குடன் இணைந்திருக்கும்.",
         ),
         Language.GUJARATI to AuthStrings(
             phoneIntro = "તમારો નંબર ચકાસવા અમે 6 અંકનો કોડ SMS દ્વારા મોકલીશું.",
@@ -153,6 +160,7 @@ val AuthText = Localized(
             notReady = "હમણાં સાઇન ઇન કરવું નથી?",
             continueAsGuest = "મહેમાન તરીકે ચાલુ રાખો",
             guestNote = "તમારી કુંડળી હંમેશાં આ જ ડિવાઇસ પર રહે છે. સાઇન ઇન કરવું વૈકલ્પિક છે.",
+            noAccountNeeded = "તમારે એકાઉન્ટની જરૂર નથી. Pushya એકાઉન્ટ વિના સંપૂર્ણ રીતે ચાલે છે, અને Premium તમારા Google Play એકાઉન્ટ સાથે જોડાયેલું રહે છે.",
         ),
         Language.KANNADA to AuthStrings(
             phoneIntro = "ನಿಮ್ಮ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಲು 6 ಅಂಕಿಯ ಕೋಡ್ ಅನ್ನು SMS ಮೂಲಕ ಕಳುಹಿಸುತ್ತೇವೆ.",
@@ -174,6 +182,7 @@ val AuthText = Localized(
             notReady = "ಈಗ ಸೈನ್ ಇನ್ ಮಾಡಲು ಬಯಸುವುದಿಲ್ಲವೇ?",
             continueAsGuest = "ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ",
             guestNote = "ನಿಮ್ಮ ಜಾತಕ ಯಾವಾಗಲೂ ಇದೇ ಸಾಧನದಲ್ಲಿ ಇರುತ್ತದೆ. ಸೈನ್ ಇನ್ ಐಚ್ಛಿಕ.",
+            noAccountNeeded = "ನಿಮಗೆ ಖಾತೆ ಅಗತ್ಯವಿಲ್ಲ. ಖಾತೆ ಇಲ್ಲದೆಯೇ Pushya ಸಂಪೂರ್ಣವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ, ಮತ್ತು Premium ನಿಮ್ಮ Google Play ಖಾತೆಯೊಂದಿಗೆ ಇರುತ್ತದೆ.",
         ),
         Language.MALAYALAM to AuthStrings(
             phoneIntro = "നിങ്ങളുടെ നമ്പർ സ്ഥിരീകരിക്കാൻ 6 അക്ക കോഡ് SMS ആയി അയയ്ക്കും.",
@@ -195,6 +204,7 @@ val AuthText = Localized(
             notReady = "ഇപ്പോൾ സൈൻ ഇൻ ചെയ്യാൻ താൽപ്പര്യമില്ലേ?",
             continueAsGuest = "അതിഥിയായി തുടരുക",
             guestNote = "നിങ്ങളുടെ ജാതകം എപ്പോഴും ഈ ഉപകരണത്തിൽ മാത്രം. സൈൻ ഇൻ ഐച്ഛികമാണ്.",
+            noAccountNeeded = "നിങ്ങൾക്ക് അക്കൗണ്ട് ആവശ്യമില്ല. അക്കൗണ്ട് ഇല്ലാതെതന്നെ Pushya പൂർണ്ണമായി പ്രവർത്തിക്കും; Premium നിങ്ങളുടെ Google Play അക്കൗണ്ടിനൊപ്പമാണ്.",
         ),
         Language.PUNJABI to AuthStrings(
             phoneIntro = "ਤੁਹਾਡਾ ਨੰਬਰ ਪ੍ਰਮਾਣਿਤ ਕਰਨ ਲਈ ਅਸੀਂ 6 ਅੰਕਾਂ ਦਾ ਕੋਡ SMS ਰਾਹੀਂ ਭੇਜਾਂਗੇ।",
@@ -216,6 +226,7 @@ val AuthText = Localized(
             notReady = "ਹੁਣੇ ਸਾਈਨ ਇਨ ਨਹੀਂ ਕਰਨਾ?",
             continueAsGuest = "ਮਹਿਮਾਨ ਵਜੋਂ ਜਾਰੀ ਰੱਖੋ",
             guestNote = "ਤੁਹਾਡੀ ਕੁੰਡਲੀ ਹਮੇਸ਼ਾ ਇਸੇ ਡਿਵਾਈਸ 'ਤੇ ਰਹਿੰਦੀ ਹੈ। ਸਾਈਨ ਇਨ ਕਰਨਾ ਵਿਕਲਪਿਕ ਹੈ।",
+            noAccountNeeded = "ਤੁਹਾਨੂੰ ਖਾਤੇ ਦੀ ਲੋੜ ਨਹੀਂ। Pushya ਖਾਤੇ ਤੋਂ ਬਿਨਾਂ ਪੂਰੀ ਤਰ੍ਹਾਂ ਕੰਮ ਕਰਦਾ ਹੈ, ਅਤੇ Premium ਤੁਹਾਡੇ Google Play ਖਾਤੇ ਨਾਲ ਜੁੜਿਆ ਰਹਿੰਦਾ ਹੈ।",
         ),
         Language.ODIA to AuthStrings(
             phoneIntro = "ଆପଣଙ୍କ ନମ୍ବର ଯାଞ୍ଚ ପାଇଁ ଆମେ 6 ଅଙ୍କର କୋଡ୍ SMS ରେ ପଠାଇବୁ।",
@@ -237,6 +248,7 @@ val AuthText = Localized(
             notReady = "ଏବେ ସାଇନ୍ ଇନ୍ କରିବାକୁ ଚାହୁଁନାହାଁନ୍ତି?",
             continueAsGuest = "ଅତିଥି ଭାବେ ଜାରି ରଖନ୍ତୁ",
             guestNote = "ଆପଣଙ୍କ କୁଣ୍ଡଳୀ ସବୁବେଳେ ଏହି ଡିଭାଇସରେ ହିଁ ରହେ। ସାଇନ୍ ଇନ୍ ଐଚ୍ଛିକ।",
+            noAccountNeeded = "ଆପଣଙ୍କୁ ଆକାଉଣ୍ଟ ଦରକାର ନାହିଁ। ଆକାଉଣ୍ଟ ବିନା Pushya ସମ୍ପୂର୍ଣ୍ଣ ଭାବେ କାମ କରେ, ଏବଂ Premium ଆପଣଙ୍କ Google Play ଆକାଉଣ୍ଟ ସହ ଯୋଡ଼ା ରହେ।",
         ),
     ),
 )

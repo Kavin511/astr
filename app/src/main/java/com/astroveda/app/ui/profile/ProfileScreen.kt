@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Policy
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -117,30 +117,6 @@ fun ProfileScreen(
     ) {
         Text(s.profileTitle, style = MaterialTheme.typography.headlineMedium)
 
-        // -- Account ------------------------------------------------------
-        val signedIn = AuthManager.isSignedIn
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    AuthManager.displayName() ?: t.guest,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    if (signedIn) t.signedInNote else t.guestNote,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
-        if (signedIn) {
-            OutlinedButton(onClick = { AuthManager.signOut() }, modifier = Modifier.fillMaxWidth()) {
-                Text(s.signOut)
-            }
-        } else {
-            Button(onClick = onOpenAuth, modifier = Modifier.fillMaxWidth()) { Text(s.signIn) }
-        }
-
         // -- Pushya Premium ----------------------------------------------
         val isPremium by PremiumStore.isPremium.collectAsState()
         NavRow(
@@ -167,6 +143,34 @@ fun ProfileScreen(
             trailing = t.settingsHint,
             onClick = onOpenSettings,
         )
+
+        // -- Account (optional) -------------------------------------------
+        val signedIn = AuthManager.isSignedIn
+        if (signedIn) {
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        AuthManager.displayName() ?: t.guest,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        t.signedInNote,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            OutlinedButton(onClick = { AuthManager.signOut() }, modifier = Modifier.fillMaxWidth()) {
+                Text(s.signOut)
+            }
+        } else {
+            NavRow(
+                icon = Icons.Filled.AccountCircle,
+                title = t.accountOptional,
+                trailing = s.signIn,
+                onClick = onOpenAuth,
+            )
+        }
 
         // -- Delete account (only for signed-in users) --------------------
         // Google Play policy: apps with sign-in MUST offer in-app deletion of

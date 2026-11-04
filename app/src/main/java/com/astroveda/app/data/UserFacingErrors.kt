@@ -41,7 +41,8 @@ object UserFacingErrors {
             has("verification code") || has("INVALID_VERIFICATION_CODE") -> t.codeWrong
             has("blocked all requests") || has("TOO_MANY_REQUESTS") -> t.tooManyAttempts
             has("quota") -> t.smsQuota
-            has("not allowed") || has("not enabled") || has("CONFIGURATION_NOT_FOUND") -> t.phoneSignInUnavailable
+            has("not allowed") || has("not enabled") || has("CONFIGURATION_NOT_FOUND") ||
+                has("BILLING_NOT_ENABLED") -> t.phoneSignInUnavailable
             has("not initialized") -> t.signInUnavailable
             has("network") -> t.network
             else -> localize(fallback, lang)
