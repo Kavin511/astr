@@ -690,11 +690,6 @@ object VedicInterpreter {
         return if (used.add(planet)) s.practice.fmt("rem" to rem) else null
     }
 
-    private fun natalLucky(chart: Chart): Lucky {
-        val lord = ChartInsights.signLord(chart.ascendant.signIndex)
-        return Lucky(LuckyRules.colourKey(lord), LuckyRules.number(lord), LuckyRules.weekday(lord))
-    }
-
     // =========================================================================
     // Horoscopes
     // =========================================================================
@@ -790,7 +785,7 @@ object VedicInterpreter {
             p.horoClose,
         )
         return reading(label, listOf(overview) + areaSections + guidance)
-            .copy(scores = scores, lucky = natalLucky(chart))
+            .copy(scores = scores, lucky = LuckyRules.natal(chart))
     }
 
     private fun scoredSec(heading: String, paras: List<String?>, score: AreaScore): Section? =

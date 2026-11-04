@@ -12,8 +12,9 @@ import java.time.Instant
  * from the classical tables:
  *
  *   Moon:      Cancer 10° (lon 100°) → Pushya pada 3, lord Saturn, Deva gana,
- *              Sheep yoni, water, movable; rashi lord Moon → white / 2 / Monday
+ *              Sheep yoni, water, movable
  *   Ascendant: Scorpio 20° (lon 230°) → Jyeshtha (Rakshasa, Deer), lord Mars
+ *              → red / 9 / Tuesday
  *   Birth:     JD 2451545.0 = 2000-01-01T12:00Z. The Moon is exactly half-way
  *              through Pushya, so Saturn's balance is 9.5 years: Saturn to
  *              2009-07-02, Mercury to 2026-07-02, Ketu to 2033-07-02.
@@ -38,11 +39,20 @@ class CosmicProfileTest {
         )
     }
 
-    private fun chart(moonLongitude: Double, moonNakshatra: Int, moonPada: Int = 1) = Chart(
+    private fun chart(
+        moonLongitude: Double,
+        moonNakshatra: Int,
+        moonPada: Int = 1,
+        ascendantLongitude: Double = 230.0,
+    ) = Chart(
         input = BirthInput(2000, 1, 1, 17, 30, 0, "Asia/Kolkata", 13.08, 80.27, "Test"),
         julianDayUt = 2451545.0,
         ayanamsa = 23.85,
-        ascendant = placement("Ascendant", 230.0, nakshatraIndex = 17),
+        ascendant = placement(
+            "Ascendant",
+            ascendantLongitude,
+            nakshatraIndex = (ascendantLongitude / AstroConstants.NAKSHATRA_ARC).toInt(),
+        ),
         planets = listOf(placement("Moon", moonLongitude, moonNakshatra, moonPada)),
     )
 
@@ -101,7 +111,7 @@ class CosmicProfileTest {
     }
 
     @Test
-    fun luckyColourNumberAndDayBelongToTheRashiLord() {
+    fun luckyColourNumberAndDayBelongToTheLagnaLord() {
         val mars = Lucky("red", 9, 2)
         val venus = Lucky("pink", 6, 5)
         val mercury = Lucky("green", 5, 3)
@@ -112,10 +122,10 @@ class CosmicProfileTest {
             venus, mars, jupiter, saturn, saturn, jupiter,
         )
         expected.forEachIndexed { sign, lucky ->
-            val lon = sign * 30.0 + 15.0
-            val p = CosmicProfile.of(chart(lon, (lon / AstroConstants.NAKSHATRA_ARC).toInt()), now)
+            val p = CosmicProfile.of(chart(100.0, 7, ascendantLongitude = sign * 30.0 + 15.0), now)
             assertEquals(AstroConstants.SIGNS_EN[sign], lucky, p.lucky)
         }
+        assertEquals(Lucky("red", 9, 2), CosmicProfile.of(pushyaChart, now).lucky)
     }
 
     @Test
@@ -146,7 +156,7 @@ class CosmicProfileTest {
         assertEquals(moon.nakshatraIndex, p.nakshatraIndex)
         assertEquals(moon.pada, p.pada)
         assertEquals(ChartInsights.signLord(real.ascendant.signIndex), p.rulingPlanet)
-        assertEquals(LuckyRules.colourKey(ChartInsights.signLord(moon.signIndex)), p.lucky.colourKey)
+        assertEquals(VedicInterpreter.interpret(real, "today", now = now).lucky, p.lucky)
         assertEquals(
             VimshottariDasha.compute(real, now).current!!.maha.lord,
             p.mahadasha!!.lord,

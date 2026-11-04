@@ -62,6 +62,12 @@ object LuckyRules {
     /** Colour key ([COLOUR_KEYS]) of [planet]. */
     fun colourKey(planet: String): String = COLOUR.getValue(planet)
 
+    /** Natal lucky colour, number and weekday: those of the lagna lord. */
+    fun natal(chart: Chart): Lucky {
+        val lord = ChartInsights.signLord(chart.ascendant.signIndex)
+        return Lucky(colourKey(lord), number(lord), weekday(lord))
+    }
+
     /** Lord of the weekday (vara) [weekday]. */
     fun varaLord(weekday: Int): String = VARA_LORDS[Math.floorMod(weekday, 7)]
 
