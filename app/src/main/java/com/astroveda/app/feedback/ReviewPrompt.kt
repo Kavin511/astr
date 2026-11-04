@@ -28,7 +28,8 @@ internal object ReviewEligibility {
     /**
      * Right after a full (not preview) reading, for a user on a streak of at
      * least [MIN_STREAK_DAYS] days who has read in more than one app session
-     * ([readingSessions]), at most once per [MIN_DAYS_BETWEEN_ASKS] days.
+     * ([readingSessions]), at most once per [MIN_DAYS_BETWEEN_ASKS] days, and
+     * never in a session where the paywall was dismissed or an error shown.
      */
     fun isEligible(
         streakDays: Int,
@@ -36,10 +37,14 @@ internal object ReviewEligibility {
         lastAskedAtMillis: Long,
         nowMillis: Long,
         preview: Boolean,
+        paywallDismissedThisSession: Boolean,
+        errorThisSession: Boolean,
     ): Boolean =
         streakDays >= MIN_STREAK_DAYS &&
             readingSessions > 1 &&
             !preview &&
+            !paywallDismissedThisSession &&
+            !errorThisSession &&
             (lastAskedAtMillis == NEVER ||
                 nowMillis - lastAskedAtMillis >= TimeUnit.DAYS.toMillis(MIN_DAYS_BETWEEN_ASKS))
 }
@@ -53,6 +58,8 @@ object ReviewPrompt : ValueMoments.Listener {
 
     private var prefs: SharedPreferences? = null
     private var sessionCounted = false
+    private var paywallDismissed = false
+    private var errorShown = false
     private var request: Job? = null
 
     /** Call once from Application.onCreate. */
@@ -77,6 +84,8 @@ object ReviewPrompt : ValueMoments.Listener {
             lastAskedAtMillis = p.getLong(KEY_LAST_ASKED, ReviewEligibility.NEVER),
             nowMillis = now,
             preview = ReadingAccess.isPreview(topic, PremiumStore.isPremium.value),
+            paywallDismissedThisSession = paywallDismissed,
+            errorThisSession = errorShown,
         )
         if (!eligible) return
         val manager = ReviewManagerFactory.create(activity)
@@ -88,5 +97,13 @@ object ReviewPrompt : ValueMoments.Listener {
                 manager.launchReview(activity, info)
             }.onFailure { Log.w(TAG, "in-app review unavailable", it) }
         }
+    }
+
+    override fun onPaywallDismissed() {
+        paywallDismissed = true
+    }
+
+    override fun onErrorShown() {
+        errorShown = true
     }
 }

@@ -16,7 +16,11 @@ class ReviewEligibilityTest {
         lastAskedAtMillis: Long = ReviewEligibility.NEVER,
         nowMillis: Long = now,
         preview: Boolean = false,
-    ) = ReviewEligibility.isEligible(streakDays, readingSessions, lastAskedAtMillis, nowMillis, preview)
+        paywallDismissed: Boolean = false,
+        error: Boolean = false,
+    ) = ReviewEligibility.isEligible(
+        streakDays, readingSessions, lastAskedAtMillis, nowMillis, preview, paywallDismissed, error,
+    )
 
     @Test
     fun aThreeDayStreakAfterTheFirstReadingSessionIsEligibleWhenNeverAsked() {
@@ -39,6 +43,19 @@ class ReviewEligibilityTest {
     @Test
     fun aPreviewReadingNeverAsks() {
         assertFalse(eligible(preview = true))
+    }
+
+    @Test
+    fun aSessionWithADismissedPaywallNeverAsks() {
+        assertFalse(eligible(paywallDismissed = true))
+        assertFalse(eligible(streakDays = 40, readingSessions = 300, paywallDismissed = true))
+    }
+
+    @Test
+    fun aSessionThatShowedAnErrorNeverAsks() {
+        assertFalse(eligible(error = true))
+        assertFalse(eligible(streakDays = 40, readingSessions = 300, error = true))
+        assertFalse(eligible(paywallDismissed = true, error = true))
     }
 
     @Test

@@ -159,6 +159,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                 onSuccess = { ReadingState.Ready(it) },
                 onFailure = {
                     Log.e("ReportDetail", "interpret() failed for ${topic.id}", it)
+                    ValueMoments.errorShown()
                     ReadingState.Error(missingChart = false)
                 },
             )
