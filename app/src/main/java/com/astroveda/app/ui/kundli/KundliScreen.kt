@@ -116,7 +116,7 @@ fun KundliScreen(
     )
     val chart = viewModel.chart
     var showForm by remember { mutableStateOf(chart == null) }
-    var openReading by remember { mutableStateOf<ReadingTopic?>(null) }
+    var openReading by rememberSaveable { mutableStateOf<ReadingTopic?>(null) }
     var showPdf by rememberSaveable { mutableStateOf(false) }
 
     // A prediction was tapped — hand off to the full reading detail (which owns

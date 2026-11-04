@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,6 +94,8 @@ private val VisibleTabs: List<Tab> =
 
 private val StartTab: Tab = Tab.TODAY
 
+private const val TAB_LAYER = "tabs"
+
 /** Localized bottom-nav label for [tab]. */
 private fun Tab.label(s: AppStrings): String = when (this) {
     Tab.TODAY -> s.navToday
@@ -132,6 +135,9 @@ fun MainNavigation(
     // When set, the Readings tab opens straight into this topic (used by the
     // Home daily-horoscope card to deep-link into today's reading).
     var pendingReadingTopic by remember { mutableStateOf<ReadingTopic?>(null) }
+    // Saves the tab layer's state (an open reading, scroll positions) while an
+    // overlay covers it; leaving the overlay for another tab drops it.
+    val tabStates = rememberSaveableStateHolder()
 
     // A notification deep-link (e.g. the daily reminder) opens straight into its
     // topic on the Readings tab. Handled here — after the language/consent gates
@@ -191,7 +197,11 @@ fun MainNavigation(
                     val selected = tab == t && overlay == null
                     NavigationBarItem(
                         selected = selected,
-                        onClick = { tab = t; overlay = null },
+                        onClick = {
+                            if (overlay != null && t != tab) tabStates.removeState(TAB_LAYER)
+                            tab = t
+                            overlay = null
+                        },
                         icon = {
                             Icon(
                                 imageVector = if (selected) t.selectedIcon else t.icon,
@@ -245,49 +255,51 @@ fun MainNavigation(
                     Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, closeReveal) {
                         RevealScreen(onDone = closeReveal)
                     }
-                    null -> AnimatedContent(
-                        targetState = tab,
-                        // Material fade-through between tabs (fade + gentle scale).
-                        transitionSpec = {
-                            (fadeIn(tween(210, delayMillis = 70)) +
-                                scaleIn(tween(210, delayMillis = 70), initialScale = 0.94f)) togetherWith
-                                fadeOut(tween(90))
-                        },
-                        label = "tab",
-                    ) { t ->
-                        when (t) {
-                            Tab.TODAY -> TodayScreen(
-                                onOpenReading = { topic ->
-                                    pendingReadingTopic = topic
-                                    tab = Tab.REPORTS
-                                },
-                                onOpenReadings = { tab = Tab.REPORTS },
-                                onOpenKundli = { tab = Tab.KUNDLI },
-                                onOpenMatch = { tab = Tab.MATCH },
-                                onOpenPremium = { overlay = Overlay.PREMIUM },
-                            )
-                            Tab.HOME -> HomeScreen(
-                                onOpenWallet = { overlay = Overlay.WALLET },
-                                onOpenReadings = { topic ->
-                                    pendingReadingTopic = topic
-                                    tab = Tab.REPORTS
-                                },
-                            )
-                            Tab.REPORTS -> ReportsScreen(
-                                initialTopic = pendingReadingTopic,
-                                onConsumeInitialTopic = { pendingReadingTopic = null },
-                                onOpenPremium = { overlay = Overlay.PREMIUM },
-                            )
-                            Tab.KUNDLI -> KundliScreen(
-                                onOpenPremium = { overlay = Overlay.PREMIUM },
-                            )
-                            Tab.MATCH -> MatchScreen()
-                            Tab.PROFILE -> ProfileScreen(
-                                onOpenSettings = { overlay = Overlay.SETTINGS },
-                                onOpenWallet = { overlay = Overlay.WALLET },
-                                onOpenAuth = { overlay = Overlay.AUTH },
-                                onOpenPremium = { overlay = Overlay.PREMIUM },
-                            )
+                    null -> tabStates.SaveableStateProvider(TAB_LAYER) {
+                        AnimatedContent(
+                            targetState = tab,
+                            // Material fade-through between tabs (fade + gentle scale).
+                            transitionSpec = {
+                                (fadeIn(tween(210, delayMillis = 70)) +
+                                    scaleIn(tween(210, delayMillis = 70), initialScale = 0.94f)) togetherWith
+                                    fadeOut(tween(90))
+                            },
+                            label = "tab",
+                        ) { t ->
+                            when (t) {
+                                Tab.TODAY -> TodayScreen(
+                                    onOpenReading = { topic ->
+                                        pendingReadingTopic = topic
+                                        tab = Tab.REPORTS
+                                    },
+                                    onOpenReadings = { tab = Tab.REPORTS },
+                                    onOpenKundli = { tab = Tab.KUNDLI },
+                                    onOpenMatch = { tab = Tab.MATCH },
+                                    onOpenPremium = { overlay = Overlay.PREMIUM },
+                                )
+                                Tab.HOME -> HomeScreen(
+                                    onOpenWallet = { overlay = Overlay.WALLET },
+                                    onOpenReadings = { topic ->
+                                        pendingReadingTopic = topic
+                                        tab = Tab.REPORTS
+                                    },
+                                )
+                                Tab.REPORTS -> ReportsScreen(
+                                    initialTopic = pendingReadingTopic,
+                                    onConsumeInitialTopic = { pendingReadingTopic = null },
+                                    onOpenPremium = { overlay = Overlay.PREMIUM },
+                                )
+                                Tab.KUNDLI -> KundliScreen(
+                                    onOpenPremium = { overlay = Overlay.PREMIUM },
+                                )
+                                Tab.MATCH -> MatchScreen()
+                                Tab.PROFILE -> ProfileScreen(
+                                    onOpenSettings = { overlay = Overlay.SETTINGS },
+                                    onOpenWallet = { overlay = Overlay.WALLET },
+                                    onOpenAuth = { overlay = Overlay.AUTH },
+                                    onOpenPremium = { overlay = Overlay.PREMIUM },
+                                )
+                            }
                         }
                     }
                 }
