@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -74,6 +75,7 @@ import com.astroveda.app.data.PremiumPurchaseResult
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.RefreshResult
 import com.astroveda.app.data.ReminderSettings
+import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.notif.NotificationPermission
 import com.astroveda.app.notif.rememberNotificationPermissionRequester
 import com.astroveda.app.notif.trialReminderDelay
@@ -116,6 +118,9 @@ fun PremiumScreen(
             Analytics.log(Analytics.Event.PAYWALL_VIEW, mapOf("source" to source))
         }
         PremiumStore.refresh()
+    }
+    DisposableEffect(Unit) {
+        onDispose { if (!PremiumStore.isPremium.value) ValueMoments.paywallDismissed() }
     }
 
     Surface(modifier = modifier.fillMaxSize()) {
@@ -194,6 +199,7 @@ fun PremiumScreen(
                                 if (bought && choice?.trial != null && canAskNotifications) {
                                     requestNotifications()
                                 }
+                                if (result is PremiumPurchaseResult.Error) ValueMoments.errorShown()
                                 snackbar.showSnackbar(result.toUserMessage(t))
                             }
                         },
@@ -227,6 +233,7 @@ fun PremiumScreen(
                             scope.launch {
                                 val refreshed = PremiumStore.refresh()
                                 busy = false
+                                if (refreshed is RefreshResult.Unavailable) ValueMoments.errorShown()
                                 snackbar.showSnackbar(
                                     when {
                                         refreshed is RefreshResult.Unavailable -> t.playUnreachable

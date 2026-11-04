@@ -83,6 +83,7 @@ import com.astroveda.app.data.ProfileStore
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.RevealStore
 import com.astroveda.app.data.UserProfile
+import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.ui.birth.BirthOnboarding
 import com.astroveda.app.ui.birth.CityPickerField
 import com.astroveda.app.ui.strings
@@ -185,6 +186,7 @@ private fun TodayContent(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            ValueMoments.errorShown()
             TodayState.Failed
         }
     }

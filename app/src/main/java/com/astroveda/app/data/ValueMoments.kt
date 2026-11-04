@@ -4,15 +4,18 @@ import android.app.Activity
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
- * Moments when the user just got value from the app. Screens report them;
- * features that should only interrupt at such a moment (the in-app review
- * prompt, the notification soft-ask) listen. Report on the main thread.
+ * Moments when the user just got value from the app, or just hit a setback.
+ * Screens report them; features that should only interrupt at the right
+ * moment (the in-app review prompt, the notification soft-ask) listen. Report
+ * on the main thread.
  */
 object ValueMoments {
 
     interface Listener {
         fun onReadingViewed(activity: Activity, topicId: String) {}
         fun onRevealCompleted(activity: Activity) {}
+        fun onPaywallDismissed() {}
+        fun onErrorShown() {}
     }
 
     private val listeners = CopyOnWriteArrayList<Listener>()
@@ -33,5 +36,15 @@ object ValueMoments {
     /** The cosmic-profile reveal was completed. */
     fun revealCompleted(activity: Activity) {
         listeners.forEach { it.onRevealCompleted(activity) }
+    }
+
+    /** The paywall closed while the user is still not premium. */
+    fun paywallDismissed() {
+        listeners.forEach { it.onPaywallDismissed() }
+    }
+
+    /** An error message was shown to the user. */
+    fun errorShown() {
+        listeners.forEach { it.onErrorShown() }
     }
 }
