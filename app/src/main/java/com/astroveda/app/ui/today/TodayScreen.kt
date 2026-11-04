@@ -11,7 +11,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -279,7 +278,7 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
 
 @Composable
 private fun bandColor(band: Band): Color = when (band) {
-    Band.FAVOURABLE -> if (isSystemInDarkTheme()) Color(0xFF81C784) else Color(0xFF2E7D32)
+    Band.FAVOURABLE -> Color(0xFF2E7D32)
     Band.MIXED -> MaterialTheme.colorScheme.primary
     Band.CAREFUL -> MaterialTheme.colorScheme.error
 }
