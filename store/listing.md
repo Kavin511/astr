@@ -34,7 +34,7 @@ Unlock every personalised reading worked out from your chart, each with life-are
 • Dasha period, Sade Sati and Mangal Dosha analysis
 • Vedic remedies
 
-Pushya Premium is an auto-renewing subscription with monthly and yearly plans. Eligible accounts may get a free trial. The price, the trial length and the date your trial ends are shown by Google Play before you subscribe, and Pushya reminds you before a trial ends. Cancel any time in Google Play → Payments & subscriptions; cancel before a trial ends and you won't be charged.
+Pushya Premium is an auto-renewing monthly subscription. Google Play shows the price before you subscribe. Cancel any time in Google Play → Payments & subscriptions; Premium stays active until the end of the month you've paid for.
 
 PRIVATE BY DESIGN
 • All astrology calculations, including the Panchang, happen on your phone
