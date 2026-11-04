@@ -6,7 +6,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.astroveda.core.Ayanamsa
 import com.astroveda.core.BirthInput
+import com.astroveda.core.ChartConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,8 +22,8 @@ private val Context.dataStore by preferencesDataStore("astr_profile")
 
 /**
  * Persists the user's birth details to DataStore and restores them on launch.
- * The chart is recomputed from the birth details via [Astro], so stored state
- * always matches the current engine.
+ * The chart is recomputed from the birth details via [Astro], in the ayanamsa
+ * it was cast with, so stored state always matches the current engine.
  */
 object ProfileStore {
     private val K_YEAR = intPreferencesKey("year")
@@ -35,6 +37,7 @@ object ProfileStore {
     private val K_LON = doublePreferencesKey("lon")
     private val K_NAME = stringPreferencesKey("name")
     private val K_CITY = stringPreferencesKey("city")  // display label for edit repopulation
+    private val K_AYANAMSA = stringPreferencesKey("ayanamsa")
 
     private lateinit var appContext: Context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -60,7 +63,7 @@ object ProfileStore {
         }
     }
 
-    fun persist(birth: BirthInput, cityLabel: String? = null) {
+    fun persist(birth: BirthInput, config: ChartConfig, cityLabel: String? = null) {
         if (!::appContext.isInitialized) return
         scope.launch {
             appContext.dataStore.edit { p ->
@@ -74,6 +77,7 @@ object ProfileStore {
                 p[K_LAT] = birth.lat
                 p[K_LON] = birth.lon
                 p[K_NAME] = birth.name
+                p[K_AYANAMSA] = config.ayanamsa.name
                 if (cityLabel != null) p[K_CITY] = cityLabel else p.remove(K_CITY)
             }
         }
@@ -116,9 +120,11 @@ object ProfileStore {
             lon = p[K_LON] ?: return,
             name = p[K_NAME] ?: "",
         )
+        val config = p[K_AYANAMSA]?.let { runCatching { ChartConfig(ayanamsa = Ayanamsa.valueOf(it)) }.getOrNull() }
+            ?: AstroSettings.chartConfig()
         runCatching {
-            val chart = Astro.engine.computeChart(birth)
-            UserProfile.restore(birth, chart, p[K_CITY])
+            val chart = Astro.engine(config).computeChart(birth)
+            UserProfile.restore(birth, chart, config, p[K_CITY])
         }
     }
 }

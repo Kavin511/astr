@@ -16,7 +16,4 @@ object Astro {
     @Synchronized
     fun engine(config: ChartConfig = ChartConfig()): KundliEngine =
         engines.getOrPut(config) { KundliEngine(SwissEphemeris(config)) }
-
-    /** Default engine, kept for callers that don't select a system. */
-    val engine: KundliEngine get() = engine(ChartConfig())
 }

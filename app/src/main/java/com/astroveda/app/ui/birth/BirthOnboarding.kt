@@ -98,8 +98,9 @@ fun BirthOnboarding(modifier: Modifier = Modifier) {
                 scope.launch {
                     val result = runCatching {
                         withContext(Dispatchers.Default) {
-                            val chart = Astro.engine(AstroSettings.chartConfig()).computeChart(b)
-                            UserProfile.set(b, chart, birthState.city?.label)
+                            val config = AstroSettings.chartConfig()
+                            val chart = Astro.engine(config).computeChart(b)
+                            UserProfile.set(b, chart, config, birthState.city?.label)
                         }
                     }
                     isCasting = false

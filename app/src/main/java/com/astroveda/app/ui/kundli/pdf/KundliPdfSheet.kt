@@ -59,6 +59,7 @@ import com.astroveda.app.ui.kundli.fill
 import com.astroveda.app.ui.kundli.scriptSafe
 import com.astroveda.app.ui.share.exportFile
 import com.astroveda.app.ui.share.shareFile
+import com.astroveda.core.Ayanamsa
 import com.astroveda.core.Chart
 import com.astroveda.core.Varga
 import kotlinx.coroutines.CancellationException
@@ -81,7 +82,7 @@ private val PREVIEW_SIZE = 140.dp
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KundliPdfSheet(chart: Chart, onDismiss: () -> Unit) {
+fun KundliPdfSheet(chart: Chart, ayanamsa: Ayanamsa, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val t = KundliPdfText.current()
@@ -104,7 +105,6 @@ fun KundliPdfSheet(chart: Chart, onDismiss: () -> Unit) {
             PdfChart.NAVAMSA to navamsaLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false),
         )
         val cityLabel = UserProfile.cityLabel.takeIf { UserProfile.chart == chart }
-        val ayanamsa = AstroSettings.ayanamsa
         val locale = KundliFormat.locale(lang.code)
         progress = 0f
         val uri = withContext(Dispatchers.IO) {

@@ -26,9 +26,9 @@ import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderF
 class AstrApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        AstroSettings.init(this) // restore ayanamsa / chart-style preferences
         ProfileStore.init(this)  // restore the saved kundli on launch
         Cities.init(this)        // decompress + open the bundled India atlas
-        AstroSettings.init(this) // restore ayanamsa / chart-style preferences
         ConsentStore.init(this)  // restore privacy-consent flag
         Wallet.init(this)        // restore wallet balance + free-minute usage
         PremiumStore.init(this)  // restore cached isPremium; query Play in background

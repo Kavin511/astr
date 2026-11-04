@@ -172,7 +172,7 @@ private fun TodayContent(
     LaunchedEffect(Unit) { Analytics.log(Analytics.Event.TODAY_VIEW) }
 
     val date = now.atZone(zone).toLocalDate()
-    val config = AstroSettings.chartConfig()
+    val config = UserProfile.chartConfig
     var attempt by remember { mutableIntStateOf(0) }
     val state by produceState<TodayState>(
         initialValue = TodayRepository.cached(date, city, chart, config)?.let { TodayState.Ready(it) }

@@ -1,6 +1,7 @@
 package com.astroveda.app.data
 
 import com.astroveda.core.BirthInput
+import com.astroveda.core.ChartConfig
 import com.astroveda.core.VedicInterpreter
 import java.time.Instant
 import java.time.ZoneId
@@ -12,19 +13,19 @@ import java.time.ZonedDateTime
  * (horoscopes, Sade Sati).
  *
  * Planet sign placements are geocentric and effectively location-independent, so
- * a reference location is fine; the ayanamsa is taken from the user's settings so
- * transit signs are measured on the same zodiac as their natal chart.
+ * a reference location is fine; pass the [ChartConfig] the natal chart was cast
+ * with so transit signs are measured on the same zodiac.
  */
 object TransitProvider {
 
-    fun current(now: Instant = Instant.now()): VedicInterpreter.TransitContext {
+    fun current(config: ChartConfig, now: Instant = Instant.now()): VedicInterpreter.TransitContext {
         val at = ZonedDateTime.ofInstant(now, ZoneId.of("Asia/Kolkata"))
         val birth = BirthInput(
             year = at.year, month = at.monthValue, day = at.dayOfMonth,
             hour = at.hour, minute = at.minute, second = 0,
             tz = "Asia/Kolkata", lat = 0.0, lon = 0.0, name = "transit",
         )
-        val chart = Astro.engine(AstroSettings.chartConfig()).computeChart(birth)
+        val chart = Astro.engine(config).computeChart(birth)
         fun signOrNull(name: String) = chart.planets.firstOrNull { it.name == name }?.signIndex
         fun signOf(name: String) = chart.planet(name).signIndex
         return VedicInterpreter.TransitContext(

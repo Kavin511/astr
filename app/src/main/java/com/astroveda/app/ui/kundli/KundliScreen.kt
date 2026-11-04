@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.astroveda.core.Ayanamsa
 import com.astroveda.core.BirthInput
 import com.astroveda.core.Chart
 import com.astroveda.core.DashaPeriod
@@ -80,14 +81,18 @@ class KundliViewModel : ViewModel() {
     // without re-casting (the birth form stays available to cast a new one).
     var chart by mutableStateOf(com.astroveda.app.data.UserProfile.chart)
         private set
+    var chartConfig by mutableStateOf(com.astroveda.app.data.UserProfile.chartConfig)
+        private set
     var castFailed by mutableStateOf(false)
         private set
 
     fun cast(birth: BirthInput, cityLabel: String? = null) {
         try {
-            val c = Astro.engine(com.astroveda.app.data.AstroSettings.chartConfig()).computeChart(birth)
+            val config = com.astroveda.app.data.AstroSettings.chartConfig()
+            val c = Astro.engine(config).computeChart(birth)
             chart = c
-            com.astroveda.app.data.UserProfile.set(birth, c, cityLabel)  // ground chat + persist
+            chartConfig = config
+            com.astroveda.app.data.UserProfile.set(birth, c, config, cityLabel)  // ground chat + persist
             castFailed = false
         } catch (e: Exception) {
             Log.e("KundliViewModel", "computeChart failed", e)
@@ -168,10 +173,10 @@ fun KundliScreen(
                 }
             }
             if (showPdf) {
-                KundliPdfSheet(chart = chart, onDismiss = { showPdf = false })
+                KundliPdfSheet(chart = chart, ayanamsa = viewModel.chartConfig.ayanamsa, onDismiss = { showPdf = false })
             }
             BasicsCard(chart)
-            KundliTabs(chart, onOpenReading = { topic -> openReading = topic })
+            KundliTabs(chart, viewModel.chartConfig.ayanamsa, onOpenReading = { topic -> openReading = topic })
         } else {
             // -- Birth-details form -----------------------------------------
             BirthEntry(state = state, title = s.birthDetails)
@@ -261,7 +266,7 @@ private enum class KundliTab(val label: String) {
 }
 
 @Composable
-private fun KundliTabs(chart: Chart, onOpenReading: (ReadingTopic) -> Unit) {
+private fun KundliTabs(chart: Chart, ayanamsa: Ayanamsa, onOpenReading: (ReadingTopic) -> Unit) {
     val s = com.astroveda.app.ui.strings()
     // Predictions lead — most consumers want the interpretation first; the raw
     // chart, planets, dasha and vargas follow for those who want the detail.
@@ -291,7 +296,7 @@ private fun KundliTabs(chart: Chart, onOpenReading: (ReadingTopic) -> Unit) {
     }
     when (tab) {
         KundliTab.PREDICTIONS -> PredictionsTab(onOpenReading)
-        KundliTab.CHART -> ChartTabCard(chart)
+        KundliTab.CHART -> ChartTabCard(chart, ayanamsa)
         KundliTab.PLANETS -> PlanetsCard(chart)
         KundliTab.DASHA -> DashaCard(chart)
         KundliTab.VARGAS -> VargaSection(chart)
@@ -376,7 +381,7 @@ private fun PredictionGroup(
 }
 
 @Composable
-private fun ChartTabCard(chart: Chart) {
+private fun ChartTabCard(chart: Chart, ayanamsa: Ayanamsa) {
     val k = KundliText.current()
     val names = rememberKundliNames()
     val locale = rememberKundliLocale()
@@ -396,7 +401,6 @@ private fun ChartTabCard(chart: Chart) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val asc = chart.ascendant
-            val ayanamsa = AstroSettings.ayanamsa
             Text(
                 k.lagnaLine.fill(
                     "sign" to names.sign(asc.signIndex),
