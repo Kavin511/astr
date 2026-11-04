@@ -52,6 +52,33 @@ class ReadingScoresTest {
     }
 
     @Test
+    fun todayTakesTheGivenDayScoreAsItsOverallScore() {
+        val bandLines = scorePhrasesFor("en").bandLine.getValue(LifeArea.OVERALL)
+        val computed = read("today")
+        assertEquals(Band.MIXED, Band.of(computed.scores.first().score))
+        for ((score, band) in listOf(88 to Band.FAVOURABLE, 30 to Band.CAREFUL)) {
+            val day = AreaScore(LifeArea.OVERALL, score, why = "Moon transits your 11th — gains and friends")
+            val r = VedicInterpreter.interpret(chart, "today", transit, 36, "en", now, day)
+            assertEquals(day, r.scores.first())
+            val overview = r.sections.first { it.area == LifeArea.OVERALL }
+            assertEquals(score, overview.score)
+            assertEquals(day.why, overview.why)
+            assertTrue(overview.paragraphs.contains(bandLines.getValue(band)))
+            assertFalse(overview.paragraphs.contains(bandLines.getValue(Band.MIXED)))
+            assertEquals(computed.scores.drop(1), r.scores.drop(1))
+            if (band == Band.FAVOURABLE) assertEquals(computed.sections.drop(1), r.sections.drop(1))
+        }
+    }
+
+    @Test
+    fun onlyTodayTakesTheDayScore() {
+        val day = AreaScore(LifeArea.OVERALL, 88, why = "Moon transits your 11th — gains and friends")
+        for (t in allTopics - "today") {
+            assertEquals(t, read(t), VedicInterpreter.interpret(chart, t, transit, 36, "en", now, day))
+        }
+    }
+
+    @Test
     fun lifeTopicHeaderScoresArePinned() {
         assertEquals(listOf(LifeArea.CAREER to 60), scoresOf("career"))
         assertEquals(listOf(LifeArea.LOVE to 47), scoresOf("love"))

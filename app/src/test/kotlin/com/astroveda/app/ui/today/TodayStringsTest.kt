@@ -2,10 +2,12 @@ package com.astroveda.app.ui.today
 
 import com.astroveda.app.data.AstroSettings.Language
 import com.astroveda.app.ui.l10n.L10nAssert
+import com.astroveda.core.AreaScore
 import com.astroveda.core.Band
 import com.astroveda.core.DayFactor
 import com.astroveda.core.DayFactorKind
 import com.astroveda.core.DayScore
+import com.astroveda.core.LifeArea
 import com.astroveda.core.LuckyRules
 import com.astroveda.core.Observance
 import com.astroveda.core.ObservanceDay
@@ -158,6 +160,15 @@ class TodayStringsTest {
             en.tip(score, p),
         )
         assertEquals("Today's remedy: greet the sunrise, and honour your father figures.", en.remedy("Sun", p))
+    }
+
+    @Test
+    fun theDayScoreBecomesTheReadingsOverallScoreWithTheCardsReason() {
+        val p = phrasesFor("ta")
+        val ta = TodayText.forLanguage(Language.TAMIL)
+        val why = DayFactor(DayFactorKind.TARABALA, -15, tara = 7)
+        val score = DayScore(Instant.EPOCH, 38, Band.CAREFUL, 8, listOf(why), why)
+        assertEquals(AreaScore(LifeArea.OVERALL, 38, Band.CAREFUL, ta.why(why, p, "Saturn")), ta.overall(score, p, "Saturn"))
     }
 
     @Test
