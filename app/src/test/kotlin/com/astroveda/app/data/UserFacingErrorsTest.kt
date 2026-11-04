@@ -13,8 +13,17 @@ class UserFacingErrorsTest {
             "disabled for this Firebase project. [ SMS unable to be sent until this region enabled by the app developer. ]"
         val msg = UserFacingErrors.auth(raw, fallback = UserFacingErrors.VERIFICATION_FAILED)
         assertEquals(
-            "Phone sign-in isn't available for this number right now. Use 'Continue as guest' for now.",
+            "Phone sign-in isn't available right now. You don't need an account — tap 'Continue as guest'.",
             msg,
+        )
+    }
+
+    @Test
+    fun smsWithoutBillingShowsGuestHint() {
+        val raw = "An internal error has occurred. [ BILLING_NOT_ENABLED ]"
+        assertEquals(
+            "Phone sign-in isn't available right now. You don't need an account — tap 'Continue as guest'.",
+            UserFacingErrors.auth(raw, fallback = UserFacingErrors.VERIFICATION_FAILED),
         )
     }
 

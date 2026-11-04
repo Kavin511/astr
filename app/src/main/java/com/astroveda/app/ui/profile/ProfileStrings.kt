@@ -6,7 +6,7 @@ import com.astroveda.app.ui.l10n.Localized
 data class ProfileStrings(
     val guest: String = "Guest",
     val signedInNote: String = "Signed in. You can delete your account any time.",
-    val guestNote: String = "Optional — sign in with your phone number. You can delete your account any time.",
+    val accountOptional: String = "Account (optional)",
     val premiumTitle: String = "Pushya Premium",
     val premiumActive: String = "Active",
     val premiumUpgrade: String = "Upgrade",
@@ -52,7 +52,7 @@ val ProfileText = Localized(
         Language.HINDI to ProfileStrings(
             guest = "अतिथि",
             signedInNote = "साइन इन हैं। आप कभी भी अपना खाता हटा सकते हैं।",
-            guestNote = "वैकल्पिक — अपने फ़ोन नंबर से साइन इन करें। आप कभी भी अपना खाता हटा सकते हैं।",
+            accountOptional = "खाता (वैकल्पिक)",
             premiumActive = "सक्रिय",
             premiumUpgrade = "अपग्रेड करें",
             settingsHint = "भाषा, रिमाइंडर, चार्ट शैली",
@@ -88,7 +88,7 @@ val ProfileText = Localized(
         Language.BENGALI to ProfileStrings(
             guest = "অতিথি",
             signedInNote = "সাইন ইন করা আছে। আপনি যেকোনো সময় অ্যাকাউন্ট মুছতে পারেন।",
-            guestNote = "ঐচ্ছিক — ফোন নম্বর দিয়ে সাইন ইন করুন। আপনি যেকোনো সময় অ্যাকাউন্ট মুছতে পারেন।",
+            accountOptional = "অ্যাকাউন্ট (ঐচ্ছিক)",
             premiumActive = "সক্রিয়",
             premiumUpgrade = "আপগ্রেড করুন",
             settingsHint = "ভাষা, রিমাইন্ডার, চার্টের ধরন",
@@ -124,7 +124,7 @@ val ProfileText = Localized(
         Language.TELUGU to ProfileStrings(
             guest = "అతిథి",
             signedInNote = "సైన్ ఇన్ అయ్యారు. మీ ఖాతాను ఎప్పుడైనా తొలగించవచ్చు.",
-            guestNote = "ఐచ్ఛికం — మీ ఫోన్ నంబర్‌తో సైన్ ఇన్ చేయండి. మీ ఖాతాను ఎప్పుడైనా తొలగించవచ్చు.",
+            accountOptional = "ఖాతా (ఐచ్ఛికం)",
             premiumActive = "సక్రియం",
             premiumUpgrade = "అప్‌గ్రేడ్ చేయండి",
             settingsHint = "భాష, రిమైండర్, చార్ట్ శైలి",
@@ -160,7 +160,7 @@ val ProfileText = Localized(
         Language.MARATHI to ProfileStrings(
             guest = "पाहुणे",
             signedInNote = "साइन इन केले आहे. तुम्ही कधीही तुमचे खाते हटवू शकता.",
-            guestNote = "ऐच्छिक — तुमच्या फोन नंबरने साइन इन करा. तुम्ही कधीही तुमचे खाते हटवू शकता.",
+            accountOptional = "खाते (ऐच्छिक)",
             premiumActive = "सक्रिय",
             premiumUpgrade = "अपग्रेड करा",
             settingsHint = "भाषा, रिमाइंडर, चार्ट शैली",
@@ -196,7 +196,7 @@ val ProfileText = Localized(
         Language.TAMIL to ProfileStrings(
             guest = "விருந்தினர்",
             signedInNote = "உள்நுழைந்துள்ளீர்கள். உங்கள் கணக்கை எப்போது வேண்டுமானாலும் நீக்கலாம்.",
-            guestNote = "விருப்பத்திற்குரியது — உங்கள் தொலைபேசி எண் மூலம் உள்நுழையலாம். உங்கள் கணக்கை எப்போது வேண்டுமானாலும் நீக்கலாம்.",
+            accountOptional = "கணக்கு (விருப்பத்திற்குரியது)",
             premiumActive = "செயலில் உள்ளது",
             premiumUpgrade = "மேம்படுத்து",
             settingsHint = "மொழி, நினைவூட்டல், கட்ட வடிவம்",
@@ -232,7 +232,7 @@ val ProfileText = Localized(
         Language.GUJARATI to ProfileStrings(
             guest = "મહેમાન",
             signedInNote = "સાઇન ઇન છો. તમે ગમે ત્યારે તમારું એકાઉન્ટ ડિલીટ કરી શકો છો.",
-            guestNote = "વૈકલ્પિક — તમારા ફોન નંબરથી સાઇન ઇન કરો. તમે ગમે ત્યારે તમારું એકાઉન્ટ ડિલીટ કરી શકો છો.",
+            accountOptional = "એકાઉન્ટ (વૈકલ્પિક)",
             premiumActive = "સક્રિય",
             premiumUpgrade = "અપગ્રેડ કરો",
             settingsHint = "ભાષા, રિમાઇન્ડર, ચાર્ટ શૈલી",
@@ -268,7 +268,7 @@ val ProfileText = Localized(
         Language.KANNADA to ProfileStrings(
             guest = "ಅತಿಥಿ",
             signedInNote = "ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ. ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಅಳಿಸಬಹುದು.",
-            guestNote = "ಐಚ್ಛಿಕ — ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆಯಿಂದ ಸೈನ್ ಇನ್ ಮಾಡಿ. ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಅಳಿಸಬಹುದು.",
+            accountOptional = "ಖಾತೆ (ಐಚ್ಛಿಕ)",
             premiumActive = "ಸಕ್ರಿಯ",
             premiumUpgrade = "ಅಪ್‌ಗ್ರೇಡ್ ಮಾಡಿ",
             settingsHint = "ಭಾಷೆ, ಜ್ಞಾಪನೆ, ಚಾರ್ಟ್ ಶೈಲಿ",
@@ -304,7 +304,7 @@ val ProfileText = Localized(
         Language.MALAYALAM to ProfileStrings(
             guest = "അതിഥി",
             signedInNote = "സൈൻ ഇൻ ചെയ്തിട്ടുണ്ട്. എപ്പോൾ വേണമെങ്കിലും അക്കൗണ്ട് ഇല്ലാതാക്കാം.",
-            guestNote = "ഐച്ഛികം — ഫോൺ നമ്പർ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യാം. എപ്പോൾ വേണമെങ്കിലും അക്കൗണ്ട് ഇല്ലാതാക്കാം.",
+            accountOptional = "അക്കൗണ്ട് (ഐച്ഛികം)",
             premiumActive = "സജീവം",
             premiumUpgrade = "അപ്‌ഗ്രേഡ് ചെയ്യുക",
             settingsHint = "ഭാഷ, ഓർമ്മപ്പെടുത്തൽ, ചാർട്ട് ശൈലി",
@@ -340,7 +340,7 @@ val ProfileText = Localized(
         Language.PUNJABI to ProfileStrings(
             guest = "ਮਹਿਮਾਨ",
             signedInNote = "ਸਾਈਨ ਇਨ ਹੋ। ਤੁਸੀਂ ਕਦੇ ਵੀ ਆਪਣਾ ਖਾਤਾ ਮਿਟਾ ਸਕਦੇ ਹੋ।",
-            guestNote = "ਵਿਕਲਪਿਕ — ਆਪਣੇ ਫ਼ੋਨ ਨੰਬਰ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ। ਤੁਸੀਂ ਕਦੇ ਵੀ ਆਪਣਾ ਖਾਤਾ ਮਿਟਾ ਸਕਦੇ ਹੋ।",
+            accountOptional = "ਖਾਤਾ (ਵਿਕਲਪਿਕ)",
             premiumActive = "ਸਰਗਰਮ",
             premiumUpgrade = "ਅੱਪਗ੍ਰੇਡ ਕਰੋ",
             settingsHint = "ਭਾਸ਼ਾ, ਰੀਮਾਈਂਡਰ, ਚਾਰਟ ਸ਼ੈਲੀ",
@@ -376,7 +376,7 @@ val ProfileText = Localized(
         Language.ODIA to ProfileStrings(
             guest = "ଅତିଥି",
             signedInNote = "ସାଇନ୍ ଇନ୍ ହୋଇଛି। ଆପଣ ଯେକୌଣସି ସମୟରେ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ବିଲୋପ କରିପାରିବେ।",
-            guestNote = "ଐଚ୍ଛିକ — ଆପଣଙ୍କ ଫୋନ୍ ନମ୍ବରରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ। ଆପଣ ଯେକୌଣସି ସମୟରେ ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ବିଲୋପ କରିପାରିବେ।",
+            accountOptional = "ଆକାଉଣ୍ଟ (ଐଚ୍ଛିକ)",
             premiumActive = "ସକ୍ରିୟ",
             premiumUpgrade = "ଅପଗ୍ରେଡ୍ କରନ୍ତୁ",
             settingsHint = "ଭାଷା, ସ୍ମାରକ, ଚାର୍ଟ ଶୈଳୀ",

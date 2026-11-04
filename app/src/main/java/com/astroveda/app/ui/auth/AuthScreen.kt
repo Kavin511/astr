@@ -152,6 +152,13 @@ fun AuthScreen(
             style = MaterialTheme.typography.headlineMedium,
         )
 
+        if (!inOtpStep) {
+            Text(
+                text = t.noAccountNeeded,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+
         Text(
             text = if (inOtpStep) t.otpIntro.replace("{phone}", e164()) else t.phoneIntro,
             style = MaterialTheme.typography.bodyMedium,
