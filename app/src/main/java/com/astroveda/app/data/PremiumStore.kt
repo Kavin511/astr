@@ -170,6 +170,7 @@ object PremiumStore {
                 PremiumBillingSession(activity).use { session ->
                     val connected = session.connect()
                     if (!connected) return@use PremiumPurchaseResult.Error(t.playUnavailable)
+                    val earlier = pendingPlan()
                     rememberPending(chosen(choice))
                     val result = session.launchSubscriptionFlow(activity, choice, obfuscatedAccountId())
                     when (result) {
@@ -194,20 +195,21 @@ object PremiumStore {
                                 forgetPending()
                                 PremiumPurchaseResult.Success
                             } else {
+                                earlier?.let(::rememberPending)
                                 PremiumPurchaseResult.Error(t.stillProcessing)
                             }
                         }
                         is PremiumBillingSession.FlowOutcome.OfferChanged -> {
-                            forgetPending()
+                            restorePending(earlier)
                             setOffers(result.offers)
                             PremiumPurchaseResult.OfferChanged
                         }
                         is PremiumBillingSession.FlowOutcome.UserCancelled -> {
-                            forgetPending()
+                            restorePending(earlier)
                             PremiumPurchaseResult.UserCancelled
                         }
                         is PremiumBillingSession.FlowOutcome.Error -> {
-                            forgetPending()
+                            restorePending(earlier)
                             PremiumPurchaseResult.Error(result.message)
                         }
                     }
@@ -299,6 +301,21 @@ object PremiumStore {
         prefs?.edit()?.removePending()?.apply()
     }
 
+    private fun restorePending(plan: ChosenPlan?) {
+        if (plan != null) rememberPending(plan) else forgetPending()
+    }
+
+    private fun pendingPlan(): ChosenPlan? {
+        val p = prefs ?: return null
+        val basePlanId = p.getString(KEY_PENDING_BASE_PLAN, null) ?: return null
+        return ChosenPlan(
+            basePlanId = basePlanId,
+            offerId = p.getString(KEY_PENDING_OFFER, null),
+            trial = p.getString(KEY_PENDING_TRIAL, null)?.let { runCatching { Period.parse(it) }.getOrNull() },
+            firstCharge = p.getString(KEY_PENDING_FIRST_CHARGE, null),
+        )
+    }
+
     private fun SharedPreferences.Editor.removePending(): SharedPreferences.Editor =
         remove(KEY_PENDING_BASE_PLAN)
             .remove(KEY_PENDING_OFFER)
@@ -306,14 +323,7 @@ object PremiumStore {
             .remove(KEY_PENDING_FIRST_CHARGE)
 
     private fun completePending(purchase: PurchaseSnapshot) {
-        val p = prefs ?: return
-        val basePlanId = p.getString(KEY_PENDING_BASE_PLAN, null) ?: return
-        val plan = ChosenPlan(
-            basePlanId = basePlanId,
-            offerId = p.getString(KEY_PENDING_OFFER, null),
-            trial = p.getString(KEY_PENDING_TRIAL, null)?.let { runCatching { Period.parse(it) }.getOrNull() },
-            firstCharge = p.getString(KEY_PENDING_FIRST_CHARGE, null),
-        )
+        val plan = pendingPlan() ?: return
         recordPurchase(purchase.token, plan, purchase.purchaseTimeMillis)
     }
 
