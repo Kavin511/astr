@@ -84,8 +84,9 @@ private const val REVEAL_MS = (STEPS - 1) * STEP_DELAY_MS + STEP_MS
 /**
  * The one-time cosmic-profile reveal: the user's chart facts appear card by
  * card (all at once when the system has animations off), can be shared as an
- * image, and Continue leads through a notification soft-ask when Android still
- * needs to ask for the permission. [onDone] is called exactly once.
+ * image, and Continue or system back leads through a notification soft-ask
+ * when Android still needs to ask for the permission. [onDone] is called
+ * exactly once.
  */
 @Composable
 fun RevealScreen(onDone: () -> Unit) {
@@ -130,7 +131,15 @@ fun RevealScreen(onDone: () -> Unit) {
     }
     var asking by rememberSaveable { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
+    val next = {
+        if (NotificationPermission.needsRuntimePermission(context) && !ReminderSettings.permissionAsked) {
+            asking = true
+        } else {
+            finish()
+        }
+    }
     BackHandler(enabled = asking, onBack = declineReminder)
+    BackHandler(enabled = !asking, onBack = next)
 
     AnimatedContent(targetState = asking, label = "reveal") { ask ->
         if (ask) {
@@ -140,13 +149,7 @@ fun RevealScreen(onDone: () -> Unit) {
                 content = content,
                 t = t,
                 onShare = { sharing = true },
-                onContinue = {
-                    if (NotificationPermission.needsRuntimePermission(context) && !ReminderSettings.permissionAsked) {
-                        asking = true
-                    } else {
-                        finish()
-                    }
-                },
+                onContinue = next,
             )
         }
     }
