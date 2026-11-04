@@ -107,7 +107,7 @@ object DailyReminder {
         ) return
 
         val s = ReminderText.forLanguage(AstroSettings.language)
-        val title = reminderTitle(s, UserProfile.birth?.name, LocalTime.now().hour)
+        val title = reminderTitle(s, UserProfile.givenName, LocalTime.now().hour)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
