@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -18,8 +19,12 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.astroveda.app.MainActivity
 import com.astroveda.app.R
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.data.UserProfile
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -40,15 +45,27 @@ object DailyReminder {
     private const val NOTIFICATION_ID = 1001
     private const val WORK_NAME = "daily_horoscope_reminder"
 
-    /** Create the notification channel (no-op below Android O). Safe to re-call. */
+    /**
+     * Create the notification channel, named in the app language (no-op below
+     * Android O). Safe to re-call: an existing channel takes the new name.
+     */
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val s = ReminderText.forLanguage(AstroSettings.language)
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Daily horoscope",
+            s.channelName,
             NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply { description = "A gentle daily nudge to read today's horoscope." }
+        ).apply { description = s.channelDescription }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+    }
+
+    /** Re-create the channel under its translated name whenever the app language changes. */
+    fun renameChannelOnLanguageChange(context: Context) {
+        val app = context.applicationContext
+        MainScope().launch {
+            snapshotFlow { AstroSettings.language }.drop(1).collect { createChannel(app) }
+        }
     }
 
     /**
@@ -89,8 +106,8 @@ object DailyReminder {
             != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val name = UserProfile.birth?.name?.takeIf { it.isNotBlank() }
-        val title = if (name != null) "Good morning, $name 🌙" else "Your horoscope is ready 🌙"
+        val s = ReminderText.forLanguage(AstroSettings.language)
+        val title = reminderTitle(s, UserProfile.birth?.name, LocalTime.now().hour)
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -104,7 +121,7 @@ object DailyReminder {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
-            .setContentText("Tap to read what the day holds for you.")
+            .setContentText(s.body)
             .setAutoCancel(true)
             .setContentIntent(pending)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

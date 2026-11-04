@@ -60,6 +60,7 @@ class AstrApp : Application() {
         FirebaseServices.onConfigActivated = applyPremiumGrant
         applyPremiumGrant()
         DailyReminder.createChannel(this) // daily-horoscope reminder channel + job
+        DailyReminder.renameChannelOnLanguageChange(this)
         DailyReminder.apply(this)         // schedule/cancel per ReminderSettings
     }
 
