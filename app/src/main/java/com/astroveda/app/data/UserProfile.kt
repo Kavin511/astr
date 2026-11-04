@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.astroveda.core.BirthInput
 import com.astroveda.core.Chart
+import com.astroveda.core.ChartConfig
 import com.astroveda.core.VimshottariDasha
 import java.time.Instant
 
@@ -18,6 +19,10 @@ import java.time.Instant
 object UserProfile {
     var chart by mutableStateOf<Chart?>(null)
         private set
+
+    /** The calculation config [chart] was cast with; transits compared with it use the same. */
+    var chartConfig by mutableStateOf(ChartConfig())
+        private set
     var birth: BirthInput? = null
         private set
 
@@ -30,17 +35,19 @@ object UserProfile {
         private set
 
     /** Set the current chart, persist the birth details and queue the first-time reveal. */
-    fun set(birth: BirthInput, chart: Chart, cityLabel: String? = null) {
+    fun set(birth: BirthInput, chart: Chart, config: ChartConfig, cityLabel: String? = null) {
         this.birth = birth
+        this.chartConfig = config
         this.chart = chart
         this.cityLabel = cityLabel
-        ProfileStore.persist(birth, cityLabel)
+        ProfileStore.persist(birth, config, cityLabel)
         RevealStore.markPendingIfFirst()
     }
 
     /** Restore path (from DataStore) — updates memory without re-persisting. */
-    internal fun restore(birth: BirthInput, chart: Chart, cityLabel: String? = null) {
+    internal fun restore(birth: BirthInput, chart: Chart, config: ChartConfig, cityLabel: String? = null) {
         this.birth = birth
+        this.chartConfig = config
         this.chart = chart
         this.cityLabel = cityLabel
     }
@@ -53,6 +60,7 @@ object UserProfile {
     fun clear() {
         this.birth = null
         this.chart = null
+        this.chartConfig = ChartConfig()
         this.cityLabel = null
     }
 

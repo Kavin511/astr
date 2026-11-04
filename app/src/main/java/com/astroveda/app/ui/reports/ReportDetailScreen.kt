@@ -113,7 +113,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         state = runCatching {
             val now = Instant.now()
             val transit = if (topic.needsTransit()) {
-                runCatching { TransitProvider.current(now) }.getOrNull()
+                runCatching { TransitProvider.current(UserProfile.chartConfig, now) }.getOrNull()
             } else null
             // Current age from the saved birth date makes readings life-stage aware.
             val age = UserProfile.birth?.let { b ->
