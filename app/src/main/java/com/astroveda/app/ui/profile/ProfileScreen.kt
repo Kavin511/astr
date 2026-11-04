@@ -92,7 +92,7 @@ fun ProfileScreen(
     fun runDelete() {
         deleting = true
         scope.launch {
-            val result = AuthManager.deleteAccount()
+            val result = AuthManager.deleteAccount(context)
             deleting = false
             showDeleteDialog = false
             result.fold(

@@ -1,10 +1,12 @@
 package com.astroveda.app.data
 
 import android.app.Activity
+import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.astroveda.app.ui.share.clearSharedFiles
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
@@ -13,7 +15,9 @@ import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 /**
  * App-wide, Compose-observable authentication state backed by Firebase Auth.
@@ -195,7 +199,8 @@ object AuthManager {
      *  - The Firebase user is deleted server-side (see [FirebaseUser.delete]).
      *  - Local wallet balance and free-minute ledger are reset via [Wallet.reset].
      *  - Saved birth details are cleared from memory ([UserProfile.clear]) and
-     *    disk ([ProfileStore.clear]).
+     *    disk ([ProfileStore.clear]), and the exported Kundli PDFs and share
+     *    images are deleted from the cache ([clearSharedFiles]).
      *  - The [FirebaseAuth.AuthStateListener] wired in [init] will null out
      *    [user] once the delete completes; [user] is also cleared eagerly here.
      *
@@ -206,13 +211,13 @@ object AuthManager {
      * Guest / not-signed-in case returns success with a no-op — there is nothing
      * server-side to delete, but local data is still wiped for safety.
      */
-    suspend fun deleteAccount(): Result<Unit> {
+    suspend fun deleteAccount(context: Context): Result<Unit> {
         val currentUser = runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
 
         if (currentUser == null) {
             // No signed-in user — nothing to delete server-side, but still wipe
             // any locally-cached personal data as a safety measure.
-            clearLocalUserData()
+            clearLocalUserData(context)
             return Result.success(Unit)
         }
 
@@ -237,7 +242,7 @@ object AuthManager {
                 // Server-side delete succeeded — wipe local data and clear the
                 // Compose-observable user immediately (AuthStateListener will
                 // also fire, but we don't want the UI to lag behind).
-                clearLocalUserData()
+                clearLocalUserData(context)
                 user = null
                 Log.i(TAG, "account deletion succeeded")
                 Result.success(Unit)
@@ -296,7 +301,7 @@ object AuthManager {
      * Reset every on-device store that holds user-scoped data. Kept private so
      * callers go through [deleteAccount] which orders the server delete first.
      */
-    private suspend fun clearLocalUserData() {
+    private suspend fun clearLocalUserData(context: Context) {
         runCatching { Wallet.reset() }
             .onFailure { Log.w(TAG, "Wallet.reset failed", it) }
         runCatching { UserProfile.clear() }
@@ -307,6 +312,8 @@ object AuthManager {
             .onFailure { Log.w(TAG, "ProfileStore.clearAndAwait failed", it) }
         runCatching { PanchangSettings.setCity(null) }
             .onFailure { Log.w(TAG, "PanchangSettings reset failed", it) }
+        runCatching { withContext(Dispatchers.IO) { clearSharedFiles(context) } }
+            .onFailure { Log.w(TAG, "clearSharedFiles failed", it) }
         // Note: ConsentStore is intentionally NOT cleared. Consent is a
         // device-level acknowledgement of the privacy policy, not user data —
         // resetting it would re-show the consent screen even if the user

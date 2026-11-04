@@ -39,6 +39,11 @@ fun exportFile(
     return contentUri(context, file)
 }
 
+/** Deletes every shared image and exported file written by [saveBitmapToCache] and [exportFile]. */
+fun clearSharedFiles(context: Context) {
+    listOf("shared_images", "exports").forEach { File(context.cacheDir, it).deleteRecursively() }
+}
+
 /** Opens the share sheet titled [title] for [uri] of type [mime], with optional message [text]. */
 fun shareFile(context: Context, uri: Uri, mime: String, title: String, text: String? = null) {
     val intent = Intent(Intent.ACTION_SEND).apply {
