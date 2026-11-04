@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -130,14 +131,18 @@ fun MainNavigation(
     }
 
     val s = strings()
-    var tab by remember { mutableStateOf(StartTab) }
-    var overlay by remember { mutableStateOf<Overlay?>(null) }
+    var tab by rememberSaveable { mutableStateOf(StartTab) }
+    var overlay by rememberSaveable { mutableStateOf<Overlay?>(null) }
     // When set, the Readings tab opens straight into this topic (used by the
     // Home daily-horoscope card to deep-link into today's reading).
     var pendingReadingTopic by remember { mutableStateOf<ReadingTopic?>(null) }
     // Saves the tab layer's state (an open reading, scroll positions) while an
     // overlay covers it; leaving the overlay for another tab drops it.
     val tabStates = rememberSaveableStateHolder()
+    val switchTab = { t: Tab ->
+        if (overlay != null && t != tab) tabStates.removeState(TAB_LAYER)
+        tab = t
+    }
 
     // A notification deep-link (e.g. the daily reminder) opens straight into its
     // topic on the Readings tab. Handled here — after the language/consent gates
@@ -145,7 +150,7 @@ fun MainNavigation(
     LaunchedEffect(deepLinkTopic) {
         deepLinkTopic?.let {
             pendingReadingTopic = it
-            tab = Tab.REPORTS
+            switchTab(Tab.REPORTS)
             if (overlay != Overlay.REVEAL) overlay = null
             onConsumeDeepLink()
         }
@@ -160,7 +165,7 @@ fun MainNavigation(
     val closeReveal = {
         RevealStore.markShown()
         overlay = null
-        if (pendingReadingTopic == null) tab = Tab.TODAY
+        if (pendingReadingTopic == null) switchTab(Tab.TODAY)
     }
 
     // System back off the start tab returns to the start tab. Overlays and
@@ -198,8 +203,7 @@ fun MainNavigation(
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            if (overlay != null && t != tab) tabStates.removeState(TAB_LAYER)
-                            tab = t
+                            switchTab(t)
                             overlay = null
                         },
                         icon = {
