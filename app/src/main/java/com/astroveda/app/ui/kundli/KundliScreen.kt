@@ -1,11 +1,13 @@
 package com.astroveda.app.ui.kundli
 
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -41,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,16 +68,19 @@ import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.ui.PremiumPreviewChip
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
+import com.astroveda.app.ui.chart.ChartGlyphText
 import com.astroveda.app.ui.chart.VedicChart
+import com.astroveda.app.ui.kundli.pdf.KundliPdfSheet
 import com.astroveda.app.ui.reports.ReportDetailScreen
 import java.time.Instant
+import java.time.ZoneId
 
 class KundliViewModel : ViewModel() {
     // Seed from the saved kundli so returning users see their chart on this tab
     // without re-casting (the birth form stays available to cast a new one).
     var chart by mutableStateOf(com.astroveda.app.data.UserProfile.chart)
         private set
-    var error by mutableStateOf<String?>(null)
+    var castFailed by mutableStateOf(false)
         private set
 
     fun cast(birth: BirthInput, cityLabel: String? = null) {
@@ -81,10 +88,11 @@ class KundliViewModel : ViewModel() {
             val c = Astro.engine(com.astroveda.app.data.AstroSettings.chartConfig()).computeChart(birth)
             chart = c
             com.astroveda.app.data.UserProfile.set(birth, c, cityLabel)  // ground chat + persist
-            error = null
+            castFailed = false
         } catch (e: Exception) {
+            Log.e("KundliViewModel", "computeChart failed", e)
             chart = null
-            error = e.message ?: "Failed to cast chart"
+            castFailed = true
         }
     }
 }
@@ -104,6 +112,7 @@ fun KundliScreen(
     val chart = viewModel.chart
     var showForm by remember { mutableStateOf(chart == null) }
     var openReading by remember { mutableStateOf<ReadingTopic?>(null) }
+    var showPdf by rememberSaveable { mutableStateOf(false) }
 
     // A prediction was tapped — hand off to the full reading detail (which owns
     // its own generation, caching, audio and share), then return here on back.
@@ -131,21 +140,35 @@ fun KundliScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         val s = com.astroveda.app.ui.strings()
+        val k = KundliText.current()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(s.kundliTitle, style = MaterialTheme.typography.headlineMedium)
+            Text(s.kundliTitle, style = scriptSafe(MaterialTheme.typography.headlineMedium))
             Text(
                 s.kundliSubtitle,
-                style = MaterialTheme.typography.bodySmall,
+                style = scriptSafe(MaterialTheme.typography.bodySmall),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
         if (chart != null && !showForm) {
             // -- Result: basics hero + tabbed detail ------------------------
-            TextButton(onClick = { showForm = true }) {
-                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(s.editBirthDetails)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                TextButton(onClick = { showForm = true }) {
+                    Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(s.editBirthDetails, style = scriptSafe(MaterialTheme.typography.labelLarge))
+                }
+                TextButton(onClick = { showPdf = true }) {
+                    Icon(Icons.Filled.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(k.downloadPdf, style = scriptSafe(MaterialTheme.typography.labelLarge))
+                }
+            }
+            if (showPdf) {
+                KundliPdfSheet(chart = chart, onDismiss = { showPdf = false })
             }
             BasicsCard(chart)
             KundliTabs(chart, onOpenReading = { topic -> openReading = topic })
@@ -167,7 +190,7 @@ fun KundliScreen(
             ) {
                 Text(s.castKundli, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
-            viewModel.error?.let { ErrorCard(it) }
+            if (viewModel.castFailed) ErrorCard(k.castFailed)
             if (chart != null) {
                 com.astroveda.app.ui.BackButton(onBack = { showForm = false })
             }
@@ -179,6 +202,8 @@ fun KundliScreen(
 
 @Composable
 private fun BasicsCard(chart: Chart) {
+    val k = KundliText.current()
+    val names = rememberKundliNames()
     val moon = remember(chart) { runCatching { chart.planet("Moon") }.getOrNull() }
     val sun = remember(chart) { runCatching { chart.planet("Sun") }.getOrNull() }
     val asc = chart.ascendant
@@ -192,14 +217,14 @@ private fun BasicsCard(chart: Chart) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(com.astroveda.app.ui.strings().yourBasics, style = MaterialTheme.typography.titleMedium)
+            Text(com.astroveda.app.ui.strings().yourBasics, style = scriptSafe(MaterialTheme.typography.titleMedium))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BasicItem("Ascendant (Lagna)", asc.signEn, Modifier.weight(1f))
-                BasicItem("Moon sign (Rashi)", moon?.signEn ?: "—", Modifier.weight(1f))
+                BasicItem(k.ascendant, names.sign(asc.signIndex), Modifier.weight(1f))
+                BasicItem(k.moonSign, moon?.let { names.sign(it.signIndex) } ?: "—", Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BasicItem("Birth star (Nakshatra)", moon?.nakshatra ?: "—", Modifier.weight(1f))
-                BasicItem("Sun sign", sun?.signEn ?: "—", Modifier.weight(1f))
+                BasicItem(k.birthStar, moon?.let { names.nakshatra(it.nakshatra) } ?: "—", Modifier.weight(1f))
+                BasicItem(k.sunSign, sun?.let { names.sign(it.signIndex) } ?: "—", Modifier.weight(1f))
             }
             dashaLord?.let {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -208,10 +233,10 @@ private fun BasicsCard(chart: Chart) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Current period", style = MaterialTheme.typography.bodyMedium)
+                    Text(k.currentPeriod, style = scriptSafe(MaterialTheme.typography.bodyMedium))
                     Text(
-                        "$it Mahadasha",
-                        style = MaterialTheme.typography.titleSmall,
+                        k.mahadasha.fill("planet" to names.planet(it)),
+                        style = scriptSafe(MaterialTheme.typography.titleSmall),
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -224,8 +249,8 @@ private fun BasicsCard(chart: Chart) {
 @Composable
 private fun BasicItem(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(label, style = scriptSafe(MaterialTheme.typography.labelSmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = scriptSafe(MaterialTheme.typography.titleMedium), fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -304,6 +329,7 @@ private fun PredictionGroup(
     onOpenReading: (ReadingTopic) -> Unit,
 ) {
     val isPremium by PremiumStore.isPremium.collectAsState()
+    val k = KundliText.current()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             label,
@@ -339,7 +365,7 @@ private fun PredictionGroup(
                     } else {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "Open ${topic.title} prediction",
+                            contentDescription = k.openPrediction.fill("topic" to topic.title),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -351,6 +377,9 @@ private fun PredictionGroup(
 
 @Composable
 private fun ChartTabCard(chart: Chart) {
+    val k = KundliText.current()
+    val names = rememberKundliNames()
+    val locale = rememberKundliLocale()
     var showShare by remember { mutableStateOf(false) }
     if (showShare) {
         com.astroveda.app.ui.share.ChartShareSheet(
@@ -367,20 +396,29 @@ private fun ChartTabCard(chart: Chart) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             val asc = chart.ascendant
+            val ayanamsa = AstroSettings.ayanamsa
             Text(
-                "Lagna: ${asc.signEn} ${"%.1f".format(asc.degreesInSign)}° · ${asc.nakshatra} pada ${asc.pada}",
-                style = MaterialTheme.typography.bodyMedium,
+                k.lagnaLine.fill(
+                    "sign" to names.sign(asc.signIndex),
+                    "degree" to KundliFormat.decimal(asc.degreesInSign, 1, locale),
+                    "nakshatra" to names.nakshatra(asc.nakshatra),
+                    "pada" to KundliFormat.integer(asc.pada, locale),
+                ),
+                style = scriptSafe(MaterialTheme.typography.bodyMedium),
             )
             VedicChart(chart = chart, style = AstroSettings.chartStyle, modifier = Modifier.fillMaxWidth())
             Text(
-                "Ayanamsa ${"%.4f".format(chart.ayanamsa)}° (${AstroSettings.ayanamsa.label})",
-                style = MaterialTheme.typography.labelSmall,
+                k.ayanamsaLine.fill(
+                    "value" to KundliFormat.decimal(chart.ayanamsa, 4, locale),
+                    "name" to (k.ayanamsaNames[ayanamsa.name] ?: ayanamsa.label),
+                ),
+                style = scriptSafe(MaterialTheme.typography.labelSmall),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             TextButton(onClick = { showShare = true }, modifier = Modifier.align(Alignment.End)) {
                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Share chart")
+                Text(k.shareChart, style = scriptSafe(MaterialTheme.typography.labelLarge))
             }
         }
     }
@@ -395,7 +433,7 @@ private fun PlanetsCard(chart: Chart) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Planets", style = MaterialTheme.typography.titleMedium)
+            Text(com.astroveda.app.ui.strings().tabPlanets, style = scriptSafe(MaterialTheme.typography.titleMedium))
             PlanetTable(planets = chart.planets)
         }
     }
@@ -429,36 +467,40 @@ private fun PlanetTable(planets: List<Placement>) {
 
 @Composable
 private fun PlanetHeader() {
+    val k = KundliText.current()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = PlanetRowArrangement,
     ) {
-        HeaderCell("Graha", WEIGHT_GRAHA)
-        HeaderCell("Sign", WEIGHT_SIGN)
-        HeaderCell("Deg", WEIGHT_DEG, TextAlign.End)
-        HeaderCell("House", WEIGHT_HOUSE, TextAlign.End)
-        HeaderCell("Nakshatra", WEIGHT_NAKSHATRA)
-        HeaderCell("Pada", WEIGHT_PADA, TextAlign.End)
+        HeaderCell(k.colGraha, WEIGHT_GRAHA)
+        HeaderCell(k.colSign, WEIGHT_SIGN)
+        HeaderCell(k.colDeg, WEIGHT_DEG, TextAlign.End)
+        HeaderCell(k.colHouse, WEIGHT_HOUSE, TextAlign.End)
+        HeaderCell(k.colNakshatra, WEIGHT_NAKSHATRA)
+        HeaderCell(k.colPada, WEIGHT_PADA, TextAlign.End)
     }
 }
 
 @Composable
 private fun PlanetRow(p: Placement) {
+    val names = rememberKundliNames()
+    val locale = rememberKundliLocale()
+    val glyphs = ChartGlyphText.current()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = PlanetRowArrangement,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BodyCell(
-            text = p.name,
+            text = names.planet(p.name),
             weight = WEIGHT_GRAHA,
-            trailing = if (p.retrograde) "(R)" else null,
+            trailing = if (p.retrograde) glyphs.retro else null,
         )
-        BodyCell(p.signEn, WEIGHT_SIGN)
-        BodyCell("%.1f".format(p.degreesInSign), WEIGHT_DEG, align = TextAlign.End)
-        BodyCell(p.house.toString(), WEIGHT_HOUSE, align = TextAlign.End)
-        BodyCell(p.nakshatra, WEIGHT_NAKSHATRA)
-        BodyCell(p.pada.toString(), WEIGHT_PADA, align = TextAlign.End)
+        BodyCell(names.sign(p.signIndex), WEIGHT_SIGN)
+        BodyCell(KundliFormat.decimal(p.degreesInSign, 1, locale), WEIGHT_DEG, align = TextAlign.End)
+        BodyCell(KundliFormat.integer(p.house, locale), WEIGHT_HOUSE, align = TextAlign.End)
+        BodyCell(names.nakshatra(p.nakshatra), WEIGHT_NAKSHATRA)
+        BodyCell(KundliFormat.integer(p.pada, locale), WEIGHT_PADA, align = TextAlign.End)
     }
 }
 
@@ -471,7 +513,7 @@ private fun RowScope.HeaderCell(
     Text(
         text = text,
         modifier = Modifier.weight(weight),
-        style = MaterialTheme.typography.labelSmall,
+        style = scriptSafe(MaterialTheme.typography.labelSmall),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = align,
     )
@@ -488,7 +530,7 @@ private fun RowScope.BodyCell(
     Text(
         text = label,
         modifier = Modifier.weight(weight),
-        style = MaterialTheme.typography.bodySmall,
+        style = scriptSafe(MaterialTheme.typography.bodySmall),
         textAlign = align,
     )
 }
@@ -498,6 +540,7 @@ private fun RowScope.BodyCell(
 @Composable
 private fun DashaCard(chart: Chart) {
     val dasha = remember(chart) { VimshottariDasha.compute(chart, Instant.now()) }
+    val zone = remember(chart) { ZoneId.of(chart.input.tz) }
     val currentLord = dasha.current?.maha?.lord
 
     Card(
@@ -510,9 +553,9 @@ private fun DashaCard(chart: Chart) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Vimshottari Dasha", style = MaterialTheme.typography.titleMedium)
+            Text(KundliText.current().vimshottari, style = scriptSafe(MaterialTheme.typography.titleMedium))
 
-            dasha.current?.let { cur -> CurrentDashaBadge(cur.maha) }
+            dasha.current?.let { cur -> CurrentDashaBadge(cur.maha, zone) }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -521,7 +564,7 @@ private fun DashaCard(chart: Chart) {
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 dasha.mahaDashas.forEach { p ->
-                    DashaTimelineRow(p, highlighted = p.lord == currentLord)
+                    DashaTimelineRow(p, zone, highlighted = p.lord == currentLord)
                 }
             }
         }
@@ -529,7 +572,10 @@ private fun DashaCard(chart: Chart) {
 }
 
 @Composable
-private fun CurrentDashaBadge(maha: DashaPeriod) {
+private fun CurrentDashaBadge(maha: DashaPeriod, zone: ZoneId) {
+    val k = KundliText.current()
+    val names = rememberKundliNames()
+    val locale = rememberKundliLocale()
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -542,17 +588,17 @@ private fun CurrentDashaBadge(maha: DashaPeriod) {
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    "Current Maha Dasha",
-                    style = MaterialTheme.typography.labelSmall,
+                    k.currentMaha,
+                    style = scriptSafe(MaterialTheme.typography.labelSmall),
                 )
                 Text(
-                    "${maha.lord} · ${"%.1f".format(maha.years)} yrs",
-                    style = MaterialTheme.typography.titleMedium,
+                    "${names.planet(maha.lord)} · ${k.years.fill("years" to KundliFormat.decimal(maha.years, 1, locale))}",
+                    style = scriptSafe(MaterialTheme.typography.titleMedium),
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "${isoDate(maha.startDate)} → ${isoDate(maha.endDate)}",
-                    style = MaterialTheme.typography.bodySmall,
+                    "${KundliFormat.date(maha.startDate, zone, locale)} → ${KundliFormat.date(maha.endDate, zone, locale)}",
+                    style = scriptSafe(MaterialTheme.typography.bodySmall),
                 )
             }
         }
@@ -568,18 +614,21 @@ private const val DASHA_WEIGHT_YEARS = 0.8f
 
 @Composable
 private fun DashaTimelineHeader() {
+    val k = KundliText.current()
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = DashaRowArrangement,
     ) {
-        HeaderCell("Lord", DASHA_WEIGHT_LORD)
-        HeaderCell("Period", DASHA_WEIGHT_PERIOD)
-        HeaderCell("Yrs", DASHA_WEIGHT_YEARS, TextAlign.End)
+        HeaderCell(k.colLord, DASHA_WEIGHT_LORD)
+        HeaderCell(k.colPeriod, DASHA_WEIGHT_PERIOD)
+        HeaderCell(k.colYrs, DASHA_WEIGHT_YEARS, TextAlign.End)
     }
 }
 
 @Composable
-private fun DashaTimelineRow(period: DashaPeriod, highlighted: Boolean) {
+private fun DashaTimelineRow(period: DashaPeriod, zone: ZoneId, highlighted: Boolean) {
+    val names = rememberKundliNames()
+    val locale = rememberKundliLocale()
     val bg = if (highlighted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     val fg = if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else LocalContentColor.current
     val weight = if (highlighted) FontWeight.SemiBold else FontWeight.Normal
@@ -594,23 +643,23 @@ private fun DashaTimelineRow(period: DashaPeriod, highlighted: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = period.lord,
+            text = names.planet(period.lord),
             modifier = Modifier.weight(DASHA_WEIGHT_LORD),
-            style = MaterialTheme.typography.bodySmall,
+            style = scriptSafe(MaterialTheme.typography.bodySmall),
             fontWeight = weight,
             color = fg,
         )
         Text(
-            text = "${isoDate(period.startDate)} → ${isoDate(period.endDate)}",
+            text = "${KundliFormat.date(period.startDate, zone, locale)} → ${KundliFormat.date(period.endDate, zone, locale)}",
             modifier = Modifier.weight(DASHA_WEIGHT_PERIOD),
-            style = MaterialTheme.typography.bodySmall,
+            style = scriptSafe(MaterialTheme.typography.bodySmall),
             fontWeight = weight,
             color = fg,
         )
         Text(
-            text = "%.1f".format(period.years),
+            text = KundliFormat.decimal(period.years, 1, locale),
             modifier = Modifier.weight(DASHA_WEIGHT_YEARS),
-            style = MaterialTheme.typography.bodySmall,
+            style = scriptSafe(MaterialTheme.typography.bodySmall),
             fontWeight = weight,
             color = fg,
             textAlign = TextAlign.End,
@@ -632,12 +681,8 @@ private fun ErrorCard(message: String) {
         Text(
             text = message,
             modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.bodySmall,
+            style = scriptSafe(MaterialTheme.typography.bodySmall),
             color = MaterialTheme.colorScheme.onErrorContainer,
         )
     }
 }
-
-// -- Helpers ---------------------------------------------------------------
-
-private fun isoDate(iso: String): String = iso.take(10)
