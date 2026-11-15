@@ -8,7 +8,7 @@ data class PremiumStrings(
     val title: String = "Pushya Premium",
     val subtitle: String = "Unlock every reading in your personal Vedic journey.",
     val features: List<String> = listOf(
-        "Full weekly, monthly and yearly horoscopes",
+        "Full monthly and yearly horoscopes",
         "Career, love, marriage and wealth readings",
         "Health, family, education and remedies",
         "Dasha, Sade Sati and Mangal Dosha highlights",
@@ -36,7 +36,7 @@ data class PremiumStrings(
     val termsYearly: String = "Renews every year. Cancel anytime in Google Play.",
     val termsMonthly: String = "Auto-renews monthly. Cancel anytime in Google Play.",
     val trialReminderNote: String = "We'll remind you 2 days before your trial ends.",
-    val fallbackPrice: String = "₹199/month (final price shown at checkout)",
+    val fallbackPrice: String = "₹30/month (final price shown at checkout)",
     val subscribe: String = "Subscribe",
     val startTrial: String = "Start free trial",
     val restore: String = "Restore purchases",
@@ -72,7 +72,7 @@ data class PremiumStrings(
 private val HI = PremiumStrings(
     subtitle = "अपनी निजी वैदिक यात्रा का हर राशिफल अनलॉक करें।",
     features = listOf(
-        "पूरा साप्ताहिक, मासिक और वार्षिक राशिफल",
+        "पूरा मासिक और वार्षिक राशिफल",
         "करियर, प्रेम, विवाह और धन का विश्लेषण",
         "स्वास्थ्य, परिवार, शिक्षा और उपाय",
         "दशा, साढ़े साती और मंगल दोष की मुख्य बातें",
@@ -100,7 +100,7 @@ private val HI = PremiumStrings(
     termsYearly = "हर वर्ष अपने-आप नवीनीकृत होता है। Google Play में कभी भी रद्द करें।",
     termsMonthly = "हर महीने अपने-आप नवीनीकृत होता है। Google Play में कभी भी रद्द करें।",
     trialReminderNote = "ट्रायल खत्म होने से 2 दिन पहले हम आपको याद दिला देंगे।",
-    fallbackPrice = "₹199/माह (अंतिम कीमत भुगतान के समय दिखेगी)",
+    fallbackPrice = "₹30/माह (अंतिम कीमत भुगतान के समय दिखेगी)",
     subscribe = "सब्सक्राइब करें",
     startTrial = "मुफ़्त ट्रायल शुरू करें",
     restore = "खरीदारी बहाल करें",
@@ -136,7 +136,7 @@ private val HI = PremiumStrings(
 private val BN = PremiumStrings(
     subtitle = "আপনার ব্যক্তিগত বৈদিক যাত্রার প্রতিটি রাশিফল আনলক করুন।",
     features = listOf(
-        "সম্পূর্ণ সাপ্তাহিক, মাসিক ও বার্ষিক রাশিফল",
+        "সম্পূর্ণ মাসিক ও বার্ষিক রাশিফল",
         "কেরিয়ার, প্রেম, বিবাহ ও অর্থভাগ্যের বিশ্লেষণ",
         "স্বাস্থ্য, পরিবার, শিক্ষা ও প্রতিকার",
         "দশা, সাড়ে সাতি ও মঙ্গল দোষের মূল বিষয়",
@@ -164,7 +164,7 @@ private val BN = PremiumStrings(
     termsYearly = "প্রতি বছর নিজে থেকে নবীকরণ হয়। যেকোনো সময় Google Play-তে বাতিল করুন।",
     termsMonthly = "প্রতি মাসে নিজে থেকে নবীকরণ হয়। যেকোনো সময় Google Play-তে বাতিল করুন।",
     trialReminderNote = "ট্রায়াল শেষ হওয়ার 2 দিন আগে আমরা আপনাকে মনে করিয়ে দেব।",
-    fallbackPrice = "₹199/মাস (চূড়ান্ত দাম পেমেন্টের সময় দেখানো হবে)",
+    fallbackPrice = "₹30/মাস (চূড়ান্ত দাম পেমেন্টের সময় দেখানো হবে)",
     subscribe = "সাবস্ক্রাইব করুন",
     startTrial = "বিনামূল্যে ট্রায়াল শুরু করুন",
     restore = "কেনাকাটা পুনরুদ্ধার করুন",
@@ -200,7 +200,7 @@ private val BN = PremiumStrings(
 private val TE = PremiumStrings(
     subtitle = "మీ వ్యక్తిగత వైదిక ప్రయాణంలోని ప్రతి రాశిఫలాన్ని అన్‌లాక్ చేయండి.",
     features = listOf(
-        "పూర్తి వార, మాస, వార్షిక రాశిఫలాలు",
+        "పూర్తి మాస, వార్షిక రాశిఫలాలు",
         "ఉద్యోగం, ప్రేమ, వివాహం, సంపద విశ్లేషణలు",
         "ఆరోగ్యం, కుటుంబం, విద్య, పరిహారాలు",
         "దశ, ఏలినాటి శని, కుజ దోషం ముఖ్యాంశాలు",
@@ -228,7 +228,7 @@ private val TE = PremiumStrings(
     termsYearly = "ప్రతి సంవత్సరం ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. Google Playలో ఎప్పుడైనా రద్దు చేయవచ్చు.",
     termsMonthly = "ప్రతి నెలా ఆటోమేటిక్‌గా పునరుద్ధరించబడుతుంది. Google Playలో ఎప్పుడైనా రద్దు చేయవచ్చు.",
     trialReminderNote = "ట్రయల్ ముగియడానికి 2 రోజుల ముందు మేము మీకు గుర్తు చేస్తాం.",
-    fallbackPrice = "₹199/నెల (చివరి ధర చెల్లింపు సమయంలో చూపబడుతుంది)",
+    fallbackPrice = "₹30/నెల (చివరి ధర చెల్లింపు సమయంలో చూపబడుతుంది)",
     subscribe = "సబ్‌స్క్రైబ్ చేయండి",
     startTrial = "ఉచిత ట్రయల్ ప్రారంభించండి",
     restore = "కొనుగోళ్లను పునరుద్ధరించండి",
@@ -264,7 +264,7 @@ private val TE = PremiumStrings(
 private val MR = PremiumStrings(
     subtitle = "तुमच्या वैयक्तिक वैदिक प्रवासातील प्रत्येक भविष्य अनलॉक करा.",
     features = listOf(
-        "संपूर्ण साप्ताहिक, मासिक आणि वार्षिक राशिभविष्य",
+        "संपूर्ण मासिक आणि वार्षिक राशिभविष्य",
         "करिअर, प्रेम, विवाह आणि धन यांचे विश्लेषण",
         "आरोग्य, कुटुंब, शिक्षण आणि उपाय",
         "दशा, साडेसाती आणि मंगळ दोष यांचे ठळक मुद्दे",
@@ -292,7 +292,7 @@ private val MR = PremiumStrings(
     termsYearly = "दर वर्षी आपोआप नूतनीकरण होते. Google Play मध्ये कधीही रद्द करा.",
     termsMonthly = "दर महिन्याला आपोआप नूतनीकरण होते. Google Play मध्ये कधीही रद्द करा.",
     trialReminderNote = "ट्रायल संपण्याच्या 2 दिवस आधी आम्ही तुम्हाला आठवण करून देऊ.",
-    fallbackPrice = "₹199/महिना (अंतिम किंमत पेमेंटच्या वेळी दिसेल)",
+    fallbackPrice = "₹30/महिना (अंतिम किंमत पेमेंटच्या वेळी दिसेल)",
     subscribe = "सबस्क्राइब करा",
     startTrial = "मोफत ट्रायल सुरू करा",
     restore = "खरेदी पुनर्संचयित करा",
@@ -328,7 +328,7 @@ private val MR = PremiumStrings(
 private val TA = PremiumStrings(
     subtitle = "உங்கள் தனிப்பட்ட வேத ஜோதிடப் பயணத்தின் ஒவ்வொரு பலனையும் திறந்திடுங்கள்.",
     features = listOf(
-        "முழுமையான வார, மாத, ஆண்டு ராசிபலன்கள்",
+        "முழுமையான மாத, ஆண்டு ராசிபலன்கள்",
         "தொழில், காதல், திருமணம், செல்வம் பற்றிய பலன்கள்",
         "ஆரோக்கியம், குடும்பம், கல்வி மற்றும் பரிகாரங்கள்",
         "தசை, ஏழரைச் சனி, செவ்வாய் தோஷம் பற்றிய முக்கியக் குறிப்புகள்",
@@ -356,7 +356,7 @@ private val TA = PremiumStrings(
     termsYearly = "ஒவ்வொரு ஆண்டும் தானாகப் புதுப்பிக்கப்படும். Google Play-இல் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.",
     termsMonthly = "ஒவ்வொரு மாதமும் தானாகப் புதுப்பிக்கப்படும். Google Play-இல் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.",
     trialReminderNote = "இலவச சோதனைக் காலம் முடிவதற்கு 2 நாட்களுக்கு முன் உங்களுக்கு நினைவூட்டுவோம்.",
-    fallbackPrice = "₹199/மாதம் (இறுதி விலை பணம் செலுத்தும்போது காட்டப்படும்)",
+    fallbackPrice = "₹30/மாதம் (இறுதி விலை பணம் செலுத்தும்போது காட்டப்படும்)",
     subscribe = "சந்தா செலுத்துங்கள்",
     startTrial = "இலவச சோதனையைத் தொடங்குங்கள்",
     restore = "வாங்கியவற்றை மீட்டெடுங்கள்",
@@ -392,7 +392,7 @@ private val TA = PremiumStrings(
 private val GU = PremiumStrings(
     subtitle = "તમારી વ્યક્તિગત વૈદિક યાત્રાનું દરેક રાશિફળ અનલૉક કરો.",
     features = listOf(
-        "સંપૂર્ણ સાપ્તાહિક, માસિક અને વાર્ષિક રાશિફળ",
+        "સંપૂર્ણ માસિક અને વાર્ષિક રાશિફળ",
         "કારકિર્દી, પ્રેમ, લગ્ન અને ધનનું વિશ્લેષણ",
         "આરોગ્ય, પરિવાર, શિક્ષણ અને ઉપાયો",
         "દશા, સાડાસાતી અને મંગળ દોષની મુખ્ય વાતો",
@@ -420,7 +420,7 @@ private val GU = PremiumStrings(
     termsYearly = "દર વર્ષે આપમેળે રિન્યૂ થાય છે. Google Play માં ગમે ત્યારે રદ કરો.",
     termsMonthly = "દર મહિને આપમેળે રિન્યૂ થાય છે. Google Play માં ગમે ત્યારે રદ કરો.",
     trialReminderNote = "ટ્રાયલ પૂરી થવાના 2 દિવસ પહેલાં અમે તમને યાદ કરાવીશું.",
-    fallbackPrice = "₹199/મહિનો (અંતિમ કિંમત ચુકવણી વખતે બતાવાશે)",
+    fallbackPrice = "₹30/મહિનો (અંતિમ કિંમત ચુકવણી વખતે બતાવાશે)",
     subscribe = "સબ્સ્ક્રાઇબ કરો",
     startTrial = "મફત ટ્રાયલ શરૂ કરો",
     restore = "ખરીદી પુનઃસ્થાપિત કરો",
@@ -456,7 +456,7 @@ private val GU = PremiumStrings(
 private val KN = PremiumStrings(
     subtitle = "ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ವೈದಿಕ ಪಯಣದ ಪ್ರತಿಯೊಂದು ಫಲವನ್ನೂ ಅನ್‌ಲಾಕ್ ಮಾಡಿ.",
     features = listOf(
-        "ಸಂಪೂರ್ಣ ವಾರ, ತಿಂಗಳು ಮತ್ತು ವರ್ಷದ ರಾಶಿಫಲ",
+        "ಸಂಪೂರ್ಣ ತಿಂಗಳು ಮತ್ತು ವರ್ಷದ ರಾಶಿಫಲ",
         "ವೃತ್ತಿ, ಪ್ರೀತಿ, ವಿವಾಹ ಮತ್ತು ಸಂಪತ್ತಿನ ವಿಶ್ಲೇಷಣೆ",
         "ಆರೋಗ್ಯ, ಕುಟುಂಬ, ಶಿಕ್ಷಣ ಮತ್ತು ಪರಿಹಾರಗಳು",
         "ದಶೆ, ಸಾಡೇಸಾತಿ ಮತ್ತು ಕುಜ ದೋಷದ ಮುಖ್ಯಾಂಶಗಳು",
@@ -484,7 +484,7 @@ private val KN = PremiumStrings(
     termsYearly = "ಪ್ರತಿ ವರ್ಷ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. Google Play ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಿ.",
     termsMonthly = "ಪ್ರತಿ ತಿಂಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ. Google Play ನಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ರದ್ದುಗೊಳಿಸಿ.",
     trialReminderNote = "ಟ್ರಯಲ್ ಮುಗಿಯುವ 2 ದಿನ ಮೊದಲು ನಾವು ನಿಮಗೆ ನೆನಪಿಸುತ್ತೇವೆ.",
-    fallbackPrice = "₹199/ತಿಂಗಳು (ಅಂತಿಮ ಬೆಲೆಯನ್ನು ಪಾವತಿಯ ಸಮಯದಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ)",
+    fallbackPrice = "₹30/ತಿಂಗಳು (ಅಂತಿಮ ಬೆಲೆಯನ್ನು ಪಾವತಿಯ ಸಮಯದಲ್ಲಿ ತೋರಿಸಲಾಗುತ್ತದೆ)",
     subscribe = "ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ",
     startTrial = "ಉಚಿತ ಟ್ರಯಲ್ ಆರಂಭಿಸಿ",
     restore = "ಖರೀದಿಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಿ",
@@ -520,7 +520,7 @@ private val KN = PremiumStrings(
 private val ML = PremiumStrings(
     subtitle = "നിങ്ങളുടെ വ്യക്തിപരമായ വൈദിക യാത്രയിലെ എല്ലാ ഫലങ്ങളും അൺലോക്ക് ചെയ്യൂ.",
     features = listOf(
-        "സമ്പൂർണ്ണ വാര, മാസ, വാർഷിക രാശിഫലങ്ങൾ",
+        "സമ്പൂർണ്ണ മാസ, വാർഷിക രാശിഫലങ്ങൾ",
         "തൊഴിൽ, പ്രണയം, വിവാഹം, സമ്പത്ത് എന്നിവയുടെ വിശകലനം",
         "ആരോഗ്യം, കുടുംബം, വിദ്യാഭ്യാസം, പരിഹാരങ്ങൾ",
         "ദശ, ഏഴരശ്ശനി, ചൊവ്വാദോഷം എന്നിവയുടെ പ്രധാന സൂചനകൾ",
@@ -548,7 +548,7 @@ private val ML = PremiumStrings(
     termsYearly = "എല്ലാ വർഷവും സ്വയമേവ പുതുക്കും. Google Play-യിൽ എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം.",
     termsMonthly = "എല്ലാ മാസവും സ്വയമേവ പുതുക്കും. Google Play-യിൽ എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം.",
     trialReminderNote = "ട്രയൽ അവസാനിക്കുന്നതിന് 2 ദിവസം മുമ്പ് ഞങ്ങൾ നിങ്ങളെ ഓർമ്മിപ്പിക്കും.",
-    fallbackPrice = "₹199/മാസം (അന്തിമ വില പണമടയ്ക്കുമ്പോൾ കാണിക്കും)",
+    fallbackPrice = "₹30/മാസം (അന്തിമ വില പണമടയ്ക്കുമ്പോൾ കാണിക്കും)",
     subscribe = "സബ്‌സ്‌ക്രൈബ് ചെയ്യുക",
     startTrial = "സൗജന്യ ട്രയൽ ആരംഭിക്കുക",
     restore = "വാങ്ങലുകൾ പുനഃസ്ഥാപിക്കുക",
@@ -584,7 +584,7 @@ private val ML = PremiumStrings(
 private val PA = PremiumStrings(
     subtitle = "ਆਪਣੀ ਨਿੱਜੀ ਵੈਦਿਕ ਯਾਤਰਾ ਦਾ ਹਰ ਰਾਸ਼ੀਫਲ ਅਨਲੌਕ ਕਰੋ।",
     features = listOf(
-        "ਪੂਰਾ ਹਫ਼ਤਾਵਾਰੀ, ਮਾਸਿਕ ਅਤੇ ਸਾਲਾਨਾ ਰਾਸ਼ੀਫਲ",
+        "ਪੂਰਾ ਮਾਸਿਕ ਅਤੇ ਸਾਲਾਨਾ ਰਾਸ਼ੀਫਲ",
         "ਕਰੀਅਰ, ਪਿਆਰ, ਵਿਆਹ ਅਤੇ ਧਨ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ",
         "ਸਿਹਤ, ਪਰਿਵਾਰ, ਸਿੱਖਿਆ ਅਤੇ ਉਪਾਅ",
         "ਦਸ਼ਾ, ਸਾੜ੍ਹਸਤੀ ਅਤੇ ਮੰਗਲ ਦੋਸ਼ ਦੀਆਂ ਮੁੱਖ ਗੱਲਾਂ",
@@ -612,7 +612,7 @@ private val PA = PremiumStrings(
     termsYearly = "ਹਰ ਸਾਲ ਆਪਣੇ-ਆਪ ਨਵੀਨੀਕਰਨ ਹੁੰਦਾ ਹੈ। Google Play ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ।",
     termsMonthly = "ਹਰ ਮਹੀਨੇ ਆਪਣੇ-ਆਪ ਨਵੀਨੀਕਰਨ ਹੁੰਦਾ ਹੈ। Google Play ਵਿੱਚ ਕਦੇ ਵੀ ਰੱਦ ਕਰੋ।",
     trialReminderNote = "ਟ੍ਰਾਇਲ ਖਤਮ ਹੋਣ ਤੋਂ 2 ਦਿਨ ਪਹਿਲਾਂ ਅਸੀਂ ਤੁਹਾਨੂੰ ਯਾਦ ਕਰਵਾਵਾਂਗੇ।",
-    fallbackPrice = "₹199/ਮਹੀਨਾ (ਅੰਤਿਮ ਕੀਮਤ ਭੁਗਤਾਨ ਵੇਲੇ ਦਿਖਾਈ ਜਾਵੇਗੀ)",
+    fallbackPrice = "₹30/ਮਹੀਨਾ (ਅੰਤਿਮ ਕੀਮਤ ਭੁਗਤਾਨ ਵੇਲੇ ਦਿਖਾਈ ਜਾਵੇਗੀ)",
     subscribe = "ਸਬਸਕ੍ਰਾਈਬ ਕਰੋ",
     startTrial = "ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ ਸ਼ੁਰੂ ਕਰੋ",
     restore = "ਖਰੀਦਾਂ ਬਹਾਲ ਕਰੋ",
@@ -648,7 +648,7 @@ private val PA = PremiumStrings(
 private val OR = PremiumStrings(
     subtitle = "ଆପଣଙ୍କ ବ୍ୟକ୍ତିଗତ ବୈଦିକ ଯାତ୍ରାର ପ୍ରତ୍ୟେକ ରାଶିଫଳ ଅନଲକ୍ କରନ୍ତୁ।",
     features = listOf(
-        "ସମ୍ପୂର୍ଣ୍ଣ ସାପ୍ତାହିକ, ମାସିକ ଓ ବାର୍ଷିକ ରାଶିଫଳ",
+        "ସମ୍ପୂର୍ଣ୍ଣ ମାସିକ ଓ ବାର୍ଷିକ ରାଶିଫଳ",
         "କ୍ୟାରିୟର, ପ୍ରେମ, ବିବାହ ଓ ଧନର ବିଶ୍ଳେଷଣ",
         "ସ୍ୱାସ୍ଥ୍ୟ, ପରିବାର, ଶିକ୍ଷା ଓ ପ୍ରତିକାର",
         "ଦଶା, ସାଢ଼େସାତି ଓ ମଙ୍ଗଳ ଦୋଷର ମୁଖ୍ୟ କଥା",
@@ -676,7 +676,7 @@ private val OR = PremiumStrings(
     termsYearly = "ପ୍ରତି ବର୍ଷ ସ୍ୱତଃ ନବୀକରଣ ହୁଏ। Google Play ରେ ଯେକୌଣସି ସମୟରେ ବାତିଲ କରନ୍ତୁ।",
     termsMonthly = "ପ୍ରତି ମାସରେ ସ୍ୱତଃ ନବୀକରଣ ହୁଏ। Google Play ରେ ଯେକୌଣସି ସମୟରେ ବାତିଲ କରନ୍ତୁ।",
     trialReminderNote = "ଟ୍ରାଏଲ୍ ଶେଷ ହେବାର 2 ଦିନ ପୂର୍ବରୁ ଆମେ ଆପଣଙ୍କୁ ମନେ ପକାଇଦେବୁ।",
-    fallbackPrice = "₹199/ମାସ (ଅନ୍ତିମ ମୂଲ୍ୟ ପେମେଣ୍ଟ ସମୟରେ ଦେଖାଯିବ)",
+    fallbackPrice = "₹30/ମାସ (ଅନ୍ତିମ ମୂଲ୍ୟ ପେମେଣ୍ଟ ସମୟରେ ଦେଖାଯିବ)",
     subscribe = "ସବସ୍କ୍ରାଇବ୍ କରନ୍ତୁ",
     startTrial = "ମାଗଣା ଟ୍ରାଏଲ୍ ଆରମ୍ଭ କରନ୍ତୁ",
     restore = "କ୍ରୟ ପୁନଃସ୍ଥାପନ କରନ୍ତୁ",

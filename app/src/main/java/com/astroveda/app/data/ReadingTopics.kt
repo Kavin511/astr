@@ -14,8 +14,8 @@ enum class ReadingGroup {
  *                   ([com.astroveda.core.VedicInterpreter.interpret]).
  * @param group      UI grouping — Horoscope, Life, or Highlights.
  * @param isPremium  Whether this topic is behind the Pushya Premium paywall.
- *                   TODAY and PERSONALITY stay free (the daily-habit hook +
- *                   the one baseline life reading). Single source of truth
+ *                   TODAY, WEEK and PERSONALITY stay free (the daily-habit
+ *                   hooks + the one baseline life reading). Single source of truth
  *                   for the gating decision used across every surface.
  */
 enum class ReadingTopic(
@@ -25,7 +25,7 @@ enum class ReadingTopic(
 ) {
     // -- Horoscope group ------------------------------------------------------
     TODAY("today", ReadingGroup.HOROSCOPE, isPremium = false),
-    WEEK("week", ReadingGroup.HOROSCOPE, isPremium = true),
+    WEEK("week", ReadingGroup.HOROSCOPE, isPremium = false),
     MONTH("month", ReadingGroup.HOROSCOPE, isPremium = true),
     YEAR("year", ReadingGroup.HOROSCOPE, isPremium = true),
 

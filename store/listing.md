@@ -22,7 +22,7 @@ FREE FEATURES
 • Lagna, Rashi (Moon sign), Nakshatra and Sun sign
 • Planet positions, Vimshottari Dasha periods and divisional charts (D9 Navamsa, D10 and more)
 • Guna Milan / Ashtakoota matchmaking with a 36-point score and Mangal Dosha check
-• Personality reading, and a free preview of every other reading
+• Weekly horoscope and personality reading, plus a free preview of every other reading
 • Share your kundli or a reading as an image
 • Daily reminder at the time you choose
 • Use Pushya in 11 languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia
@@ -30,11 +30,11 @@ FREE FEATURES
 PUSHYA PREMIUM
 Unlock every personalised reading worked out from your chart, each with life-area scores and the chart reasons behind them:
 • Career, Love, Marriage, Wealth, Health, Family and Education
-• Weekly, monthly and yearly forecasts
+• Monthly and yearly forecasts
 • Dasha period, Sade Sati and Mangal Dosha analysis
 • Vedic remedies
 
-Pushya Premium is an auto-renewing monthly subscription. Google Play shows the price before you subscribe. Cancel any time in Google Play → Payments & subscriptions; Premium stays active until the end of the month you've paid for.
+Try Pushya Premium free for 7 days. Pushya Premium is an auto-renewing monthly subscription. Google Play shows the price before you subscribe. Cancel any time in Google Play → Payments & subscriptions; Premium stays active until the end of the month you've paid for.
 
 PRIVATE BY DESIGN
 • All astrology calculations, including the Panchang, happen on your phone

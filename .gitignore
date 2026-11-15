@@ -39,3 +39,4 @@ venv/
 # Release signing (never commit)
 astroveda-release.jks
 keystore.properties
+scripts/device/runs/

@@ -18,18 +18,21 @@ class ReadingAccessTest {
 
     @Test
     fun freeTopicsAreNeverCut() {
-        listOf(ReadingTopic.TODAY, ReadingTopic.PERSONALITY).forEach { topic ->
+        listOf(ReadingTopic.TODAY, ReadingTopic.WEEK, ReadingTopic.PERSONALITY).forEach { topic ->
             assertNull(topic.id, ReadingAccess.freeSectionCount(topic, isPremium = false))
             assertFalse(topic.id, ReadingAccess.isPreview(topic, isPremium = false))
         }
     }
 
     @Test
-    fun premiumTopicsPreviewTheFirstSectionForFreeUsers() {
+    fun premiumTopicsPreviewTheirFirstSectionsForFreeUsers() {
+        val free = setOf(ReadingTopic.TODAY, ReadingTopic.WEEK, ReadingTopic.PERSONALITY)
+        val short = setOf(ReadingTopic.REMEDIES, ReadingTopic.DASHA, ReadingTopic.SADE_SATI, ReadingTopic.MANGAL_DOSHA)
         val previewed = ReadingTopic.entries.filter { ReadingAccess.isPreview(it, isPremium = false) }
-        assertEquals(ReadingTopic.entries - setOf(ReadingTopic.TODAY, ReadingTopic.PERSONALITY), previewed)
+        assertEquals(ReadingTopic.entries - free, previewed)
         previewed.forEach { topic ->
-            assertEquals(topic.id, 1, ReadingAccess.freeSectionCount(topic, isPremium = false))
+            val expected = if (topic in short) 1 else 2
+            assertEquals(topic.id, expected, ReadingAccess.freeSectionCount(topic, isPremium = false))
         }
     }
 }

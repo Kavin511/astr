@@ -25,22 +25,22 @@ class ReadingPreviewTest {
     private fun freeCount(topic: ReadingTopic, premium: Boolean) = ReadingAccess.freeSectionCount(topic, premium)
 
     @Test
-    fun premiumTopicForAFreeUserShowsOnlyTheFirstSection() {
-        val count = freeCount(ReadingTopic.WEEK, premium = false)
-        assertEquals(listOf("Overview"), ReadingPreview.freeSections(reading, count).map { it.heading })
-        assertEquals(listOf("Love", "Guidance"), ReadingPreview.lockedSections(reading, count).map { it.heading })
+    fun premiumTopicForAFreeUserShowsOnlyTheFirstTwoSections() {
+        val count = freeCount(ReadingTopic.MONTH, premium = false)
+        assertEquals(listOf("Overview", "Love"), ReadingPreview.freeSections(reading, count).map { it.heading })
+        assertEquals(listOf("Guidance"), ReadingPreview.lockedSections(reading, count).map { it.heading })
     }
 
     @Test
     fun listenAndShareTextLeavesOutTheLockedSections() {
-        val text = ReadingPreview.visibleText(reading, freeCount(ReadingTopic.WEEK, premium = false))
-        assertEquals("Overview\n\nFree overview.", text)
-        assertFalse(text.contains("Premium"))
+        val text = ReadingPreview.visibleText(reading, freeCount(ReadingTopic.MONTH, premium = false))
+        assertFalse(text.contains("Premium guidance"))
+        assertTrue(text.startsWith("Overview\n\nFree overview."))
     }
 
     @Test
     fun premiumUsersAndFreeTopicsGetTheWholeReading() {
-        for (count in listOf(freeCount(ReadingTopic.WEEK, premium = true), freeCount(ReadingTopic.TODAY, premium = false))) {
+        for (count in listOf(freeCount(ReadingTopic.MONTH, premium = true), freeCount(ReadingTopic.TODAY, premium = false))) {
             assertEquals(reading.sections, ReadingPreview.freeSections(reading, count))
             assertTrue(ReadingPreview.lockedSections(reading, count).isEmpty())
             assertEquals(reading.text(), ReadingPreview.visibleText(reading, count))

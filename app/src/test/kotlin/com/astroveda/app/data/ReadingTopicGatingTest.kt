@@ -14,9 +14,9 @@ import org.junit.Test
 class ReadingTopicGatingTest {
 
     @Test
-    fun onlyTodayAndPersonalityAreFree() {
+    fun onlyTodayWeekAndPersonalityAreFree() {
         val free = ReadingTopic.entries.filter { !it.isPremium }.toSet()
-        assertEquals(setOf(ReadingTopic.TODAY, ReadingTopic.PERSONALITY), free)
+        assertEquals(setOf(ReadingTopic.TODAY, ReadingTopic.WEEK, ReadingTopic.PERSONALITY), free)
     }
 
     @Test
@@ -32,7 +32,7 @@ class ReadingTopicGatingTest {
     @Test
     fun everyOtherTopicIsPremium() {
         val premium = ReadingTopic.entries
-            .filter { it != ReadingTopic.TODAY && it != ReadingTopic.PERSONALITY }
+            .filter { it != ReadingTopic.TODAY && it != ReadingTopic.WEEK && it != ReadingTopic.PERSONALITY }
         premium.forEach { topic ->
             assertTrue("${topic.id} should be premium", topic.isPremium)
         }
@@ -41,7 +41,7 @@ class ReadingTopicGatingTest {
     @Test
     fun selectedPremiumTopicsExplicitlyCovered() {
         val expected = listOf(
-            ReadingTopic.WEEK, ReadingTopic.MONTH, ReadingTopic.YEAR,
+            ReadingTopic.MONTH, ReadingTopic.YEAR,
             ReadingTopic.CAREER, ReadingTopic.LOVE, ReadingTopic.MARRIAGE,
             ReadingTopic.WEALTH, ReadingTopic.HEALTH, ReadingTopic.FAMILY,
             ReadingTopic.EDUCATION, ReadingTopic.REMEDIES,
