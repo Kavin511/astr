@@ -6,10 +6,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,7 +59,7 @@ fun LanguageSwitchButton(tint: Color = LocalContentColor.current) {
     val currentLanguage = AstroSettings.language
     val description = LanguageText.current().switchDescription.replace("{language}", currentLanguage.nativeLabel)
 
-    IconButton(
+    TextButton(
         onClick = { showSheet = true },
         modifier = Modifier.semantics {
             // Provide a descriptive label for TalkBack; the visual icon alone
