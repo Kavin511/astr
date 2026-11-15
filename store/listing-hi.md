@@ -1,6 +1,6 @@
 HINDI (hi-IN) LISTING — paste into Play Console → Store listing → Translations → Hindi
 
-APP NAME (30): Pushya – कुंडली और राशिफल
+APP NAME (30): Pushya: कुंडली और ज्योतिष
 
 SHORT (80): दैनिक पंचांग, मुफ़्त वैदिक कुंडली और PDF, गुण मिलान और आपके दिन का स्कोर
 

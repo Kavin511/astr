@@ -1,4 +1,4 @@
-APP NAME (30): Pushya – Kundli & Horoscope
+APP NAME (30): Pushya: Kundli & Astrology
 
 SHORT (80): Daily Panchang, free Vedic kundli & PDF, Guna Milan and your day score
 
