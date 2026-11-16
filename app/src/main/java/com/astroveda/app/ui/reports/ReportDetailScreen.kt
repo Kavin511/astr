@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.reports
 
+import com.astroveda.app.data.ask.AskTopic
 import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -250,6 +251,7 @@ fun ReportDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenPremium: () -> Unit = {},
+    onAsk: ((AskTopic) -> Unit)? = null,
 ) {
     val viewModel: ReportDetailViewModel = viewModel(
         key = topic.id,
@@ -324,8 +326,31 @@ fun ReportDetailScreen(
             )
         }
 
+        val askTopic = topic.askTopic()
+        if (onAsk != null && askTopic != null && viewModel.state is ReadingState.Ready) {
+            androidx.compose.material3.OutlinedButton(onClick = { onAsk(askTopic) }, modifier = Modifier.fillMaxWidth()) {
+                Text(com.astroveda.app.ui.ask.AskText.current().askAboutThis)
+            }
+        }
+
         ReadingDisclaimer(t)
     }
+}
+
+/** The Ask topic matching a reading, or null where no Ask questions fit it. */
+private fun ReadingTopic.askTopic(): AskTopic? = when (this) {
+    ReadingTopic.TODAY -> AskTopic.DAY
+    ReadingTopic.CAREER -> AskTopic.CAREER
+    ReadingTopic.WEALTH -> AskTopic.MONEY
+    ReadingTopic.LOVE -> AskTopic.LOVE
+    ReadingTopic.MARRIAGE -> AskTopic.MARRIAGE
+    ReadingTopic.FAMILY -> AskTopic.FAMILY
+    ReadingTopic.EDUCATION -> AskTopic.STUDIES
+    ReadingTopic.DASHA -> AskTopic.DASHA
+    ReadingTopic.SADE_SATI -> AskTopic.PLANETS
+    ReadingTopic.PERSONALITY -> AskTopic.SELF
+    ReadingTopic.HEALTH -> AskTopic.WELLBEING
+    else -> null
 }
 
 // ---------------------------------------------------------------------------

@@ -70,6 +70,7 @@ fun ReportsScreen(
     initialTopic: ReadingTopic? = null,
     onConsumeInitialTopic: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
+    onAsk: ((com.astroveda.app.data.ask.AskTopic) -> Unit)? = null,
 ) {
     var openTopic by rememberSaveable { mutableStateOf<ReadingTopic?>(null) }
     val isPremium by PremiumStore.isPremium.collectAsState()
@@ -112,6 +113,7 @@ fun ReportsScreen(
                     onBack = { openTopic = null },
                     modifier = modifier,
                     onOpenPremium = onOpenPremium,
+                    onAsk = onAsk,
                 )
             }
         } else {

@@ -114,6 +114,7 @@ fun TodayScreen(
     onOpenKundli: () -> Unit,
     onOpenMatch: () -> Unit,
     onOpenPremium: () -> Unit,
+    onAsk: (() -> Unit)? = null,
 ) {
     val restored by ProfileStore.restored.collectAsState()
     val chart = UserProfile.chart
@@ -130,7 +131,7 @@ fun TodayScreen(
                 !restored -> Skeleton()
                 chart == null -> BirthOnboarding()
                 city == null -> Skeleton()
-                else -> TodayContent(chart, city, onOpenReading, onOpenReadings, onOpenKundli, onOpenMatch, onOpenPremium)
+                else -> TodayContent(chart, city, onOpenReading, onOpenReadings, onOpenKundli, onOpenMatch, onOpenPremium, onAsk)
             }
         }
     }
@@ -151,6 +152,7 @@ private fun TodayContent(
     onOpenKundli: () -> Unit,
     onOpenMatch: () -> Unit,
     onOpenPremium: () -> Unit,
+    onAsk: (() -> Unit)?,
 ) {
     val t = TodayText.current()
     val lang = AstroSettings.language
@@ -198,7 +200,7 @@ private fun TodayContent(
         TodayState.Failed -> ErrorCard(t.loadError) { attempt++ }
         is TodayState.Ready -> {
             val moonSignLord = ChartInsights.signLord(chart.planet("Moon").signIndex)
-            DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord) { onOpenReading(ReadingTopic.TODAY) }
+            DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord, onAsk) { onOpenReading(ReadingTopic.TODAY) }
             PanchangCard(t, s.data.panchang, city, fmt, phrases)
             TimingsCard(t, s.data.panchang, now, fmt)
             LuckyCard(t, s.data.outlook.lucky, now, fmt, phrases, lang.code)
@@ -293,6 +295,7 @@ private fun DayScoreCard(
     fmt: TimeFormat,
     phrases: Phrases,
     moonSignLord: String,
+    onAsk: (() -> Unit)?,
     onRead: () -> Unit,
 ) {
     val current = outlook.at(now)
@@ -338,6 +341,11 @@ private fun DayScoreCard(
             }
         }
         Button(onClick = onRead, modifier = Modifier.fillMaxWidth()) { Text(t.readToday) }
+        onAsk?.let {
+            androidx.compose.material3.OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                Text(com.astroveda.app.ui.ask.AskText.current().askAboutDay)
+            }
+        }
     }
 }
 

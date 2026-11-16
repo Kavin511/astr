@@ -15,7 +15,8 @@ import com.astroveda.app.data.ProfileStore
 import com.astroveda.app.data.ReminderSettings
 import com.astroveda.app.data.RevealStore
 import com.astroveda.app.data.StreakStore
-import com.astroveda.app.data.Wallet
+import com.astroveda.app.data.ask.AskAllowance
+import com.astroveda.app.data.ask.AskStore
 import com.astroveda.app.feedback.ReviewPrompt
 import com.astroveda.app.notif.DailyReminder
 import com.google.firebase.FirebaseApp
@@ -30,7 +31,8 @@ class AstrApp : Application() {
         ProfileStore.init(this)  // restore the saved kundli on launch
         Cities.init(this)        // decompress + open the bundled India atlas
         ConsentStore.init(this)  // restore privacy-consent flag
-        Wallet.init(this)        // restore wallet balance + free-minute usage
+        AskStore.init(this)
+        AskAllowance.init(this)
         PremiumStore.init(this)  // restore cached isPremium; query Play in background
         StreakStore.init(this)   // restore the daily-reading streak
         ReminderSettings.init(this) // restore daily-reminder on/off + time

@@ -31,7 +31,7 @@ internal object StreakLogic {
  * A "visit" is recorded when today's horoscope is opened. Reading on consecutive
  * calendar days grows the streak; a skipped day resets it to 1 on the next read.
  *
- * Compose-observable (same pattern as [AstroSettings] / [Wallet]) so the Home
+ * Compose-observable (same pattern as [AstroSettings]) so the Home
  * card reflects changes instantly. Backed by SharedPreferences; [init] once at
  * startup (see AstrApp).
  */

@@ -7,6 +7,20 @@ import xml.etree.ElementTree as ET
 PKG = "com.devstudioworks.pushya"
 
 
+def _dismiss_anr(device, root):
+    """Taps Wait on a system "isn't responding" dialog (slow emulators); True when it did."""
+    texts = [n.get("text", "") for n in root.iter("node")]
+    if not any("isn't responding" in t for t in texts):
+        return False
+    for n in root.iter("node"):
+        if n.get("text") == "Wait":
+            b = list(map(int, re.findall(r"\d+", n.get("bounds"))))
+            device.adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+            time.sleep(2)
+            return True
+    return False
+
+
 class Device:
     def __init__(self, serial):
         self.serial = serial
@@ -22,6 +36,8 @@ class Device:
                 break
             time.sleep(1)
         root = ET.fromstring(raw[raw.index("<?xml"):])
+        if _dismiss_anr(self, root):
+            return self.nodes()
         out = []
         for n in root.iter("node"):
             b = list(map(int, re.findall(r"\d+", n.get("bounds", "[0,0][0,0]"))))

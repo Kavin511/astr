@@ -6,8 +6,8 @@ main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
 h1{color:var(--accent);font-size:1.9rem}h2{margin-top:2rem;font-size:1.25rem}a{color:var(--accent)}
 table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 hr{border:0;border-top:1px solid var(--line)}</style></head><body><main><h1>Pushya Privacy Policy</h1>
-<p><strong>Effective date:</strong> 4 November 2026
-<strong>Version:</strong> 1.3
+<p><strong>Effective date:</strong> [set on deploy] 2026
+<strong>Version:</strong> 1.4
 <strong>Data fiduciary:</strong> Dev Studio Works
 <strong>Contact / Grievance Officer:</strong> kavinalmighty@gmail.com</p>
 <hr />
@@ -128,7 +128,8 @@ legal effects.</p>
 <h3>4.1 On-device storage</h3>
 <p>Your birth details, charts, readings and chosen Panchang city are stored only on your device
 (Android Jetpack DataStore / SharedPreferences). All astrological calculations, including the daily
-Panchang, run on the device. Automatic cloud backup of app data is disabled.</p>
+Panchang, run on the device. Automatic cloud backup of app data is disabled. If you use Ask Pushya,
+a short chart summary (not your birth details) is sent with each question — see Section 4.7.</p>
 <h3>4.2 Place name lookups</h3>
 <p>Birth-place and Panchang-city lookups use an offline GeoNames database bundled with the app. No
 place queries are sent to external servers.</p>
@@ -159,10 +160,19 @@ to share or save them, and they go only to the app or place you pick. We never r
 <h3>4.6 Ratings and reviews</h3>
 <p>If Google Play shows its in-app review prompt, your rating and review are sent to and handled by
 Google Play under Google's terms. We only see what Google Play shows to developers.</p>
-<h3>4.7 AI astrologer chat (coming soon)</h3>
-<p>Live AI chat is not yet available. When it launches, your messages and a summary of your chart will
-be sent to Google's Gemini model to generate replies. We will update this policy and ask for your
-consent before that happens.</p>
+<h3>4.7 Ask Pushya (AI answers)</h3>
+<p>Ask Pushya answers questions you pick from a list. It only works after you confirm you are 18 or
+older and agree to this section in the app. For each question, Pushya sends Google's Gemini model
+(through Firebase AI Logic) the question and a short summary of your chart computed on your device:
+signs, houses, nakshatras, planetary periods (years only) and general outlook bands. <strong>Your name,
+birth date, birth time, birth place, phone number and account ID are not sent.</strong> You do not
+type free text into Ask Pushya.</p>
+<p>Google acts as our service provider. Because Pushya uses Gemini's no-cost tier, Google may have
+people review these requests and responses and use them to improve Google's products. Answers are
+stored only on your device; you can clear them in Ask Pushya at any time. Answers are written by AI,
+can be wrong, and are for reflection only.</p>
+<p>If you report an answer, your email app opens with the answer text, the question ID and a reason;
+nothing is sent unless you send that email.</p>
 <h3>4.8 No advertising</h3>
 <p>We do not include advertising SDKs and we do not sell or share your data with advertisers.</p>
 <hr />
@@ -185,6 +195,14 @@ consent before that happens.</p>
 <tr>
 <td>Birth profile, charts and readings (on-device)</td>
 <td>You delete your account, clear the app's storage, or uninstall</td>
+</tr>
+<tr>
+<td>Ask Pushya answers (on-device)</td>
+<td>You clear them in Ask Pushya, delete your account, clear the app's storage, or uninstall</td>
+</tr>
+<tr>
+<td>Ask Pushya requests held by Google</td>
+<td>Under Google's Gemini API terms for the no-cost tier</td>
 </tr>
 <tr>
 <td>Sign-in account (phone number, account ID)</td>

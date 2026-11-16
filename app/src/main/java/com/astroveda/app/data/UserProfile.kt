@@ -6,8 +6,6 @@ import androidx.compose.runtime.setValue
 import com.astroveda.core.BirthInput
 import com.astroveda.core.Chart
 import com.astroveda.core.ChartConfig
-import com.astroveda.core.VimshottariDasha
-import java.time.Instant
 
 /**
  * App-wide holder for the user's current kundli, so the chat can be grounded in
@@ -66,29 +64,6 @@ object UserProfile {
 
     /** The name typed at birth entry, or null when none was given. */
     val givenName: String? get() = birth?.givenName()
-
-    /** A compact chart summary for the AI prompt, or null if no chart is set. */
-    fun chartSummary(): String? {
-        val c = chart ?: return null
-        val moon = c.planets.firstOrNull { it.name == "Moon" }
-        val sun = c.planets.firstOrNull { it.name == "Sun" }
-        return buildString {
-            append("Lagna (ascendant): ${c.ascendant.signEn}, ${c.ascendant.nakshatra} nakshatra.\n")
-            if (moon != null) append("Moon: ${moon.signEn} (${moon.nakshatra} nakshatra). ")
-            if (sun != null) append("Sun: ${sun.signEn}.")
-            append("\nPlanet placements (sign, house):\n")
-            c.planets.forEach { p ->
-                append("- ${p.name}: ${p.signEn}, house ${p.house}")
-                if (p.retrograde) append(" (retrograde)")
-                append("\n")
-            }
-            runCatching {
-                VimshottariDasha.compute(c, Instant.now()).current?.let {
-                    append("Current Vimshottari Maha Dasha: ${it.maha.lord}.")
-                }
-            }
-        }.trim()
-    }
 }
 
 /** [BirthInput.name] without the "Chart" placeholder saved for a blank name; null when none was given. */

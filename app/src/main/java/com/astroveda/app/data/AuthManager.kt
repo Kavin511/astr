@@ -1,5 +1,6 @@
 package com.astroveda.app.data
 
+import com.astroveda.app.data.ask.AskStore
 import android.app.Activity
 import android.content.Context
 import android.util.Log
@@ -197,7 +198,7 @@ object AuthManager {
      *
      * On success:
      *  - The Firebase user is deleted server-side (see [FirebaseUser.delete]).
-     *  - Local wallet balance and free-minute ledger are reset via [Wallet.reset].
+     *  - Ask Pushya answers and consent are reset via [AskStore.reset].
      *  - Saved birth details are cleared from memory ([UserProfile.clear]) and
      *    disk ([ProfileStore.clear]), and the exported Kundli PDFs and share
      *    images are deleted from the cache ([clearSharedFiles]).
@@ -302,8 +303,8 @@ object AuthManager {
      * callers go through [deleteAccount] which orders the server delete first.
      */
     private suspend fun clearLocalUserData(context: Context) {
-        runCatching { Wallet.reset() }
-            .onFailure { Log.w(TAG, "Wallet.reset failed", it) }
+        runCatching { AskStore.reset() }
+            .onFailure { Log.w(TAG, "AskStore.reset failed", it) }
         runCatching { UserProfile.clear() }
             .onFailure { Log.w(TAG, "UserProfile.clear failed", it) }
         // Await the on-disk wipe so we never report deletion success while birth

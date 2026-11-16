@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.DeleteForever
@@ -49,7 +48,6 @@ import com.astroveda.app.LegalLinks
 import com.astroveda.app.data.AuthManager
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReauthRequired
-import com.astroveda.app.data.Wallet
 import com.astroveda.app.feedback.Feedback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -58,7 +56,6 @@ import kotlinx.coroutines.launch
 fun ProfileScreen(
     modifier: Modifier = Modifier,
     onOpenSettings: () -> Unit = {},
-    onOpenWallet: () -> Unit = {},
     onOpenAuth: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
 ) {
@@ -125,16 +122,6 @@ fun ProfileScreen(
             trailing = if (isPremium) t.premiumActive else t.premiumUpgrade,
             onClick = onOpenPremium,
         )
-
-        // -- Wallet -------------------------------------------------------
-        if (com.astroveda.app.data.Features.CHAT_ENABLED) {
-            NavRow(
-                icon = Icons.Filled.AccountBalanceWallet,
-                title = s.wallet,
-                trailing = "₹${Wallet.balanceRupees().toLong()}",
-                onClick = onOpenWallet,
-            )
-        }
 
         // -- Settings -----------------------------------------------------
         NavRow(

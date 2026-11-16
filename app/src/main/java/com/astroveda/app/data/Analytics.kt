@@ -27,6 +27,11 @@ object Analytics {
         const val SHARE_CARD = "share_card"
         const val REVIEW_PROMPT = "review_prompt"
         const val FEEDBACK_OPEN = "feedback_open"
+        const val ASK_OPEN = "ask_open"
+        const val ASK_ANSWER = "ask_answer"
+        const val ASK_LIMIT_HIT = "ask_limit_hit"
+        const val ASK_RATE = "ask_rate"
+        const val ASK_REPORT = "ask_report"
     }
 
     private const val TAG = "Analytics"

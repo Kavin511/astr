@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 
 /**
  * User preferences for the daily-horoscope reminder: whether it's on and at what
- * local time. Compose-observable (same pattern as [AstroSettings] / [Wallet]) so
+ * local time. Compose-observable (same pattern as [AstroSettings]) so
  * the Settings UI reflects changes live. Backed by SharedPreferences; call [init]
  * once at startup (see AstrApp). Callers should re-apply the WorkManager schedule
  * (DailyReminder.apply) after any change.

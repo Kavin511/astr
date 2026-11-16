@@ -1,6 +1,7 @@
 package com.astroveda.app.data
 
 import android.content.Context
+import com.astroveda.app.data.ask.AskClient
 import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -34,8 +35,12 @@ object FirebaseServices {
     const val RC_GEMINI_MODEL = "gemini_model"
     /** Master kill-switch for the paywall / metering. */
     const val RC_PAYWALL_ENABLED = "paywall_enabled"
-    /** Free minutes granted to new users before metering kicks in. */
-    const val RC_FREE_MINUTES = "free_minutes"
+    /** Ask Pushya kill switch. */
+    const val RC_ASK_ENABLED = "ask_enabled"
+    /** Ask Pushya answers per day for free users. */
+    const val RC_ASK_FREE_DAILY = "ask_free_daily"
+    /** Ask Pushya answers per day for Premium users. */
+    const val RC_ASK_PREMIUM_DAILY = "ask_premium_daily"
     /** Comma-separated Firebase UIDs that get Pushya Premium without a purchase (Play reviewer). */
     const val RC_PREMIUM_GRANT_UIDS = "premium_grant_uids"
 
@@ -45,9 +50,11 @@ object FirebaseServices {
     private val defaults: Map<String, Any> = mapOf(
         // Fall back to the chat client's compiled-in model so Remote Config only
         // ever *overrides* it — the two never silently disagree.
-        RC_GEMINI_MODEL to GeminiChatClient.DEFAULT_MODEL,
+        RC_GEMINI_MODEL to AskClient.DEFAULT_MODEL,
         RC_PAYWALL_ENABLED to true,
-        RC_FREE_MINUTES to 5L,
+        RC_ASK_ENABLED to true,
+        RC_ASK_FREE_DAILY to 3L,
+        RC_ASK_PREMIUM_DAILY to 20L,
         RC_PREMIUM_GRANT_UIDS to "",
     )
 
@@ -126,6 +133,22 @@ object FirebaseServices {
         remoteString(RC_GEMINI_MODEL, defaults[RC_GEMINI_MODEL] as String)
 
     fun premiumGrantList(): String = remoteString(RC_PREMIUM_GRANT_UIDS, "")
+
+    fun askEnabled(): Boolean = remoteBoolean(RC_ASK_ENABLED, defaults[RC_ASK_ENABLED] as Boolean)
+
+    fun askDailyLimit(premium: Boolean): Int =
+        if (premium) remoteLong(RC_ASK_PREMIUM_DAILY, defaults[RC_ASK_PREMIUM_DAILY] as Long).toInt()
+        else remoteLong(RC_ASK_FREE_DAILY, defaults[RC_ASK_FREE_DAILY] as Long).toInt()
+
+    private fun remoteBoolean(key: String, fallback: Boolean): Boolean {
+        if (!configured) return fallback
+        return runCatching { FirebaseRemoteConfig.getInstance().getBoolean(key) }.getOrDefault(fallback)
+    }
+
+    private fun remoteLong(key: String, fallback: Long): Long {
+        if (!configured) return fallback
+        return runCatching { FirebaseRemoteConfig.getInstance().getLong(key) }.getOrDefault(fallback)
+    }
 
     private fun remoteString(key: String, fallback: String): String {
         if (!configured) return fallback
