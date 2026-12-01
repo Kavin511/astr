@@ -20,6 +20,8 @@ import java.time.ZonedDateTime
  *   Node     : mean node (SE_MEAN_NODE) for Rahu; Ketu derived upstream
  *   Houses   : whole-sign ('W')
  *   Source   : Moshier (SEFLG_MOSEPH) — arcsecond-accurate, self-contained
+ *   ΔT       : Swiss Ephemeris 2.10 table ([DeltaT]); the port's own forecast
+ *              runs 8 s fast by 2024 and 46 s by 2050
  * ====================================================================
  *
  * The default (no-arg) constructor keeps the exact golden-validated setup.
@@ -59,7 +61,7 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
         return SweDate.getJulDay(utc.year, utc.monthValue, utc.dayOfMonth, hourDecimal, SweDate.SE_GREG_CAL)
     }
 
-    override fun ayanamsa(jdUt: Double): Double = locked { swe_get_ayanamsa_ut(jdUt) }
+    override fun ayanamsa(jdUt: Double): Double = locked { swe_get_ayanamsa(tt(jdUt)) }
 
     override fun ascendantSidereal(jdUt: Double, lat: Double, lon: Double): Double {
         // 37 = documented max cusp array size (Gauquelin sectors); this port
@@ -76,8 +78,8 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
     override fun bodySidereal(jdUt: Double, body: Body): BodyPosition {
         val xx = DoubleArray(6)
         val serr = StringBuffer()
-        val rc = locked { swe_calc_ut(jdUt, ipl(body), calcFlags, xx, serr) }
-        require(rc >= 0) { "swe_calc_ut failed for ${body.displayName}: $serr" }
+        val rc = locked { swe_calc(tt(jdUt), ipl(body), calcFlags, xx, serr) }
+        require(rc >= 0) { "swe_calc failed for ${body.displayName}: $serr" }
         return BodyPosition(longitude = xx[0], speed = xx[3])
     }
 
@@ -120,7 +122,7 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
                 EclipseKind.LUNAR -> swe_lun_eclipse_when(jdUtFrom, flag, 0, tret, 0, serr)
             }
             require(rc != SweConst.ERR) { "eclipse search failed: $serr" }
-            val max = tret[0]
+            val max = tret[0] + SweDate.getDeltaT(tret[0]) - (DeltaT.days(tret[0]) ?: SweDate.getDeltaT(tret[0]))
             val local = DoubleArray(10)
             val attr = DoubleArray(20)
             val lrc = when (kind) {
@@ -138,6 +140,8 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
             Eclipse(kind, max, type, kotlin.math.abs(local[0] - max) < 1.0)
         }
     }
+
+    private fun tt(jdUt: Double): Double = jdUt + (DeltaT.days(jdUt) ?: SweDate.getDeltaT(jdUt))
 
     private inline fun <T> locked(block: SwissEph.() -> T): T = synchronized(LOCK) { swe.block() }
 

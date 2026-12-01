@@ -90,7 +90,7 @@ class TimingGoldenTest {
         assertEquals(expected.size, actual.size)
         expected.zip(actual).forEach { (e, a) ->
             assertEquals(str(e, "kind"), a.kind.name)
-            near(at(e.getValue("max")), PanchangEngine.instant(a.maximumJdUt), Duration.ofMinutes(5), "${a.kind} maximum")
+            near(at(e.getValue("max")), PanchangEngine.instant(a.maximumJdUt), Duration.ofMinutes(1), "${a.kind} maximum")
             assertEquals("${str(e, "max")} type", str(e, "type"), a.type.name)
             assertEquals("${str(e, "max")} visible", bool(e, "visible"), a.visible)
         }
@@ -138,8 +138,8 @@ class TimingGoldenTest {
             expectedNodes.zip(nodes).forEach { (e, a) ->
                 assertEquals(int(e, "level"), a.level)
                 assertEquals(e.getValue("lords").jsonArray.map { it.jsonPrimitive.content }, a.lords)
-                near(at(e.getValue("start")), a.window.start, Duration.ofDays(1), "$label dasha start")
-                near(at(e.getValue("end")), a.window.end, Duration.ofDays(1), "$label dasha end")
+                near(at(e.getValue("start")), a.window.start, Duration.ofHours(1), "$label dasha start")
+                near(at(e.getValue("end")), a.window.end, Duration.ofHours(1), "$label dasha end")
             }
 
             val p = c.getValue("place").jsonObject
