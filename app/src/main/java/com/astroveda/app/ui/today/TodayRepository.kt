@@ -6,6 +6,8 @@ import com.astroveda.core.ChartConfig
 import com.astroveda.core.DailyOutlook
 import com.astroveda.core.DayOutlook
 import com.astroveda.core.Ephemeris
+import com.astroveda.core.Muhurta
+import com.astroveda.core.MuhurtaDay
 import com.astroveda.core.ObservanceDay
 import com.astroveda.core.Panchang
 import com.astroveda.core.PanchangEngine
@@ -19,6 +21,7 @@ internal data class TodayData(
     val panchang: Panchang,
     val outlook: DayOutlook,
     val observances: List<ObservanceDay>,
+    val muhurta: MuhurtaDay,
 )
 
 /**
@@ -54,6 +57,9 @@ internal object TodayRepository {
                 panchang = cal.panchang,
                 outlook = DailyOutlook.compute(ephemeris(config), chart, cal.panchang),
                 observances = cal.observances,
+                muhurta = chart.planet("Moon").let { moon ->
+                    Muhurta.score(Muhurta.facts(ephemeris(config), date, key.day.place), moon.signIndex, moon.nakshatraIndex)
+                },
             ).also { store(key, it) }
         }
 

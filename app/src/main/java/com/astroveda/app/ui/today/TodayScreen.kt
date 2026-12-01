@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -91,8 +92,11 @@ import com.astroveda.core.Band
 import com.astroveda.core.Chart
 import com.astroveda.core.ChartInsights
 import com.astroveda.core.DailyLucky
+import com.astroveda.core.DayFlag
 import com.astroveda.core.DayOutlook
 import com.astroveda.core.LuckyRules
+import com.astroveda.core.Muhurta
+import com.astroveda.core.MuhurtaDay
 import com.astroveda.core.ObservanceDay
 import com.astroveda.core.Panchang
 import com.astroveda.core.Phrases
@@ -201,6 +205,7 @@ private fun TodayContent(
         is TodayState.Ready -> {
             val moonSignLord = ChartInsights.signLord(chart.planet("Moon").signIndex)
             DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord, onAsk) { onOpenReading(ReadingTopic.TODAY) }
+            GoodForCard(t, s.data.muhurta)
             PanchangCard(t, s.data.panchang, city, fmt, phrases)
             TimingsCard(t, s.data.panchang, now, fmt)
             LuckyCard(t, s.data.outlook.lucky, now, fmt, phrases, lang.code)
@@ -345,6 +350,35 @@ private fun DayScoreCard(
             androidx.compose.material3.OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
                 Text(com.astroveda.app.ui.ask.AskText.current().askAboutDay)
             }
+        }
+    }
+}
+
+@Composable
+private fun GoodForCard(t: TodayStrings, day: MuhurtaDay) {
+    SectionCard(t.goodForTitle) {
+        val reason = when {
+            DayFlag.CHANDRASHTAMA in day.flags -> t.notTodayChandrashtama
+            DayFlag.NAIDHANA_TARA in day.flags -> t.notTodayNaidhana
+            DayFlag.AMAVASYA in day.flags -> t.notTodayAmavasya
+            DayFlag.RIKTA_TITHI in day.flags -> t.notTodayRikta
+            else -> null
+        }
+        val good = Muhurta.goodFor(day)
+        when {
+            reason != null -> Text(reason, style = MaterialTheme.typography.bodyMedium)
+            good.isEmpty() -> Text(t.goodForNone, style = MaterialTheme.typography.bodyMedium)
+            else -> FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                good.forEach { p ->
+                    Surface(shape = RoundedCornerShape(50), color = Color(0xFF2E7D32).copy(alpha = 0.14f), contentColor = Color(0xFF2E7D32)) {
+                        Text(t.purposeNames.getValue(p), style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+            }
+        }
+        if (reason == null && DayFlag.MERCURY_RETRO in day.flags) {
+            Text(t.mercuryRetroNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

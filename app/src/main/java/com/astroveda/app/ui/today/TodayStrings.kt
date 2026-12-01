@@ -3,6 +3,7 @@ package com.astroveda.app.ui.today
 import com.astroveda.app.data.AstroSettings.Language
 import com.astroveda.app.ui.l10n.Localized
 import com.astroveda.core.Observance
+import com.astroveda.core.Purpose
 
 /**
  * Copy for the Today home and its Panchang. Name tables are indexed like the
@@ -82,6 +83,14 @@ data class TodayStrings(
     val revealTitle: String = "See your cosmic profile",
     val revealBody: String = "Your Moon sign, birth star and ruling planet — in one view.",
     val loadError: String = "Couldn't work out today's Panchang.",
+    val goodForTitle: String = "Good day to start",
+    val purposeNames: Map<Purpose, String> = purposes("Job & career", "Marriage & engagement", "Property & home", "Vehicle", "Money & investments"),
+    val goodForNone: String = "Fine for routine work. Save big starts for a stronger day.",
+    val notTodayChandrashtama: String = "Not for new starts: Chandrashtama, the Moon is 8th from your Moon sign.",
+    val notTodayNaidhana: String = "Not for new starts: today's star is Vadha tara from your birth star.",
+    val notTodayRikta: String = "Not for new starts: today is a Rikta tithi.",
+    val notTodayAmavasya: String = "Not for new starts: today is Amavasya.",
+    val mercuryRetroNote: String = "Mercury is retrograde: read agreements twice before signing.",
     val varaNames: List<String> = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"),
     val tithiNames: List<String> = listOf(
         "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami",
@@ -112,6 +121,9 @@ data class TodayStrings(
         "Tula", "Vrishchika", "Dhanu", "Makara", "Kumbha", "Meena",
     ).map { "$it Sankranti" },
 )
+
+private fun purposes(vararg names: String): Map<Purpose, String> =
+    listOf(Purpose.CAREER, Purpose.MARRIAGE, Purpose.PROPERTY, Purpose.VEHICLE, Purpose.FINANCE).zip(names).toMap()
 
 private fun observances(vararg names: String): Map<Observance, String> =
     listOf(
@@ -193,6 +205,14 @@ val TodayText = Localized(
             revealTitle = "अपनी ब्रह्मांडीय प्रोफ़ाइल देखें",
             revealBody = "आपकी चंद्र राशि, जन्म नक्षत्र और स्वामी ग्रह — एक ही जगह।",
             loadError = "आज का पंचांग नहीं बन पाया।",
+            goodForTitle = "शुरुआत के लिए शुभ",
+            purposeNames = purposes("नौकरी और करियर", "विवाह और सगाई", "ज़मीन-मकान", "वाहन", "धन और निवेश"),
+            goodForNone = "रोज़मर्रा के काम ठीक हैं। बड़ी शुरुआत किसी बेहतर दिन के लिए रखें।",
+            notTodayChandrashtama = "नई शुरुआत के लिए नहीं: चंद्राष्टम, चंद्रमा आपकी चंद्र राशि से आठवें भाव में है।",
+            notTodayNaidhana = "नई शुरुआत के लिए नहीं: आज का नक्षत्र आपके जन्म नक्षत्र से वध तारा है।",
+            notTodayRikta = "नई शुरुआत के लिए नहीं: आज रिक्ता तिथि है।",
+            notTodayAmavasya = "नई शुरुआत के लिए नहीं: आज अमावस्या है।",
+            mercuryRetroNote = "बुध वक्री है: हस्ताक्षर से पहले समझौते को दो बार पढ़ें।",
             varaNames = listOf("रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"),
             tithiNames = listOf(
                 "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी",
@@ -286,6 +306,14 @@ val TodayText = Localized(
             revealTitle = "আপনার মহাজাগতিক প্রোফাইল দেখুন",
             revealBody = "আপনার চন্দ্ররাশি, জন্মনক্ষত্র ও অধিপতি গ্রহ — এক নজরে।",
             loadError = "আজকের পঞ্জিকা তৈরি করা গেল না।",
+            goodForTitle = "শুরু করার শুভ দিন",
+            purposeNames = purposes("চাকরি ও কেরিয়ার", "বিবাহ ও বাগদান", "জমি ও বাড়ি", "গাড়ি", "অর্থ ও বিনিয়োগ"),
+            goodForNone = "রোজকার কাজের জন্য ঠিক আছে। বড় শুরু আরও ভালো দিনের জন্য রাখুন।",
+            notTodayChandrashtama = "নতুন শুরুর জন্য নয়: চন্দ্রাষ্টম, চাঁদ আপনার চন্দ্র রাশি থেকে অষ্টম ঘরে।",
+            notTodayNaidhana = "নতুন শুরুর জন্য নয়: আজকের নক্ষত্র আপনার জন্ম নক্ষত্র থেকে বধ তারা।",
+            notTodayRikta = "নতুন শুরুর জন্য নয়: আজ রিক্তা তিথি।",
+            notTodayAmavasya = "নতুন শুরুর জন্য নয়: আজ অমাবস্যা।",
+            mercuryRetroNote = "বুধ বক্রী: সই করার আগে চুক্তি দুবার পড়ুন।",
             varaNames = listOf("রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"),
             tithiNames = listOf(
                 "প্রতিপদ", "দ্বিতীয়া", "তৃতীয়া", "চতুর্থী", "পঞ্চমী", "ষষ্ঠী", "সপ্তমী", "অষ্টমী",
@@ -379,6 +407,14 @@ val TodayText = Localized(
             revealTitle = "మీ విశ్వ ప్రొఫైల్ చూడండి",
             revealBody = "మీ చంద్ర రాశి, జన్మ నక్షత్రం, అధిపతి గ్రహం — ఒకే చోట.",
             loadError = "నేటి పంచాంగం లెక్కించలేకపోయాం.",
+            goodForTitle = "ప్రారంభానికి మంచి రోజు",
+            purposeNames = purposes("ఉద్యోగం & కెరీర్", "వివాహం & నిశ్చితార్థం", "భూమి & ఇల్లు", "వాహనం", "డబ్బు & పెట్టుబడులు"),
+            goodForNone = "రోజువారీ పనులకు సరే. పెద్ద ప్రారంభాలను మరింత బలమైన రోజుకు ఉంచండి.",
+            notTodayChandrashtama = "కొత్త ప్రారంభాలకు కాదు: చంద్రాష్టమం, చంద్రుడు మీ జన్మ రాశి నుండి 8వ ఇంట్లో ఉన్నాడు.",
+            notTodayNaidhana = "కొత్త ప్రారంభాలకు కాదు: నేటి నక్షత్రం మీ జన్మ నక్షత్రం నుండి వధ తార.",
+            notTodayRikta = "కొత్త ప్రారంభాలకు కాదు: నేడు రిక్త తిథి.",
+            notTodayAmavasya = "కొత్త ప్రారంభాలకు కాదు: నేడు అమావాస్య.",
+            mercuryRetroNote = "బుధుడు వక్రంలో ఉన్నాడు: సంతకం చేసే ముందు ఒప్పందాన్ని రెండుసార్లు చదవండి.",
             varaNames = listOf("ఆదివారం", "సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం"),
             tithiNames = listOf(
                 "పాడ్యమి", "విదియ", "తదియ", "చవితి", "పంచమి", "షష్ఠి", "సప్తమి", "అష్టమి",
@@ -472,6 +508,14 @@ val TodayText = Localized(
             revealTitle = "तुमचे वैश्विक प्रोफाइल पहा",
             revealBody = "तुमची चंद्रराशी, जन्मनक्षत्र आणि स्वामी ग्रह — एकाच ठिकाणी.",
             loadError = "आजचे पंचांग काढता आले नाही.",
+            goodForTitle = "सुरुवातीसाठी शुभ दिवस",
+            purposeNames = purposes("नोकरी आणि करिअर", "विवाह आणि साखरपुडा", "जमीन आणि घर", "वाहन", "पैसा आणि गुंतवणूक"),
+            goodForNone = "रोजच्या कामांसाठी ठीक आहे. मोठी सुरुवात अधिक चांगल्या दिवसासाठी ठेवा.",
+            notTodayChandrashtama = "नवीन सुरुवातीसाठी नाही: चंद्राष्टम, चंद्र तुमच्या चंद्र राशीपासून आठव्या स्थानी आहे.",
+            notTodayNaidhana = "नवीन सुरुवातीसाठी नाही: आजचे नक्षत्र तुमच्या जन्म नक्षत्रापासून वध तारा आहे.",
+            notTodayRikta = "नवीन सुरुवातीसाठी नाही: आज रिक्ता तिथी आहे.",
+            notTodayAmavasya = "नवीन सुरुवातीसाठी नाही: आज अमावस्या आहे.",
+            mercuryRetroNote = "बुध वक्री आहे: सही करण्यापूर्वी करार दोनदा वाचा.",
             varaNames = listOf("रविवार", "सोमवार", "मंगळवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"),
             tithiNames = listOf(
                 "प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी",
@@ -565,6 +609,14 @@ val TodayText = Localized(
             revealTitle = "உங்கள் பிரபஞ்ச சுயவிவரத்தைப் பாருங்கள்",
             revealBody = "உங்கள் சந்திர ராசி, ஜன்ம நட்சத்திரம், அதிபதி கிரகம் — ஒரே பார்வையில்.",
             loadError = "இன்றைய பஞ்சாங்கத்தைக் கணக்கிட முடியவில்லை.",
+            goodForTitle = "தொடங்க நல்ல நாள்",
+            purposeNames = purposes("வேலை & தொழில்", "திருமணம் & நிச்சயதார்த்தம்", "நிலம் & வீடு", "வாகனம்", "பணம் & முதலீடு"),
+            goodForNone = "அன்றாட வேலைகளுக்கு சரி. பெரிய தொடக்கங்களை இன்னும் வலுவான நாளுக்கு வைத்துக்கொள்ளுங்கள்.",
+            notTodayChandrashtama = "புதிய தொடக்கத்திற்கு அல்ல: சந்திராஷ்டமம், சந்திரன் உங்கள் ராசியிலிருந்து 8-ஆம் இடத்தில் உள்ளார்.",
+            notTodayNaidhana = "புதிய தொடக்கத்திற்கு அல்ல: இன்றைய நட்சத்திரம் உங்கள் ஜன்ம நட்சத்திரத்திலிருந்து வத தாரை.",
+            notTodayRikta = "புதிய தொடக்கத்திற்கு அல்ல: இன்று ரிக்த திதி.",
+            notTodayAmavasya = "புதிய தொடக்கத்திற்கு அல்ல: இன்று அமாவாசை.",
+            mercuryRetroNote = "புதன் வக்கிரத்தில் உள்ளார்: கையெழுத்திடும் முன் ஒப்பந்தத்தை இருமுறை படியுங்கள்.",
             varaNames = listOf(
                 "ஞாயிற்றுக்கிழமை", "திங்கட்கிழமை", "செவ்வாய்க்கிழமை", "புதன்கிழமை",
                 "வியாழக்கிழமை", "வெள்ளிக்கிழமை", "சனிக்கிழமை",
@@ -661,6 +713,14 @@ val TodayText = Localized(
             revealTitle = "તમારી બ્રહ્માંડીય પ્રોફાઇલ જુઓ",
             revealBody = "તમારી ચંદ્ર રાશિ, જન્મ નક્ષત્ર અને સ્વામી ગ્રહ — એક જ નજરે.",
             loadError = "આજનું પંચાંગ ગણી શકાયું નહીં.",
+            goodForTitle = "શરૂઆત માટે શુભ દિવસ",
+            purposeNames = purposes("નોકરી અને કારકિર્દી", "લગ્ન અને સગાઈ", "જમીન અને ઘર", "વાહન", "પૈસા અને રોકાણ"),
+            goodForNone = "રોજિંદા કામ માટે બરાબર છે. મોટી શરૂઆત વધુ સારા દિવસ માટે રાખો.",
+            notTodayChandrashtama = "નવી શરૂઆત માટે નહીં: ચંદ્રાષ્ટમ, ચંદ્ર તમારી ચંદ્ર રાશિથી આઠમા સ્થાને છે.",
+            notTodayNaidhana = "નવી શરૂઆત માટે નહીં: આજનું નક્ષત્ર તમારા જન્મ નક્ષત્રથી વધ તારા છે.",
+            notTodayRikta = "નવી શરૂઆત માટે નહીં: આજે રિક્તા તિથિ છે.",
+            notTodayAmavasya = "નવી શરૂઆત માટે નહીં: આજે અમાસ છે.",
+            mercuryRetroNote = "બુધ વક્રી છે: સહી કરતાં પહેલાં કરાર બે વાર વાંચો.",
             varaNames = listOf("રવિવાર", "સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર"),
             tithiNames = listOf(
                 "પડવો", "બીજ", "ત્રીજ", "ચોથ", "પાંચમ", "છઠ", "સાતમ", "આઠમ",
@@ -754,6 +814,14 @@ val TodayText = Localized(
             revealTitle = "ನಿಮ್ಮ ಬ್ರಹ್ಮಾಂಡ ಪ್ರೊಫೈಲ್ ನೋಡಿ",
             revealBody = "ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿ, ಜನ್ಮ ನಕ್ಷತ್ರ ಮತ್ತು ಅಧಿಪತಿ ಗ್ರಹ — ಒಂದೇ ನೋಟದಲ್ಲಿ.",
             loadError = "ಇಂದಿನ ಪಂಚಾಂಗ ಲೆಕ್ಕ ಹಾಕಲಾಗಲಿಲ್ಲ.",
+            goodForTitle = "ಆರಂಭಕ್ಕೆ ಶುಭ ದಿನ",
+            purposeNames = purposes("ಉದ್ಯೋಗ & ವೃತ್ತಿ", "ವಿವಾಹ & ನಿಶ್ಚಿತಾರ್ಥ", "ಭೂಮಿ & ಮನೆ", "ವಾಹನ", "ಹಣ & ಹೂಡಿಕೆ"),
+            goodForNone = "ದಿನನಿತ್ಯದ ಕೆಲಸಗಳಿಗೆ ಸರಿ. ದೊಡ್ಡ ಆರಂಭಗಳನ್ನು ಇನ್ನಷ್ಟು ಬಲವಾದ ದಿನಕ್ಕೆ ಇಡಿ.",
+            notTodayChandrashtama = "ಹೊಸ ಆರಂಭಕ್ಕೆ ಅಲ್ಲ: ಚಂದ್ರಾಷ್ಟಮ, ಚಂದ್ರ ನಿಮ್ಮ ಚಂದ್ರ ರಾಶಿಯಿಂದ 8ನೇ ಮನೆಯಲ್ಲಿದ್ದಾನೆ.",
+            notTodayNaidhana = "ಹೊಸ ಆರಂಭಕ್ಕೆ ಅಲ್ಲ: ಇಂದಿನ ನಕ್ಷತ್ರ ನಿಮ್ಮ ಜನ್ಮ ನಕ್ಷತ್ರದಿಂದ ವಧ ತಾರೆ.",
+            notTodayRikta = "ಹೊಸ ಆರಂಭಕ್ಕೆ ಅಲ್ಲ: ಇಂದು ರಿಕ್ತ ತಿಥಿ.",
+            notTodayAmavasya = "ಹೊಸ ಆರಂಭಕ್ಕೆ ಅಲ್ಲ: ಇಂದು ಅಮಾವಾಸ್ಯೆ.",
+            mercuryRetroNote = "ಬುಧ ವಕ್ರಿಯಾಗಿದ್ದಾನೆ: ಸಹಿ ಮಾಡುವ ಮೊದಲು ಒಪ್ಪಂದವನ್ನು ಎರಡು ಬಾರಿ ಓದಿ.",
             varaNames = listOf("ಭಾನುವಾರ", "ಸೋಮವಾರ", "ಮಂಗಳವಾರ", "ಬುಧವಾರ", "ಗುರುವಾರ", "ಶುಕ್ರವಾರ", "ಶನಿವಾರ"),
             tithiNames = listOf(
                 "ಪಾಡ್ಯ", "ಬಿದಿಗೆ", "ತದಿಗೆ", "ಚೌತಿ", "ಪಂಚಮಿ", "ಷಷ್ಠಿ", "ಸಪ್ತಮಿ", "ಅಷ್ಟಮಿ",
@@ -847,6 +915,14 @@ val TodayText = Localized(
             revealTitle = "നിങ്ങളുടെ പ്രപഞ്ച പ്രൊഫൈൽ കാണുക",
             revealBody = "നിങ്ങളുടെ കൂറ്, ജന്മനക്ഷത്രം, അധിപഗ്രഹം — ഒറ്റനോട്ടത്തിൽ.",
             loadError = "ഇന്നത്തെ പഞ്ചാംഗം കണക്കാക്കാനായില്ല.",
+            goodForTitle = "തുടക്കത്തിന് നല്ല ദിവസം",
+            purposeNames = purposes("ജോലി & കരിയർ", "വിവാഹം & വിവാഹനിശ്ചയം", "ഭൂമി & വീട്", "വാഹനം", "പണം & നിക്ഷേപം"),
+            goodForNone = "ദൈനംദിന ജോലികൾക്ക് കുഴപ്പമില്ല. വലിയ തുടക്കങ്ങൾ കൂടുതൽ നല്ല ദിവസത്തേക്ക് മാറ്റിവയ്ക്കുക.",
+            notTodayChandrashtama = "പുതിയ തുടക്കത്തിനല്ല: ചന്ദ്രാഷ്ടമം, ചന്ദ്രൻ നിങ്ങളുടെ ചന്ദ്രരാശിയിൽ നിന്ന് 8-ാം ഭാവത്തിലാണ്.",
+            notTodayNaidhana = "പുതിയ തുടക്കത്തിനല്ല: ഇന്നത്തെ നക്ഷത്രം നിങ്ങളുടെ ജന്മനക്ഷത്രത്തിൽ നിന്ന് വധ താരയാണ്.",
+            notTodayRikta = "പുതിയ തുടക്കത്തിനല്ല: ഇന്ന് രിക്ത തിഥിയാണ്.",
+            notTodayAmavasya = "പുതിയ തുടക്കത്തിനല്ല: ഇന്ന് അമാവാസിയാണ്.",
+            mercuryRetroNote = "ബുധൻ വക്രത്തിലാണ്: ഒപ്പിടുന്നതിന് മുമ്പ് കരാർ രണ്ടുതവണ വായിക്കുക.",
             varaNames = listOf(
                 "ഞായറാഴ്ച", "തിങ്കളാഴ്ച", "ചൊവ്വാഴ്ച", "ബുധനാഴ്ച", "വ്യാഴാഴ്ച", "വെള്ളിയാഴ്ച", "ശനിയാഴ്ച",
             ),
@@ -942,6 +1018,14 @@ val TodayText = Localized(
             revealTitle = "ਆਪਣੀ ਬ੍ਰਹਿਮੰਡੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ",
             revealBody = "ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ, ਜਨਮ ਨਕਸ਼ੱਤਰ ਅਤੇ ਸੁਆਮੀ ਗ੍ਰਹਿ — ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ।",
             loadError = "ਅੱਜ ਦਾ ਪੰਚਾਂਗ ਨਹੀਂ ਬਣ ਸਕਿਆ।",
+            goodForTitle = "ਸ਼ੁਰੂਆਤ ਲਈ ਸ਼ੁਭ ਦਿਨ",
+            purposeNames = purposes("ਨੌਕਰੀ ਅਤੇ ਕਰੀਅਰ", "ਵਿਆਹ ਅਤੇ ਮੰਗਣੀ", "ਜ਼ਮੀਨ ਅਤੇ ਘਰ", "ਵਾਹਨ", "ਪੈਸਾ ਅਤੇ ਨਿਵੇਸ਼"),
+            goodForNone = "ਰੋਜ਼ਾਨਾ ਕੰਮਾਂ ਲਈ ਠੀਕ ਹੈ। ਵੱਡੀ ਸ਼ੁਰੂਆਤ ਕਿਸੇ ਬਿਹਤਰ ਦਿਨ ਲਈ ਰੱਖੋ।",
+            notTodayChandrashtama = "ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਲਈ ਨਹੀਂ: ਚੰਦਰਾਸ਼ਟਮ, ਚੰਦਰਮਾ ਤੁਹਾਡੀ ਚੰਦਰ ਰਾਸ਼ੀ ਤੋਂ ਅੱਠਵੇਂ ਘਰ ਵਿੱਚ ਹੈ।",
+            notTodayNaidhana = "ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਲਈ ਨਹੀਂ: ਅੱਜ ਦਾ ਨਛੱਤਰ ਤੁਹਾਡੇ ਜਨਮ ਨਛੱਤਰ ਤੋਂ ਵਧ ਤਾਰਾ ਹੈ।",
+            notTodayRikta = "ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਲਈ ਨਹੀਂ: ਅੱਜ ਰਿਕਤਾ ਤਿਥੀ ਹੈ।",
+            notTodayAmavasya = "ਨਵੀਂ ਸ਼ੁਰੂਆਤ ਲਈ ਨਹੀਂ: ਅੱਜ ਮੱਸਿਆ ਹੈ।",
+            mercuryRetroNote = "ਬੁੱਧ ਵੱਕਰੀ ਹੈ: ਦਸਤਖ਼ਤ ਤੋਂ ਪਹਿਲਾਂ ਸਮਝੌਤਾ ਦੋ ਵਾਰ ਪੜ੍ਹੋ।",
             varaNames = listOf("ਐਤਵਾਰ", "ਸੋਮਵਾਰ", "ਮੰਗਲਵਾਰ", "ਬੁੱਧਵਾਰ", "ਵੀਰਵਾਰ", "ਸ਼ੁੱਕਰਵਾਰ", "ਸ਼ਨੀਵਾਰ"),
             tithiNames = listOf(
                 "ਏਕਮ", "ਦੂਜ", "ਤੀਜ", "ਚੌਥ", "ਪੰਚਮੀ", "ਛੱਠ", "ਸਪਤਮੀ", "ਅਸ਼ਟਮੀ",
@@ -1035,6 +1119,14 @@ val TodayText = Localized(
             revealTitle = "ଆପଣଙ୍କ ବ୍ରହ୍ମାଣ୍ଡୀୟ ପ୍ରୋଫାଇଲ ଦେଖନ୍ତୁ",
             revealBody = "ଆପଣଙ୍କ ଚନ୍ଦ୍ର ରାଶି, ଜନ୍ମ ନକ୍ଷତ୍ର ଓ ଅଧିପତି ଗ୍ରହ — ଗୋଟିଏ ନଜରରେ।",
             loadError = "ଆଜିର ପଞ୍ଜିକା ଗଣନା ହୋଇପାରିଲା ନାହିଁ।",
+            goodForTitle = "ଆରମ୍ଭ ପାଇଁ ଶୁଭ ଦିନ",
+            purposeNames = purposes("ଚାକିରି ଓ କ୍ୟାରିୟର", "ବିବାହ ଓ ନିର୍ବନ୍ଧ", "ଜମି ଓ ଘର", "ଯାନ", "ଟଙ୍କା ଓ ନିବେଶ"),
+            goodForNone = "ଦୈନନ୍ଦିନ କାମ ପାଇଁ ଠିକ୍ ଅଛି। ବଡ଼ ଆରମ୍ଭକୁ ଅଧିକ ଭଲ ଦିନ ପାଇଁ ରଖନ୍ତୁ।",
+            notTodayChandrashtama = "ନୂଆ ଆରମ୍ଭ ପାଇଁ ନୁହେଁ: ଚନ୍ଦ୍ରାଷ୍ଟମ, ଚନ୍ଦ୍ର ଆପଣଙ୍କ ଚନ୍ଦ୍ର ରାଶିରୁ ଅଷ୍ଟମ ଭାବରେ ଅଛନ୍ତି।",
+            notTodayNaidhana = "ନୂଆ ଆରମ୍ଭ ପାଇଁ ନୁହେଁ: ଆଜିର ନକ୍ଷତ୍ର ଆପଣଙ୍କ ଜନ୍ମ ନକ୍ଷତ୍ରରୁ ବଧ ତାରା।",
+            notTodayRikta = "ନୂଆ ଆରମ୍ଭ ପାଇଁ ନୁହେଁ: ଆଜି ରିକ୍ତା ତିଥି।",
+            notTodayAmavasya = "ନୂଆ ଆରମ୍ଭ ପାଇଁ ନୁହେଁ: ଆଜି ଅମାବାସ୍ୟା।",
+            mercuryRetroNote = "ବୁଧ ବକ୍ରୀ ଅଛନ୍ତି: ଦସ୍ତଖତ ପୂର୍ବରୁ ଚୁକ୍ତିନାମାକୁ ଦୁଇଥର ପଢ଼ନ୍ତୁ।",
             varaNames = listOf("ରବିବାର", "ସୋମବାର", "ମଙ୍ଗଳବାର", "ବୁଧବାର", "ଗୁରୁବାର", "ଶୁକ୍ରବାର", "ଶନିବାର"),
             tithiNames = listOf(
                 "ପ୍ରତିପଦା", "ଦ୍ୱିତୀୟା", "ତୃତୀୟା", "ଚତୁର୍ଥୀ", "ପଞ୍ଚମୀ", "ଷଷ୍ଠୀ", "ସପ୍ତମୀ", "ଅଷ୍ଟମୀ",
