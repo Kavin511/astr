@@ -1,6 +1,7 @@
 package com.astroveda.app.data
 
 import com.astroveda.app.data.ask.AskStore
+import com.astroveda.app.data.planner.PlannerStore
 import android.app.Activity
 import android.content.Context
 import android.util.Log
@@ -313,6 +314,8 @@ object AuthManager {
             .onFailure { Log.w(TAG, "ProfileStore.clearAndAwait failed", it) }
         runCatching { PanchangSettings.setCity(null) }
             .onFailure { Log.w(TAG, "PanchangSettings reset failed", it) }
+        runCatching { PlannerStore.clear() }
+            .onFailure { Log.w(TAG, "PlannerStore.clear failed", it) }
         runCatching { withContext(Dispatchers.IO) { clearSharedFiles(context) } }
             .onFailure { Log.w(TAG, "clearSharedFiles failed", it) }
         // Note: ConsentStore is intentionally NOT cleared. Consent is a

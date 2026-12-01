@@ -66,6 +66,7 @@ import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.ask.AskScreen
 import com.astroveda.app.ui.language.LanguageSwitchButton
 import com.astroveda.app.ui.onboarding.OnboardingLanguageScreen
+import com.astroveda.app.ui.planner.PlannerScreen
 import com.astroveda.app.ui.kundli.KundliScreen
 import com.astroveda.app.ui.match.MatchScreen
 import com.astroveda.app.ui.premium.PremiumScreen
@@ -113,7 +114,7 @@ private fun Tab.label(s: AppStrings): String = when (this) {
  * Full-screen sub-destinations reached from Profile / a paywall, plus the
  * one-time cosmic-profile REVEAL shown while [RevealStore.pending].
  */
-private enum class Overlay { AUTH, SETTINGS, PREMIUM, REVEAL }
+private enum class Overlay { AUTH, SETTINGS, PREMIUM, REVEAL, PLANNER }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -277,6 +278,9 @@ fun MainNavigation(
                     Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, closeReveal) {
                         RevealScreen(onDone = closeReveal)
                     }
+                    Overlay.PLANNER -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        PlannerScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })
+                    }
                     null -> tabStates.SaveableStateProvider(TAB_LAYER) {
                         AnimatedContent(
                             targetState = tab,
@@ -298,6 +302,7 @@ fun MainNavigation(
                                     onOpenKundli = { tab = Tab.KUNDLI },
                                     onOpenMatch = { tab = Tab.MATCH },
                                     onOpenPremium = { openPremium(tab.name.lowercase()) },
+                                    onOpenPlanner = { overlay = Overlay.PLANNER },
                                     onAsk = askEntry { pendingAskTopic = com.astroveda.app.data.ask.AskTopic.DAY; tab = Tab.ASK },
                                 )
                                 Tab.ASK -> AskScreen(

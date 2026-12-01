@@ -4,6 +4,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.ksp)
 }
 
 // Apply Google Services only when google-services.json is present, so the build
@@ -94,6 +95,10 @@ kotlin {
     jvmToolchain(17)
 }
 
+ksp {
+  arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
   // On-device astrology engine (kundli + Guna Milan)
   implementation(project(":astrocore"))
@@ -121,6 +126,11 @@ dependencies {
 
   // Daily-horoscope reminder scheduling (survives reboot; no server / FCM needed)
   implementation(libs.androidx.work.runtime.ktx)
+
+  // Life Planner goals and their checklists (data/planner)
+  implementation(libs.androidx.room.runtime)
+  implementation(libs.androidx.room.ktx)
+  ksp(libs.androidx.room.compiler)
 
   // Play in-app review prompt (feedback/ReviewPrompt.kt)
   implementation(libs.play.review.ktx)

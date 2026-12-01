@@ -32,6 +32,10 @@ object Analytics {
         const val ASK_LIMIT_HIT = "ask_limit_hit"
         const val ASK_RATE = "ask_rate"
         const val ASK_REPORT = "ask_report"
+        const val GOAL_ADD = "goal_add"
+        const val GOAL_DONE = "goal_done"
+        const val BEST_DAY_EXPORT = "best_day_export"
+        const val PLANNER_PAYWALL_VIEW = "planner_paywall_view"
     }
 
     private const val TAG = "Analytics"

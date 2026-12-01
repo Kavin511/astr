@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -81,6 +82,7 @@ import com.astroveda.app.data.City
 import com.astroveda.app.data.PanchangSettings
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ProfileStore
+import com.astroveda.app.ui.planner.PlannerText
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.RevealStore
 import com.astroveda.app.data.UserProfile
@@ -118,6 +120,7 @@ fun TodayScreen(
     onOpenKundli: () -> Unit,
     onOpenMatch: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenPlanner: () -> Unit = {},
     onAsk: (() -> Unit)? = null,
 ) {
     val restored by ProfileStore.restored.collectAsState()
@@ -135,7 +138,7 @@ fun TodayScreen(
                 !restored -> Skeleton()
                 chart == null -> BirthOnboarding()
                 city == null -> Skeleton()
-                else -> TodayContent(chart, city, onOpenReading, onOpenReadings, onOpenKundli, onOpenMatch, onOpenPremium, onAsk)
+                else -> TodayContent(chart, city, onOpenReading, onOpenReadings, onOpenKundli, onOpenMatch, onOpenPremium, onOpenPlanner, onAsk)
             }
         }
     }
@@ -156,6 +159,7 @@ private fun TodayContent(
     onOpenKundli: () -> Unit,
     onOpenMatch: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenPlanner: () -> Unit,
     onAsk: (() -> Unit)?,
 ) {
     val t = TodayText.current()
@@ -212,7 +216,7 @@ private fun TodayContent(
             ObservancesCard(t, s.data.observances, date, locale)
         }
     }
-    QuickTiles(t, onOpenKundli, onOpenMatch, onOpenReadings, onOpenPremium)
+    QuickTiles(t, onOpenKundli, onOpenMatch, onOpenReadings, onOpenPremium, onOpenPlanner)
     val revealShown by RevealStore.shown.collectAsState()
     if (!revealShown) RevealCard(t)
     Spacer(Modifier.height(8.dp))
@@ -606,8 +610,10 @@ private fun QuickTiles(
     onOpenMatch: () -> Unit,
     onOpenReadings: () -> Unit,
     onOpenPremium: () -> Unit,
+    onOpenPlanner: () -> Unit,
 ) {
     val s = strings()
+    val p = PlannerText.current()
     val isPremium by PremiumStore.isPremium.collectAsState()
     val hint by PremiumStore.upgradeHint.collectAsState()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -623,11 +629,10 @@ private fun QuickTiles(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tile(s.navReadings, null, Icons.Filled.AutoStories, onOpenReadings, Modifier.weight(1f))
-            if (isPremium) {
-                Spacer(Modifier.weight(1f))
-            } else {
-                Tile(t.premiumTile, hint ?: t.premiumTileHint, Icons.Filled.WorkspacePremium, onOpenPremium, Modifier.weight(1f))
-            }
+            Tile(p.tile, p.tileHint, Icons.Filled.Flag, onOpenPlanner, Modifier.weight(1f))
+        }
+        if (!isPremium) {
+            Tile(t.premiumTile, hint ?: t.premiumTileHint, Icons.Filled.WorkspacePremium, onOpenPremium, Modifier.fillMaxWidth())
         }
     }
 }

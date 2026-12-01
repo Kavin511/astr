@@ -9,6 +9,7 @@ import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.PanchangSettings
+import com.astroveda.app.data.planner.PlannerStore
 import com.astroveda.app.data.PremiumGating
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ProfileStore
@@ -38,6 +39,7 @@ class AstrApp : Application() {
         ReminderSettings.init(this) // restore daily-reminder on/off + time
         RevealStore.init(this)      // restore whether the cosmic-profile reveal was shown
         PanchangSettings.init(this) // restore the Today Panchang city override
+        PlannerStore.init(this)     // Life Planner goals
         Analytics.init(this)        // consent-gated funnel events
         ReviewPrompt.init(this)     // Play in-app review after a reading, when eligible
         AuthManager.init()       // attach the Firebase auth-state listener
