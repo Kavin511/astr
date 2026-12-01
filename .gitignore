@@ -40,3 +40,5 @@ venv/
 astroveda-release.jks
 keystore.properties
 scripts/device/runs/
+
+.kotlin/
