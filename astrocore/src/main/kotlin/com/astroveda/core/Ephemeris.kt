@@ -43,7 +43,17 @@ interface Ephemeris {
         event: RiseSet,
         mode: RiseSetMode = RiseSetMode.UPPER_LIMB_REFRACTED,
     ): Double?
+
+    /** The first eclipse of [kind] whose maximum falls after [jdUtFrom], and whether it is visible at the place. */
+    fun nextEclipse(jdUtFrom: Double, kind: EclipseKind, lat: Double, lon: Double): Eclipse
 }
+
+enum class EclipseKind { SOLAR, LUNAR }
+
+enum class EclipseType { TOTAL, ANNULAR, HYBRID, PARTIAL, PENUMBRAL }
+
+/** [maximumJdUt] is the global maximum; [visible] is true when any phase can be seen from the place. */
+data class Eclipse(val kind: EclipseKind, val maximumJdUt: Double, val type: EclipseType, val visible: Boolean)
 
 enum class RiseSet { RISE, SET }
 

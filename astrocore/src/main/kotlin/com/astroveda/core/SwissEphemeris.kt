@@ -109,6 +109,36 @@ class SwissEphemeris(private val config: ChartConfig = ChartConfig()) : Ephemeri
         return if (rc == 0) tret.`val` else null
     }
 
+    override fun nextEclipse(jdUtFrom: Double, kind: EclipseKind, lat: Double, lon: Double): Eclipse {
+        val tret = DoubleArray(10)
+        val serr = StringBuffer()
+        val flag = SweConst.SEFLG_MOSEPH
+        val geo = doubleArrayOf(lon, lat, 0.0)
+        return locked {
+            val rc = when (kind) {
+                EclipseKind.SOLAR -> swe_sol_eclipse_when_glob(jdUtFrom, flag, 0, tret, 0, serr)
+                EclipseKind.LUNAR -> swe_lun_eclipse_when(jdUtFrom, flag, 0, tret, 0, serr)
+            }
+            require(rc != SweConst.ERR) { "eclipse search failed: $serr" }
+            val max = tret[0]
+            val local = DoubleArray(10)
+            val attr = DoubleArray(20)
+            val lrc = when (kind) {
+                EclipseKind.SOLAR -> swe_sol_eclipse_when_loc(max - 1.0, flag, geo, local, attr, 0, serr)
+                EclipseKind.LUNAR -> swe_lun_eclipse_when_loc(max - 1.0, flag, geo, local, attr, 0, serr)
+            }
+            require(lrc != SweConst.ERR) { "local eclipse search failed: $serr" }
+            val type = when {
+                rc and SweConst.SE_ECL_TOTAL != 0 -> EclipseType.TOTAL
+                rc and SweConst.SE_ECL_ANNULAR_TOTAL != 0 -> EclipseType.HYBRID
+                rc and SweConst.SE_ECL_ANNULAR != 0 -> EclipseType.ANNULAR
+                rc and SweConst.SE_ECL_PARTIAL != 0 -> EclipseType.PARTIAL
+                else -> EclipseType.PENUMBRAL
+            }
+            Eclipse(kind, max, type, kotlin.math.abs(local[0] - max) < 1.0)
+        }
+    }
+
     private inline fun <T> locked(block: SwissEph.() -> T): T = synchronized(LOCK) { swe.block() }
 
     private companion object {

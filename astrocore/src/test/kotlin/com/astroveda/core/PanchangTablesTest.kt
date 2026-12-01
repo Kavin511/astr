@@ -55,6 +55,8 @@ class PanchangTablesTest {
             val t = floor(jdUtFrom - 0.5) + 0.5 + offset
             return if (t < jdUtFrom) t + 1.0 else t
         }
+
+        override fun nextEclipse(jdUtFrom: Double, kind: EclipseKind, lat: Double, lon: Double): Eclipse = error("unused")
     }
 
     private fun ist(date: LocalDate, time: String): Instant =
