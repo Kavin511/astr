@@ -234,7 +234,7 @@ object DashaTimeline {
             val w = TimeWindow(maxOf(full.start, birth), full.end)
             if (!w.overlaps(range)) return
             out += DashaNode(level, lords, w)
-            if (level < depth) VimshottariDasha.antarsOf(p).forEach { walk(it, lords + it.lord, level + 1) }
+            if (level < depth) VimshottariDasha.subPeriods(p).forEach { walk(it, lords + it.lord, level + 1) }
         }
         dasha.mahaDashas.forEachIndexed { i, maha ->
             val p = if (i > 0) maha else {

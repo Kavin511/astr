@@ -39,7 +39,7 @@ class DashaGoldenTest {
     @Test
     fun dashaMatchesReference() {
         val births = loadGolden("dasha.json").jsonArray
-        assertEquals("expected 6 golden births", 6, births.size)
+        assertEquals("expected 7 golden births", 7, births.size)
         var checkedMaha = 0
 
         for (el in births) {
@@ -121,7 +121,7 @@ class DashaGoldenTest {
         }
 
         // 6 births * 9 maha dashas each.
-        assertEquals(54, checkedMaha)
+        assertEquals(63, checkedMaha)
     }
 
     /** Compare two ISO-8601 instants (possibly "+00:00" vs "Z") within tolerance. */

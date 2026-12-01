@@ -110,8 +110,27 @@ object VimshottariDasha {
      * Antar (Bhukti) sub-periods for a given Maha [period] — including future
      * mahas, whose antars aren't precomputed on [Dasha.current]. Used to name a
      * peak sub-window within a supportive maha.
+     *
+     * The birth maha (shorter than its lord's full years) is divided as the
+     * full maha that began before birth, then cut at birth.
      */
-    fun antarsOf(period: DashaPeriod): List<DashaPeriod> =
+    fun antarsOf(period: DashaPeriod): List<DashaPeriod> {
+        val start = OffsetDateTime.parse(period.startDate).toInstant()
+        val full = YEARS.getValue(period.lord)
+        if (period.years >= full - 1e-9) return antarDashas(period.lord, start, period.years)
+        return antarDashas(period.lord, addYears(start, period.years - full), full)
+            .filter { OffsetDateTime.parse(it.endDate).toInstant().isAfter(start) }
+            .map { a ->
+                val aStart = OffsetDateTime.parse(a.startDate).toInstant()
+                if (!aStart.isBefore(start)) a else {
+                    val end = OffsetDateTime.parse(a.endDate).toInstant()
+                    a.copy(startDate = iso(start), years = (end.toEpochMilli() - start.toEpochMilli()) / (DAYS_PER_YEAR * MILLIS_PER_DAY))
+                }
+            }
+    }
+
+    /** Sub-periods of any [period] split by the fixed proportions, with no birth cut. */
+    internal fun subPeriods(period: DashaPeriod): List<DashaPeriod> =
         antarDashas(period.lord, OffsetDateTime.parse(period.startDate).toInstant(), period.years)
 
     /**
@@ -170,7 +189,7 @@ object VimshottariDasha {
                 if (!now.isBefore(start) && now.isBefore(periodEnd)) {
                     current = CurrentDasha(
                         maha = period,
-                        antarDashas = antarDashas(period.lord, start, period.years),
+                        antarDashas = antarsOf(period),
                     )
                     break
                 }

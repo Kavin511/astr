@@ -28,6 +28,7 @@ DASHA_BIRTHS = [
     BirthInput(1940, 3, 10, 9, 15, 0, "Asia/Kolkata", 22.5726, 88.3639, "Kolkata 1940 (hist tz)"),
     BirthInput(1975, 8, 30, 23, 55, 0, "Asia/Kolkata", 26.9124, 75.7873, "Jaipur near-midnight 1975"),
     BirthInput(2010, 2, 14, 6, 5, 0, "Asia/Kolkata", 17.3850, 78.4867, "Hyderabad dawn 2010"),
+    BirthInput(2024, 2, 25, 8, 0, 0, "Asia/Kolkata", 18.5204, 73.8567, "Pune 2024, still in the birth maha"),
 ]
 
 # Fixed reference "now" so the current-dasha output is deterministic. Matches the

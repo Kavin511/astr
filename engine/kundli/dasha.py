@@ -106,6 +106,25 @@ def _antar_dashas(maha_lord: str, maha_start: datetime, maha_years: float) -> li
     return periods
 
 
+def _maha_antars(period: DashaPeriod) -> list:
+    """Antars of a maha. The birth maha (shorter than its lord's full years) is
+    divided as the full maha that began before birth, then cut at birth."""
+    start = datetime.fromisoformat(period.start_date)
+    full = float(DASHA_YEARS[period.lord])
+    if period.years >= full - 1e-9:
+        return _antar_dashas(period.lord, start, period.years)
+    out = []
+    for a in _antar_dashas(period.lord, _add_years(start, period.years - full), full):
+        end = datetime.fromisoformat(a.end_date)
+        if end <= start:
+            continue
+        if datetime.fromisoformat(a.start_date) < start:
+            a = DashaPeriod(lord=a.lord, start_date=start.isoformat(), end_date=a.end_date,
+                            years=round((end - start).total_seconds() / 86400 / DAYS_PER_YEAR, 8))
+        out.append(a)
+    return out
+
+
 def compute_dasha(chart, now: datetime | None = None) -> Dasha:
     """Compute the Vimshottari dasha timeline from a computed Chart.
 
@@ -184,7 +203,7 @@ def compute_dasha_from_moon(
                 current = {
                     "maha": asdict(period),
                     "antar_dashas": [
-                        asdict(a) for a in _antar_dashas(period.lord, start, period.years)
+                        asdict(a) for a in _maha_antars(period)
                     ],
                 }
                 break
