@@ -64,7 +64,10 @@ object DailyReminder {
     fun renameChannelOnLanguageChange(context: Context) {
         val app = context.applicationContext
         MainScope().launch {
-            snapshotFlow { AstroSettings.language }.drop(1).collect { createChannel(app) }
+            snapshotFlow { AstroSettings.language }.drop(1).collect {
+                createChannel(app)
+                ChartEvents.createChannel(app)
+            }
         }
     }
 
@@ -74,6 +77,7 @@ object DailyReminder {
      */
     fun apply(context: Context) {
         if (ReminderSettings.enabled) schedule(context) else cancel(context)
+        ChartEvents.apply(context)
     }
 
     /** (Re)schedule the once-a-day reminder at the configured local time. */

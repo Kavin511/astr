@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only: lets device suites run the weekly timing alert on demand. -->
+        <receiver
+            android:name="com.astroveda.app.debug.RunChartEventsReceiver"
+            android:exported="true" />
+    </application>
+</manifest>

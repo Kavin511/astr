@@ -7,7 +7,6 @@ import com.astroveda.app.ui.l10n.Localized
 data class PlannerStrings(
     val title: String = "Life planner",
     val tile: String = "Life planner",
-    val tileHint: String = "Best times for your goals",
     val intro: String = "Pick what you want to do in the next five years. Pushya finds the stretches that suit each goal and the best days inside them.",
     val addGoal: String = "Add a goal",
     val customHint: String = "What do you want to do?",
@@ -49,7 +48,6 @@ val PlannerText = Localized(
         Language.HINDI to PlannerStrings(
             title = "जीवन योजना",
             tile = "जीवन योजना",
-            tileHint = "आपके लक्ष्यों का सही समय",
             intro = "अगले पाँच साल में आप क्या करना चाहते हैं, चुनें। पुष्य हर लक्ष्य के लिए अनुकूल समय और उसके भीतर सबसे अच्छे दिन बताता है।",
             addGoal = "लक्ष्य जोड़ें",
             customHint = "आप क्या करना चाहते हैं?",
@@ -87,7 +85,6 @@ val PlannerText = Localized(
         Language.BENGALI to PlannerStrings(
             title = "জীবন পরিকল্পনা",
             tile = "জীবন পরিকল্পনা",
-            tileHint = "আপনার লক্ষ্যের সেরা সময়",
             intro = "আগামী পাঁচ বছরে কী করতে চান বেছে নিন। পুষ্য প্রতিটি লক্ষ্যের উপযুক্ত সময় আর তার মধ্যে সেরা দিনগুলি খুঁজে দেয়।",
             addGoal = "লক্ষ্য যোগ করুন",
             customHint = "আপনি কী করতে চান?",
@@ -125,7 +122,6 @@ val PlannerText = Localized(
         Language.TELUGU to PlannerStrings(
             title = "జీవిత ప్రణాళిక",
             tile = "జీవిత ప్రణాళిక",
-            tileHint = "మీ లక్ష్యాలకు సరైన సమయం",
             intro = "రాబోయే ఐదేళ్లలో మీరు ఏమి చేయాలనుకుంటున్నారో ఎంచుకోండి. ప్రతి లక్ష్యానికి అనుకూలమైన కాలాన్ని, అందులో మంచి రోజులను పుష్య చూపుతుంది.",
             addGoal = "లక్ష్యం జోడించండి",
             customHint = "మీరు ఏమి చేయాలనుకుంటున్నారు?",
@@ -163,7 +159,6 @@ val PlannerText = Localized(
         Language.MARATHI to PlannerStrings(
             title = "जीवन नियोजन",
             tile = "जीवन नियोजन",
-            tileHint = "तुमच्या ध्येयांसाठी योग्य वेळ",
             intro = "पुढच्या पाच वर्षांत काय करायचे ते निवडा. पुष्य प्रत्येक ध्येयासाठी अनुकूल काळ आणि त्यातील सर्वोत्तम दिवस शोधते.",
             addGoal = "ध्येय जोडा",
             customHint = "तुम्हाला काय करायचे आहे?",
@@ -201,7 +196,6 @@ val PlannerText = Localized(
         Language.TAMIL to PlannerStrings(
             title = "வாழ்க்கைத் திட்டம்",
             tile = "வாழ்க்கைத் திட்டம்",
-            tileHint = "உங்கள் இலக்குகளுக்கு ஏற்ற நேரம்",
             intro = "அடுத்த ஐந்து ஆண்டுகளில் நீங்கள் செய்ய விரும்புவதைத் தேர்வுசெய்யுங்கள். ஒவ்வொரு இலக்குக்கும் ஏற்ற காலத்தையும் அதற்குள் சிறந்த நாட்களையும் புஷ்யா காட்டும்.",
             addGoal = "இலக்கைச் சேர்",
             customHint = "நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?",
@@ -239,7 +233,6 @@ val PlannerText = Localized(
         Language.GUJARATI to PlannerStrings(
             title = "જીવન આયોજન",
             tile = "જીવન આયોજન",
-            tileHint = "તમારા લક્ષ્યો માટે યોગ્ય સમય",
             intro = "આવતા પાંચ વર્ષમાં તમે શું કરવા માંગો છો તે પસંદ કરો. પુષ્ય દરેક લક્ષ્ય માટે અનુકૂળ સમયગાળો અને તેમાં શ્રેષ્ઠ દિવસો શોધે છે.",
             addGoal = "લક્ષ્ય ઉમેરો",
             customHint = "તમે શું કરવા માંગો છો?",
@@ -277,7 +270,6 @@ val PlannerText = Localized(
         Language.KANNADA to PlannerStrings(
             title = "ಜೀವನ ಯೋಜನೆ",
             tile = "ಜೀವನ ಯೋಜನೆ",
-            tileHint = "ನಿಮ್ಮ ಗುರಿಗಳಿಗೆ ಸರಿಯಾದ ಸಮಯ",
             intro = "ಮುಂದಿನ ಐದು ವರ್ಷಗಳಲ್ಲಿ ನೀವು ಏನು ಮಾಡಬೇಕೆಂದಿದ್ದೀರಿ ಆಯ್ಕೆಮಾಡಿ. ಪ್ರತಿ ಗುರಿಗೆ ಹೊಂದುವ ಕಾಲ ಮತ್ತು ಅದರೊಳಗಿನ ಉತ್ತಮ ದಿನಗಳನ್ನು ಪುಷ್ಯ ತೋರಿಸುತ್ತದೆ.",
             addGoal = "ಗುರಿ ಸೇರಿಸಿ",
             customHint = "ನೀವು ಏನು ಮಾಡಬೇಕೆಂದಿದ್ದೀರಿ?",
@@ -315,7 +307,6 @@ val PlannerText = Localized(
         Language.MALAYALAM to PlannerStrings(
             title = "ജീവിത ആസൂത്രണം",
             tile = "ജീവിത ആസൂത്രണം",
-            tileHint = "നിങ്ങളുടെ ലക്ഷ്യങ്ങൾക്ക് ശരിയായ സമയം",
             intro = "അടുത്ത അഞ്ച് വർഷത്തിൽ നിങ്ങൾ ചെയ്യാൻ ആഗ്രഹിക്കുന്നത് തിരഞ്ഞെടുക്കുക. ഓരോ ലക്ഷ്യത്തിനും യോജിച്ച കാലവും അതിനുള്ളിലെ മികച്ച ദിവസങ്ങളും പുഷ്യ കണ്ടെത്തും.",
             addGoal = "ലക്ഷ്യം ചേർക്കുക",
             customHint = "നിങ്ങൾ എന്താണ് ചെയ്യാൻ ആഗ്രഹിക്കുന്നത്?",
@@ -353,7 +344,6 @@ val PlannerText = Localized(
         Language.PUNJABI to PlannerStrings(
             title = "ਜੀਵਨ ਯੋਜਨਾ",
             tile = "ਜੀਵਨ ਯੋਜਨਾ",
-            tileHint = "ਤੁਹਾਡੇ ਟੀਚਿਆਂ ਲਈ ਸਹੀ ਸਮਾਂ",
             intro = "ਅਗਲੇ ਪੰਜ ਸਾਲਾਂ ਵਿੱਚ ਤੁਸੀਂ ਕੀ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ, ਚੁਣੋ। ਪੁਸ਼ਯ ਹਰ ਟੀਚੇ ਲਈ ਅਨੁਕੂਲ ਸਮਾਂ ਅਤੇ ਉਸ ਵਿੱਚ ਸਭ ਤੋਂ ਵਧੀਆ ਦਿਨ ਲੱਭਦਾ ਹੈ।",
             addGoal = "ਟੀਚਾ ਜੋੜੋ",
             customHint = "ਤੁਸੀਂ ਕੀ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?",
@@ -391,7 +381,6 @@ val PlannerText = Localized(
         Language.ODIA to PlannerStrings(
             title = "ଜୀବନ ଯୋଜନା",
             tile = "ଜୀବନ ଯୋଜନା",
-            tileHint = "ଆପଣଙ୍କ ଲକ୍ଷ୍ୟ ପାଇଁ ଠିକ୍ ସମୟ",
             intro = "ଆଗାମୀ ପାଞ୍ଚ ବର୍ଷରେ ଆପଣ କ'ଣ କରିବାକୁ ଚାହାଁନ୍ତି ବାଛନ୍ତୁ। ପୁଷ୍ୟ ପ୍ରତି ଲକ୍ଷ୍ୟ ପାଇଁ ଅନୁକୂଳ ସମୟ ଓ ତା' ଭିତରେ ସର୍ବୋତ୍ତମ ଦିନ ଖୋଜିଦିଏ।",
             addGoal = "ଲକ୍ଷ୍ୟ ଯୋଡ଼ନ୍ତୁ",
             customHint = "ଆପଣ କ'ଣ କରିବାକୁ ଚାହାଁନ୍ତି?",

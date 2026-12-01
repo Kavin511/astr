@@ -629,7 +629,7 @@ private fun QuickTiles(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Tile(s.navReadings, null, Icons.Filled.AutoStories, onOpenReadings, Modifier.weight(1f))
-            Tile(p.tile, p.tileHint, Icons.Filled.Flag, onOpenPlanner, Modifier.weight(1f))
+            Tile(p.tile, null, Icons.Filled.Flag, onOpenPlanner, Modifier.weight(1f))
         }
         if (!isPremium) {
             Tile(t.premiumTile, hint ?: t.premiumTileHint, Icons.Filled.WorkspacePremium, onOpenPremium, Modifier.fillMaxWidth())
