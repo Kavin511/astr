@@ -62,7 +62,7 @@ object FirebaseServices {
         // ever *overrides* it — the two never silently disagree.
         RC_GEMINI_MODEL to AskClient.DEFAULT_MODEL,
         RC_PAYWALL_ENABLED to true,
-        RC_ASK_ENABLED to true,
+        RC_ASK_ENABLED to false,
         RC_ASK_FREE_DAILY to 3L,
         RC_ASK_PREMIUM_DAILY to 20L,
         RC_PREMIUM_GRANT_UIDS to "",
