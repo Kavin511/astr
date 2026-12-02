@@ -91,6 +91,7 @@ Size: ~8 days, plus translations.
 | **Birth-time sensitivity note** | Lagna 3.7° into Simha changes with a 15-minute error. Flag charts within ~2° of a lagna or nakshatra boundary | 1 d (pairs with 1.2 `timeKnown`) |
 | **Relationship readiness** (non-astrological checklist: must-haves, preferences, how to test) | Owner asked to "set the bar"; porutham as the last check, not the first filter | 2 d, copy-heavy |
 | **Money calendar** | See §6 first | — |
+| **Full marriage report** (later) | Owner asked whether the app has a detailed marriage report. Today the pieces are spread out: the Premium Marriage reading (7th house, Venus, Mangal Dosha, yogas, coarse dasha timing), two Ask questions, Guna Milan and porutham on Match, and the planner's marriage windows. One report should add the Navamsa (D9, already computed), the 7th lord's placement and strength, spouse indicators, dated windows from the timing engine, porutham when a partner is entered, and a Kundli PDF section | After 1.5; ~5 d, copy-heavy |
 
 Research, not scheduled: **Vakya panchangam** as an optional system for Tamil users. Its transit dates differ by weeks to months. It's a large engine piece with its own golden data.
 
