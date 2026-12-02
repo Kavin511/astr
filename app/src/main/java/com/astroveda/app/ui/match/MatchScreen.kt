@@ -99,7 +99,7 @@ class MatchViewModel : ViewModel() {
 fun MatchScreen(
     modifier: Modifier = Modifier,
     viewModel: MatchViewModel = viewModel { MatchViewModel() },
-    onOpenPremium: () -> Unit = {},
+    onOpenPremium: (String) -> Unit = {},
 ) {
     val groomState = rememberBirthEntryState()
     val brideState = rememberBirthEntryState()
@@ -123,7 +123,7 @@ fun MatchScreen(
             )
         }
 
-        PartnerChecklist(onOpenPremium)
+        PartnerChecklist { onOpenPremium("partner_checklist") }
 
         // Birth details section — BirthEntry itself renders a titled Card,
         // so we only add a section label for grouping and let the two cards
@@ -173,7 +173,7 @@ fun MatchScreen(
         }
 
         viewModel.result?.let { ResultCard(it, t) }
-        viewModel.porutham?.let { PoruthamCard(it) }
+        viewModel.porutham?.let { PoruthamCard(it) { onOpenPremium("porutham") } }
     }
 }
 
@@ -406,11 +406,16 @@ private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int, t: MatchStr
 }
 
 @Composable
-private fun PoruthamCard(r: PoruthamResult) {
+private fun PoruthamCard(r: PoruthamResult, onOpenPremium: () -> Unit) {
     val p = PoruthamText.current()
+    val isPremium by PremiumStore.isPremium.collectAsState()
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(p.title, style = MaterialTheme.typography.titleMedium)
+            if (FirebaseServices.poruthamPremium() && !isPremium) {
+                OutlinedButton(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) { Text(p.unlock) }
+                return@Column
+            }
             val count = p.count.replace("{n}", r.matches.toString()) +
                 (if (r.partials > 0) " · " + p.partly.replace("{n}", r.partials.toString()) else "")
             Text(count, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)

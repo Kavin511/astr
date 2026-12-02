@@ -320,7 +320,7 @@ fun MainNavigation(
                                 Tab.KUNDLI -> KundliScreen(
                                     onOpenPremium = { openPremium(tab.name.lowercase()) },
                                 )
-                                Tab.MATCH -> MatchScreen(onOpenPremium = { openPremium("partner_checklist") })
+                                Tab.MATCH -> MatchScreen(onOpenPremium = { openPremium(it) })
                                 Tab.PROFILE -> ProfileScreen(
                                     onOpenSettings = { overlay = Overlay.SETTINGS },
                                     onOpenAuth = { overlay = Overlay.AUTH },

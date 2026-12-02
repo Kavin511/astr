@@ -52,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
+import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.PanchangSettings
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.UserProfile
@@ -228,7 +229,7 @@ private fun Windows(t: PlannerStrings, kind: GoalKind, place: Place, isPremium: 
                 else -> for (d in w.bestDays) {
                     if (!isPremium && shownDays >= FREE_DAYS) break
                     shownDays++
-                    DayRow(t, kind, d, TimeFormat(locale, zone, is24Hour, d.facts.date), locale, place)
+                    DayRow(t, kind, d, TimeFormat(locale, zone, is24Hour, d.facts.date), locale, place, isPremium, onPaywall)
                 }
             }
         }
@@ -239,7 +240,16 @@ private fun Windows(t: PlannerStrings, kind: GoalKind, place: Place, isPremium: 
 }
 
 @Composable
-private fun DayRow(t: PlannerStrings, kind: GoalKind, day: MuhurtaDay, fmt: TimeFormat, locale: Locale, place: Place) {
+private fun DayRow(
+    t: PlannerStrings,
+    kind: GoalKind,
+    day: MuhurtaDay,
+    fmt: TimeFormat,
+    locale: Locale,
+    place: Place,
+    isPremium: Boolean,
+    onPaywall: () -> Unit,
+) {
     val context = LocalContext.current
     val title = t.goalNames[kind.ordinal]
     val date = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale) }
@@ -264,7 +274,13 @@ private fun DayRow(t: PlannerStrings, kind: GoalKind, day: MuhurtaDay, fmt: Time
             }
         }) { Icon(Icons.Filled.EventAvailable, contentDescription = t.addToCalendar) }
     }
-    if (expanded) kind.purpose?.let { GoodHours(t, it, day, fmt, place) }
+    if (expanded) kind.purpose?.let {
+        if (FirebaseServices.goodHoursPremium() && !isPremium) {
+            OutlinedButton(onClick = onPaywall, modifier = Modifier.fillMaxWidth()) { Text(t.hoursUnlock) }
+        } else {
+            GoodHours(t, it, day, fmt, place)
+        }
+    }
 }
 
 @Composable

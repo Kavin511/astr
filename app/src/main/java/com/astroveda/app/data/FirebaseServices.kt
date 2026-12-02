@@ -1,6 +1,7 @@
 package com.astroveda.app.data
 
 import android.content.Context
+import com.astroveda.app.BuildConfig
 import com.astroveda.app.data.ask.AskClient
 import android.util.Log
 import com.google.firebase.FirebaseApp
@@ -45,6 +46,13 @@ object FirebaseServices {
     const val RC_PREMIUM_GRANT_UIDS = "premium_grant_uids"
     /** True puts the partner checklist on Match behind Premium. */
     const val RC_PARTNER_CHECKLIST_PREMIUM = "partner_checklist_premium"
+    /** True puts the 10-porutham card on Match behind Premium. */
+    const val RC_PORUTHAM_PREMIUM = "porutham_premium"
+    /** True puts a best day's good hours in the planner behind Premium. */
+    const val RC_GOOD_HOURS_PREMIUM = "good_hours_premium"
+
+    /** Debug builds only: booleans here win over Remote Config, so a device suite can test both states. */
+    private const val DEBUG_OVERRIDES = "rc_debug_overrides"
 
     /** Invoked after Remote Config values are activated. */
     var onConfigActivated: (() -> Unit)? = null
@@ -59,6 +67,8 @@ object FirebaseServices {
         RC_ASK_PREMIUM_DAILY to 20L,
         RC_PREMIUM_GRANT_UIDS to "",
         RC_PARTNER_CHECKLIST_PREMIUM to false,
+        RC_PORUTHAM_PREMIUM to false,
+        RC_GOOD_HOURS_PREMIUM to false,
     )
 
     private var appContext: Context? = null
@@ -140,6 +150,10 @@ object FirebaseServices {
     fun partnerChecklistPremium(): Boolean =
         remoteBoolean(RC_PARTNER_CHECKLIST_PREMIUM, defaults[RC_PARTNER_CHECKLIST_PREMIUM] as Boolean)
 
+    fun poruthamPremium(): Boolean = remoteBoolean(RC_PORUTHAM_PREMIUM, defaults[RC_PORUTHAM_PREMIUM] as Boolean)
+
+    fun goodHoursPremium(): Boolean = remoteBoolean(RC_GOOD_HOURS_PREMIUM, defaults[RC_GOOD_HOURS_PREMIUM] as Boolean)
+
     fun askEnabled(): Boolean = remoteBoolean(RC_ASK_ENABLED, defaults[RC_ASK_ENABLED] as Boolean)
 
     fun askDailyLimit(premium: Boolean): Int =
@@ -147,6 +161,11 @@ object FirebaseServices {
         else remoteLong(RC_ASK_FREE_DAILY, defaults[RC_ASK_FREE_DAILY] as Long).toInt()
 
     private fun remoteBoolean(key: String, fallback: Boolean): Boolean {
+        if (BuildConfig.DEBUG) {
+            appContext?.getSharedPreferences(DEBUG_OVERRIDES, Context.MODE_PRIVATE)
+                ?.takeIf { it.contains(key) }
+                ?.let { return it.getBoolean(key, fallback) }
+        }
         if (!configured) return fallback
         return runCatching { FirebaseRemoteConfig.getInstance().getBoolean(key) }.getOrDefault(fallback)
     }
