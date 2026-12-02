@@ -11,6 +11,8 @@ package com.astroveda.core
  */
 class KundliEngine(private val ephemeris: Ephemeris) {
 
+    fun birthTimeEdges(chart: Chart): List<BirthTimeEdge> = BirthTime.edges(ephemeris, chart)
+
     fun computeChart(birth: BirthInput): Chart {
         val jd = ephemeris.julianDayUt(birth)
 

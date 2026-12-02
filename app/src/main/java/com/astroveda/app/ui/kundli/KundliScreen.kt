@@ -57,6 +57,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.astroveda.core.Ayanamsa
 import com.astroveda.core.BirthInput
 import com.astroveda.core.Chart
+import com.astroveda.core.ChartConfig
+import com.astroveda.core.EdgeKind
 import com.astroveda.core.DashaPeriod
 import com.astroveda.core.Placement
 import com.astroveda.core.VimshottariDasha
@@ -176,6 +178,7 @@ fun KundliScreen(
                 KundliPdfSheet(chart = chart, ayanamsa = viewModel.chartConfig.ayanamsa, onDismiss = { showPdf = false })
             }
             BasicsCard(chart)
+            BirthTimeNote(chart, viewModel.chartConfig)
             KundliTabs(chart, viewModel.chartConfig.ayanamsa, onOpenReading = { topic -> openReading = topic })
         } else {
             // -- Birth-details form -----------------------------------------
@@ -688,5 +691,28 @@ private fun ErrorCard(message: String) {
             style = scriptSafe(MaterialTheme.typography.bodySmall),
             color = MaterialTheme.colorScheme.onErrorContainer,
         )
+    }
+}
+
+@Composable
+private fun BirthTimeNote(chart: Chart, config: ChartConfig) {
+    val edges = remember(chart, config) { Astro.engine(config).birthTimeEdges(chart) }
+    if (edges.isEmpty()) return
+    val b = BirthTimeText.current()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(b.title, style = scriptSafe(MaterialTheme.typography.titleSmall), fontWeight = FontWeight.SemiBold)
+            for (e in edges) {
+                val line = when (e.kind) {
+                    EdgeKind.LAGNA -> if (e.earlier) b.lagnaEarlier else b.lagnaLater
+                    EdgeKind.MOON_NAKSHATRA -> if (e.earlier) b.moonEarlier else b.moonLater
+                }
+                Text(line.replace("{m}", e.minutes.toString()), style = scriptSafe(MaterialTheme.typography.bodyMedium))
+            }
+            Text(b.footer, style = scriptSafe(MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
