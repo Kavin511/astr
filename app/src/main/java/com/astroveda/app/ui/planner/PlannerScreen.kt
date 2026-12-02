@@ -18,6 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EventAvailable
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -58,10 +60,16 @@ import com.astroveda.app.data.planner.PlannerStore
 import com.astroveda.app.data.planner.StepEntity
 import com.astroveda.app.ui.BackButton
 import com.astroveda.app.ui.today.TimeFormat
+import com.astroveda.core.Body
 import com.astroveda.core.GoalKind
 import com.astroveda.core.GoalPlan
+import com.astroveda.core.HourQuality
+import com.astroveda.core.HourSlot
+import com.astroveda.core.Purpose
 import com.astroveda.core.MuhurtaDay
 import com.astroveda.core.Place
+import com.astroveda.core.StepBack
+import com.astroveda.core.phrasesFor
 import com.astroveda.core.Tier
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
@@ -116,6 +124,7 @@ fun PlannerScreen(onBack: () -> Unit, onOpenPremium: (String) -> Unit) {
             },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(t.addGoal) }
+        if (list.any { it.kind != GoalKind.CUSTOM.name }) DifferCard(t, place)
         Text(t.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (adding) AddGoalDialog(t, onDismiss = { adding = false }) { kind, title ->
@@ -218,7 +227,7 @@ private fun Windows(t: PlannerStrings, kind: GoalKind, place: Place, isPremium: 
                 else -> for (d in w.bestDays) {
                     if (!isPremium && shownDays >= FREE_DAYS) break
                     shownDays++
-                    DayRow(t, kind, d, TimeFormat(locale, zone, is24Hour, d.facts.date), locale)
+                    DayRow(t, kind, d, TimeFormat(locale, zone, is24Hour, d.facts.date), locale, place)
                 }
             }
         }
@@ -229,12 +238,13 @@ private fun Windows(t: PlannerStrings, kind: GoalKind, place: Place, isPremium: 
 }
 
 @Composable
-private fun DayRow(t: PlannerStrings, kind: GoalKind, day: MuhurtaDay, fmt: TimeFormat, locale: Locale) {
+private fun DayRow(t: PlannerStrings, kind: GoalKind, day: MuhurtaDay, fmt: TimeFormat, locale: Locale, place: Place) {
     val context = LocalContext.current
     val title = t.goalNames[kind.ordinal]
     val date = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale) }
+    var expanded by rememberSaveable(day.facts.date.toString()) { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).clickable { expanded = !expanded }) {
             Text(date.format(day.facts.date), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(t.avoidTime.replace("{time}", fmt.range(day.facts.rahuKaal)), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -252,6 +262,39 @@ private fun DayRow(t: PlannerStrings, kind: GoalKind, day: MuhurtaDay, fmt: Time
             } catch (_: ActivityNotFoundException) {
             }
         }) { Icon(Icons.Filled.EventAvailable, contentDescription = t.addToCalendar) }
+    }
+    if (expanded) kind.purpose?.let { GoodHours(t, it, day, fmt, place) }
+}
+
+@Composable
+private fun GoodHours(t: PlannerStrings, purpose: Purpose, day: MuhurtaDay, fmt: TimeFormat, place: Place) {
+    val chart = UserProfile.chart ?: return
+    val config = UserProfile.chartConfig
+    val slots by produceState<List<HourSlot>?>(null, chart, config, place, purpose, day.facts) {
+        value = try {
+            PlannerRepository.hours(chart, config, place, purpose, day.facts)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+    val list = slots ?: return
+    val good = list.filter { it.quality == HourQuality.BEST || it.quality == HourQuality.GOOD }
+    Column(Modifier.padding(start = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(t.goodHours, style = MaterialTheme.typography.labelLarge)
+        if (good.isEmpty()) {
+            Text(t.noHours, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        for (s in good) {
+            val best = s.quality == HourQuality.BEST
+            Text(
+                "${fmt.range(s.window)} · ${if (best) t.hourBest else t.hourGood}",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = if (best) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (best) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 
@@ -311,4 +354,44 @@ private fun tierColor(tier: Tier): Color = when (tier) {
     Tier.STRONG -> Color(0xFF2E7D32)
     Tier.GOOD -> MaterialTheme.colorScheme.primary
     Tier.CAUTION -> MaterialTheme.colorScheme.error
+}
+
+@Composable
+private fun DifferCard(t: PlannerStrings, place: Place) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val config = UserProfile.chartConfig
+    val zone = remember(place.tz) { ZoneId.of(place.tz) }
+    val today = remember(zone) { LocalDate.now(zone) }
+    val lang = AstroSettings.language
+    val phrases = remember(lang) { phrasesFor(lang.code) }
+    val locale = remember(lang) { Locale(lang.code, "IN") }
+    val range = remember(locale) { DateTimeFormatter.ofPattern("d MMM yyyy", locale) }
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+                Text(t.differTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+            }
+            if (!open) return@Column
+            val backs by produceState<List<StepBack>?>(null, config, place, today) {
+                value = try {
+                    PlannerRepository.stepBacks(config, place, today)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            }
+            Text(t.differStepBack, style = MaterialTheme.typography.bodyMedium)
+            backs?.forEach { b ->
+                val planet = phrases.planetName[if (b.body == Body.SATURN) "Saturn" else "Jupiter"] ?: b.body.name
+                Text(
+                    "$planet ↩ ${phrases.signName[b.sign]}: ${range.format(b.window.start.atZone(zone))} – ${range.format(b.window.end.atZone(zone))}",
+                    style = MaterialTheme.typography.bodySmall,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Text(t.differSystem, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
 }
