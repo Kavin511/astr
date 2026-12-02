@@ -43,6 +43,8 @@ object FirebaseServices {
     const val RC_ASK_PREMIUM_DAILY = "ask_premium_daily"
     /** Comma-separated Firebase UIDs that get Pushya Premium without a purchase (Play reviewer). */
     const val RC_PREMIUM_GRANT_UIDS = "premium_grant_uids"
+    /** True puts the partner checklist on Match behind Premium. */
+    const val RC_PARTNER_CHECKLIST_PREMIUM = "partner_checklist_premium"
 
     /** Invoked after Remote Config values are activated. */
     var onConfigActivated: (() -> Unit)? = null
@@ -56,6 +58,7 @@ object FirebaseServices {
         RC_ASK_FREE_DAILY to 3L,
         RC_ASK_PREMIUM_DAILY to 20L,
         RC_PREMIUM_GRANT_UIDS to "",
+        RC_PARTNER_CHECKLIST_PREMIUM to false,
     )
 
     private var appContext: Context? = null
@@ -133,6 +136,9 @@ object FirebaseServices {
         remoteString(RC_GEMINI_MODEL, defaults[RC_GEMINI_MODEL] as String)
 
     fun premiumGrantList(): String = remoteString(RC_PREMIUM_GRANT_UIDS, "")
+
+    fun partnerChecklistPremium(): Boolean =
+        remoteBoolean(RC_PARTNER_CHECKLIST_PREMIUM, defaults[RC_PARTNER_CHECKLIST_PREMIUM] as Boolean)
 
     fun askEnabled(): Boolean = remoteBoolean(RC_ASK_ENABLED, defaults[RC_ASK_ENABLED] as Boolean)
 

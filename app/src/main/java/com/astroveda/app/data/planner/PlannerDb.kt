@@ -1,6 +1,7 @@
 package com.astroveda.app.data.planner
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
@@ -46,6 +47,19 @@ data class StepEntity(
     val position: Int,
 )
 
+enum class CriterionSection { MUST, PREFER, TEST }
+
+/** One line of the partner checklist. [section] is a [CriterionSection] name. */
+@Entity(tableName = "partner_criterion")
+data class CriterionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val section: String,
+    val text: String,
+    val met: Boolean = false,
+    val position: Int,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+)
+
 @Dao
 interface PlannerDao {
     @Query("SELECT * FROM life_goal ORDER BY done, created_at")
@@ -82,11 +96,48 @@ interface PlannerDao {
         return id
     }
 
+    @Query("SELECT * FROM partner_criterion ORDER BY position")
+    fun criteria(): Flow<List<CriterionEntity>>
+
+    @Insert
+    suspend fun insertCriteria(items: List<CriterionEntity>)
+
+    @Update
+    suspend fun update(item: CriterionEntity)
+
+    @Delete
+    suspend fun delete(item: CriterionEntity)
+
+    @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM partner_criterion")
+    suspend fun nextCriterionPosition(): Int
+
+    @Transaction
+    suspend fun appendCriteria(items: List<Pair<CriterionSection, String>>, now: Long) {
+        val start = nextCriterionPosition()
+        insertCriteria(items.mapIndexed { i, (section, text) ->
+            CriterionEntity(section = section.name, text = text, position = start + i, createdAt = now)
+        })
+    }
+
     @Query("DELETE FROM life_goal")
-    suspend fun clear()
+    suspend fun clearGoals()
+
+    @Query("DELETE FROM partner_criterion")
+    suspend fun clearCriteria()
+
+    @Transaction
+    suspend fun clear() {
+        clearGoals()
+        clearCriteria()
+    }
 }
 
-@Database(entities = [GoalEntity::class, StepEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [GoalEntity::class, StepEntity::class, CriterionEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class PlannerDatabase : RoomDatabase() {
     abstract fun dao(): PlannerDao
 }
@@ -117,6 +168,14 @@ object PlannerStore {
     fun addStep(goalId: Long, text: String) {
         scope.launch { dao.insertSteps(listOf(StepEntity(goalId = goalId, text = text, position = dao.nextPosition(goalId)))) }
     }
+
+    fun addCriteria(items: List<Pair<CriterionSection, String>>) {
+        scope.launch { dao.appendCriteria(items, System.currentTimeMillis()) }
+    }
+
+    fun update(item: CriterionEntity) { scope.launch { dao.update(item) } }
+
+    fun remove(item: CriterionEntity) { scope.launch { dao.delete(item) } }
 
     suspend fun clear() = dao.clear()
 }

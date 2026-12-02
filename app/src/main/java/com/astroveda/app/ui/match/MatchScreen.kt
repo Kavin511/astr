@@ -2,6 +2,24 @@ package com.astroveda.app.ui.match
 
 import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.astroveda.app.data.FirebaseServices
+import com.astroveda.app.data.PremiumStore
+import com.astroveda.app.data.planner.CriterionSection
+import com.astroveda.app.data.planner.PlannerStore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -81,6 +99,7 @@ class MatchViewModel : ViewModel() {
 fun MatchScreen(
     modifier: Modifier = Modifier,
     viewModel: MatchViewModel = viewModel { MatchViewModel() },
+    onOpenPremium: () -> Unit = {},
 ) {
     val groomState = rememberBirthEntryState()
     val brideState = rememberBirthEntryState()
@@ -103,6 +122,8 @@ fun MatchScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+
+        PartnerChecklist(onOpenPremium)
 
         // Birth details section — BirthEntry itself renders a titled Card,
         // so we only add a section label for grouping and let the two cards
@@ -405,6 +426,68 @@ private fun PoruthamCard(r: PoruthamResult) {
                 KootaRow(name = p.names[k.ordinal], score = p.grades[grade.ordinal], detail = detail)
             }
             Text(p.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun PartnerChecklist(onOpenPremium: () -> Unit) {
+    val r = ReadinessText.current()
+    val items by PlannerStore.dao.criteria().collectAsState(initial = null)
+    val isPremium by PremiumStore.isPremium.collectAsState()
+    val locked = FirebaseServices.partnerChecklistPremium() && !isPremium
+    var open by rememberSaveable { mutableStateOf(false) }
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val list = items ?: emptyList()
+            val must = list.filter { it.section == CriterionSection.MUST.name }
+            Row(Modifier.fillMaxWidth().clickable { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(r.title, style = MaterialTheme.typography.titleMedium)
+                    if (must.isNotEmpty()) {
+                        Text(
+                            r.progress.replace("{n}", must.count { it.met }.toString()).replace("{m}", must.size.toString()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+            }
+            if (!open) return@Column
+            Text(r.intro, style = MaterialTheme.typography.bodyMedium)
+            if (locked) {
+                OutlinedButton(onClick = onOpenPremium, modifier = Modifier.fillMaxWidth()) { Text(r.unlock) }
+                return@Column
+            }
+            if (items != null && list.isEmpty()) {
+                OutlinedButton(onClick = {
+                    PlannerStore.addCriteria(CriterionSection.entries.flatMap { s -> r.suggestions[s.ordinal].map { s to it } })
+                }, modifier = Modifier.fillMaxWidth()) { Text(r.suggest) }
+            }
+            CriterionSection.entries.forEach { section ->
+                Text(r.sections[section.ordinal], style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                list.filter { it.section == section.name }.forEach { c ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = c.met, onCheckedChange = { PlannerStore.update(c.copy(met = it)) })
+                        Text(c.text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { PlannerStore.remove(c) }) {
+                            Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                }
+                var text by rememberSaveable(section.name) { mutableStateOf("") }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = text, onValueChange = { text = it.take(140) }, placeholder = { Text(r.addHint) },
+                        singleLine = true, modifier = Modifier.weight(1f))
+                    TextButton(enabled = text.isNotBlank(), onClick = {
+                        PlannerStore.addCriteria(listOf(section to text.trim()))
+                        text = ""
+                    }) { Text(r.add) }
+                }
+            }
+            Text(r.lastCheck, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(r.privacy, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
