@@ -6,10 +6,10 @@ import com.astroveda.app.ui.l10n.Localized
 /** Copy for the birth-time note on the chart. {m} is a whole number of minutes. */
 data class BirthTimeStrings(
     val title: String = "Check your birth time",
-    val lagnaEarlier: String = "Your lagna is near a sign edge. A birth time {m} minutes earlier would change it, and every house with it.",
-    val lagnaLater: String = "Your lagna is near a sign edge. A birth time {m} minutes later would change it, and every house with it.",
-    val moonEarlier: String = "The Moon is near a nakshatra edge. A birth time {m} minutes earlier would change your birth star and your dasha periods.",
-    val moonLater: String = "The Moon is near a nakshatra edge. A birth time {m} minutes later would change your birth star and your dasha periods.",
+    val lagnaEarlier: String = "Your lagna is near a sign edge. A birth time {m} min earlier would change it, and every house with it.",
+    val lagnaLater: String = "Your lagna is near a sign edge. A birth time {m} min later would change it, and every house with it.",
+    val moonEarlier: String = "The Moon is near a nakshatra edge. A birth time {m} min earlier would change your birth star and your dasha periods.",
+    val moonLater: String = "The Moon is near a nakshatra edge. A birth time {m} min later would change your birth star and your dasha periods.",
     val footer: String = "If the recorded time is approximate, confirm it before relying on these.",
 )
 

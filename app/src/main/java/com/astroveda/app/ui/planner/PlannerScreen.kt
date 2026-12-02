@@ -71,6 +71,7 @@ import com.astroveda.core.Place
 import com.astroveda.core.StepBack
 import com.astroveda.core.phrasesFor
 import com.astroveda.core.Tier
+import com.astroveda.core.TimeWindow
 import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 import java.time.ZoneId
@@ -276,20 +277,29 @@ private fun GoodHours(t: PlannerStrings, purpose: Purpose, day: MuhurtaDay, fmt:
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            emptyList()
+            null
         }
     }
     val list = slots ?: return
     val good = list.filter { it.quality == HourQuality.BEST || it.quality == HourQuality.GOOD }
+        .fold(mutableListOf<Pair<TimeWindow, HourQuality>>()) { acc, s ->
+            val last = acc.lastOrNull()
+            if (last != null && last.second == s.quality && last.first.end == s.window.start) {
+                acc[acc.lastIndex] = TimeWindow(last.first.start, s.window.end) to s.quality
+            } else {
+                acc += s.window to s.quality
+            }
+            acc
+        }
     Column(Modifier.padding(start = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(t.goodHours, style = MaterialTheme.typography.labelLarge)
         if (good.isEmpty()) {
             Text(t.noHours, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        for (s in good) {
-            val best = s.quality == HourQuality.BEST
+        for ((window, quality) in good) {
+            val best = quality == HourQuality.BEST
             Text(
-                "${fmt.range(s.window)} · ${if (best) t.hourBest else t.hourGood}",
+                "${fmt.range(window)} · ${if (best) t.hourBest else t.hourGood}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (best) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (best) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -379,7 +389,7 @@ private fun DifferCard(t: PlannerStrings, place: Place) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    emptyList()
+                    null
                 }
             }
             Text(t.differStepBack, style = MaterialTheme.typography.bodyMedium)

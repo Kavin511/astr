@@ -24,6 +24,7 @@ data class Station(val body: Body, val at: Instant, val kind: StationKind, val s
 object TransitSearch {
 
     const val STEP_DAYS = 1.0
+    private const val STEP_BACK_MARGIN_DAYS = 400L
     private const val MINUTE = 1.0 / 1440.0
 
     /** Combustion orbs (degrees from the Sun): direct, retrograde. */
@@ -64,11 +65,13 @@ object TransitSearch {
         changes(jd(eph, range.start), jd(eph, range.end)) { Derivation.signIndex(Derivation.norm360(eph.bodySidereal(it, body).longitude)) }
             .map { (t, a, b) -> SignIngress(body, PanchangEngine.instant(t), a, b, eph.bodySidereal(t, body).speed < 0) }
 
+    /** Step-backs overlapping [range], with their full start and end even when these fall outside it. */
     fun stepBacks(eph: Ephemeris, body: Body, range: TimeWindow): List<StepBack> {
-        val all = ingresses(eph, body, range)
-        return all.withIndex().filter { it.value.retrograde }.map { (i, g) ->
-            StepBack(body, g.toSign, TimeWindow(g.at, all.getOrNull(i + 1)?.at ?: range.end))
-        }
+        val margin = java.time.Duration.ofDays(STEP_BACK_MARGIN_DAYS)
+        val all = ingresses(eph, body, TimeWindow(range.start.minus(margin), range.end.plus(margin)))
+        return all.zipWithNext().filter { (g, _) -> g.retrograde }
+            .map { (g, next) -> StepBack(body, g.toSign, TimeWindow(g.at, next.at)) }
+            .filter { it.window.overlaps(range) }
     }
 
     /** Retrograde and direct stations. The mean node is always retrograde, so it has none. */

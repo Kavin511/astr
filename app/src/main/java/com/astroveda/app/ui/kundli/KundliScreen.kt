@@ -43,6 +43,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +59,7 @@ import com.astroveda.core.Ayanamsa
 import com.astroveda.core.BirthInput
 import com.astroveda.core.Chart
 import com.astroveda.core.ChartConfig
+import com.astroveda.core.BirthTimeEdge
 import com.astroveda.core.EdgeKind
 import com.astroveda.core.DashaPeriod
 import com.astroveda.core.Placement
@@ -75,6 +77,9 @@ import com.astroveda.app.ui.chart.ChartGlyphText
 import com.astroveda.app.ui.chart.VedicChart
 import com.astroveda.app.ui.kundli.pdf.KundliPdfSheet
 import com.astroveda.app.ui.reports.ReportDetailScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
 
@@ -696,7 +701,15 @@ private fun ErrorCard(message: String) {
 
 @Composable
 private fun BirthTimeNote(chart: Chart, config: ChartConfig) {
-    val edges = remember(chart, config) { Astro.engine(config).birthTimeEdges(chart) }
+    val edges by produceState(emptyList<BirthTimeEdge>(), chart, config) {
+        value = try {
+            withContext(Dispatchers.Default) { Astro.engine(config).birthTimeEdges(chart) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
     if (edges.isEmpty()) return
     val b = BirthTimeText.current()
     Card(

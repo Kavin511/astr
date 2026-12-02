@@ -29,15 +29,15 @@ internal object PlannerRepository {
 
     private val plans = HashMap<Key, GoalPlan>()
     private val ephemerides = HashMap<ChartConfig, Ephemeris>()
-    private val stepBacks = HashMap<Pair<ChartConfig, LocalDate>, List<StepBack>>()
+    private val stepBacks = HashMap<Triple<ChartConfig, String, LocalDate>, List<StepBack>>()
 
     suspend fun stepBacks(config: ChartConfig, place: Place, from: LocalDate): List<StepBack> =
-        synchronized(this) { stepBacks[config to from] } ?: withContext(Dispatchers.Default) {
+        synchronized(this) { stepBacks[Triple(config, place.tz, from)] } ?: withContext(Dispatchers.Default) {
             val zone = ZoneId.of(place.tz)
             val range = TimeWindow(from.atStartOfDay(zone).toInstant(), from.plusDays(DAYS.toLong()).atStartOfDay(zone).toInstant())
             listOf(Body.SATURN, Body.JUPITER).flatMap { TransitSearch.stepBacks(ephemeris(config), it, range) }
                 .sortedBy { it.window.start }
-                .also { synchronized(this@PlannerRepository) { stepBacks[config to from] = it } }
+                .also { synchronized(this@PlannerRepository) { stepBacks[Triple(config, place.tz, from)] = it } }
         }
 
     @Synchronized

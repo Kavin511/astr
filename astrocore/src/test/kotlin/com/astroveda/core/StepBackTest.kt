@@ -20,6 +20,14 @@ class StepBackTest {
     }
 
     @Test
+    fun aStepBackUnderWayAtTheStartKeepsItsRealDates() {
+        val s = TransitSearch.stepBacks(eph, Body.SATURN, TimeWindow(at("2027-12-01"), at("2028-01-01")))
+        val meena = s.single()
+        assertTrue(meena.window.start.isBefore(at("2027-12-01")))
+        assertTrue(meena.window.end.isAfter(at("2028-01-01")))
+    }
+
+    @Test
     fun everyStepBackIsAnIntervalBetweenIngresses() {
         val range = TimeWindow(at("2026-12-01"), at("2031-12-01"))
         val all = TransitSearch.ingresses(eph, Body.JUPITER, range)
