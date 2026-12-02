@@ -40,6 +40,9 @@ import com.astroveda.core.GunaMilan
 import com.astroveda.core.KootaResult
 import com.astroveda.core.MangalResult
 import com.astroveda.core.MatchResult
+import com.astroveda.core.Porutham
+import com.astroveda.core.PoruthamMatch
+import com.astroveda.core.PoruthamResult
 import com.astroveda.core.phrasesFor
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
@@ -52,6 +55,8 @@ class MatchViewModel : ViewModel() {
         private set
     var failed by mutableStateOf(false)
         private set
+    var porutham by mutableStateOf<PoruthamResult?>(null)
+        private set
 
     fun match(groom: BirthInput, bride: BirthInput) {
         try {
@@ -61,10 +66,12 @@ class MatchViewModel : ViewModel() {
             val g = engine.computeChart(groom)
             val b = engine.computeChart(bride)
             result = GunaMilan.computeMatch(g, b)
+            porutham = PoruthamMatch.computeMatch(g, b)
             failed = false
         } catch (e: Exception) {
             Log.w("MatchViewModel", "match failed", e)
             result = null
+            porutham = null
             failed = true
         }
     }
@@ -145,6 +152,7 @@ fun MatchScreen(
         }
 
         viewModel.result?.let { ResultCard(it, t) }
+        viewModel.porutham?.let { PoruthamCard(it) }
     }
 }
 
@@ -372,6 +380,31 @@ private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int, t: MatchStr
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun PoruthamCard(r: PoruthamResult) {
+    val p = PoruthamText.current()
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(p.title, style = MaterialTheme.typography.titleMedium)
+            val count = p.count.replace("{n}", r.matches.toString()) +
+                (if (r.partials > 0) " · " + p.partly.replace("{n}", r.partials.toString()) else "")
+            Text(count, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(
+                if (r.blocked) p.blocked else p.clear,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (r.blocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            )
+            HorizontalDivider()
+            Porutham.entries.forEach { k ->
+                val grade = r.grades.getValue(k)
+                val detail = if (k == Porutham.RAJJU) "${p.rajjus[r.groomRajju.ordinal]} / ${p.rajjus[r.brideRajju.ordinal]}" else ""
+                KootaRow(name = p.names[k.ordinal], score = p.grades[grade.ordinal], detail = detail)
+            }
+            Text(p.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
