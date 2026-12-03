@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.WorkspacePremium
@@ -121,6 +122,7 @@ fun TodayScreen(
     onOpenMatch: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenPlanner: () -> Unit = {},
+    onOpenTimeline: () -> Unit = {},
     onAsk: (() -> Unit)? = null,
 ) {
     val restored by ProfileStore.restored.collectAsState()
@@ -138,7 +140,7 @@ fun TodayScreen(
                 !restored -> Skeleton()
                 chart == null -> BirthOnboarding()
                 city == null -> Skeleton()
-                else -> TodayContent(chart, city, onOpenReading, onOpenReadings, onOpenKundli, onOpenMatch, onOpenPremium, onOpenPlanner, onAsk)
+                else -> TodayContent(chart, city, onOpenReading, onOpenReadings, onOpenKundli, onOpenMatch, onOpenPremium, onOpenPlanner, onOpenTimeline, onAsk)
             }
         }
     }
@@ -160,6 +162,7 @@ private fun TodayContent(
     onOpenMatch: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenPlanner: () -> Unit,
+    onOpenTimeline: () -> Unit,
     onAsk: (() -> Unit)?,
 ) {
     val t = TodayText.current()
@@ -216,7 +219,7 @@ private fun TodayContent(
             ObservancesCard(t, s.data.observances, date, locale)
         }
     }
-    QuickTiles(t, onOpenKundli, onOpenMatch, onOpenReadings, onOpenPremium, onOpenPlanner)
+    QuickTiles(t, onOpenKundli, onOpenMatch, onOpenReadings, onOpenPremium, onOpenPlanner, onOpenTimeline)
     val revealShown by RevealStore.shown.collectAsState()
     if (!revealShown) RevealCard(t)
     Spacer(Modifier.height(8.dp))
@@ -611,6 +614,7 @@ private fun QuickTiles(
     onOpenReadings: () -> Unit,
     onOpenPremium: () -> Unit,
     onOpenPlanner: () -> Unit,
+    onOpenTimeline: () -> Unit,
 ) {
     val s = strings()
     val p = PlannerText.current()
@@ -631,6 +635,7 @@ private fun QuickTiles(
             Tile(s.navReadings, null, Icons.Filled.AutoStories, onOpenReadings, Modifier.weight(1f))
             Tile(p.tile, null, Icons.Filled.Flag, onOpenPlanner, Modifier.weight(1f))
         }
+        Tile(com.astroveda.app.ui.timeline.TimelineText.current().title, null, Icons.Filled.Timeline, onOpenTimeline, Modifier.fillMaxWidth())
         if (!isPremium) {
             Tile(t.premiumTile, hint ?: t.premiumTileHint, Icons.Filled.WorkspacePremium, onOpenPremium, Modifier.fillMaxWidth())
         }

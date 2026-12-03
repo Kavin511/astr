@@ -50,6 +50,8 @@ object FirebaseServices {
     const val RC_PORUTHAM_PREMIUM = "porutham_premium"
     /** True puts a best day's good hours in the planner behind Premium. */
     const val RC_GOOD_HOURS_PREMIUM = "good_hours_premium"
+    /** True keeps every year of the life timeline but the current one (and every antardasha reading but the running one) behind Premium. */
+    const val RC_TIMELINE_PREMIUM = "timeline_premium"
 
     /** Debug builds only: booleans here win over Remote Config, so a device suite can test both states. */
     private const val DEBUG_OVERRIDES = "rc_debug_overrides"
@@ -69,6 +71,7 @@ object FirebaseServices {
         RC_PARTNER_CHECKLIST_PREMIUM to false,
         RC_PORUTHAM_PREMIUM to false,
         RC_GOOD_HOURS_PREMIUM to false,
+        RC_TIMELINE_PREMIUM to true,
     )
 
     private var appContext: Context? = null
@@ -151,6 +154,8 @@ object FirebaseServices {
         remoteBoolean(RC_PARTNER_CHECKLIST_PREMIUM, defaults[RC_PARTNER_CHECKLIST_PREMIUM] as Boolean)
 
     fun poruthamPremium(): Boolean = remoteBoolean(RC_PORUTHAM_PREMIUM, defaults[RC_PORUTHAM_PREMIUM] as Boolean)
+
+    fun timelinePremium(): Boolean = remoteBoolean(RC_TIMELINE_PREMIUM, defaults[RC_TIMELINE_PREMIUM] as Boolean)
 
     fun goodHoursPremium(): Boolean = remoteBoolean(RC_GOOD_HOURS_PREMIUM, defaults[RC_GOOD_HOURS_PREMIUM] as Boolean)
 

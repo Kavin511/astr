@@ -116,7 +116,7 @@ private fun Tab.label(s: AppStrings): String = when (this) {
  * Full-screen sub-destinations reached from Profile / a paywall, plus the
  * one-time cosmic-profile REVEAL shown while [RevealStore.pending].
  */
-private enum class Overlay { AUTH, SETTINGS, PREMIUM, REVEAL, PLANNER }
+private enum class Overlay { AUTH, SETTINGS, PREMIUM, REVEAL, PLANNER, TIMELINE }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -283,6 +283,9 @@ fun MainNavigation(
                     Overlay.PLANNER -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
                         PlannerScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })
                     }
+                    Overlay.TIMELINE -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        com.astroveda.app.ui.timeline.TimelineScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })
+                    }
                     null -> tabStates.SaveableStateProvider(TAB_LAYER) {
                         AnimatedContent(
                             targetState = tab,
@@ -305,6 +308,7 @@ fun MainNavigation(
                                     onOpenMatch = { tab = Tab.MATCH },
                                     onOpenPremium = { openPremium(tab.name.lowercase()) },
                                     onOpenPlanner = { overlay = Overlay.PLANNER },
+                                    onOpenTimeline = { overlay = Overlay.TIMELINE },
                                     onAsk = askEntry { pendingAskTopic = com.astroveda.app.data.ask.AskTopic.DAY; tab = Tab.ASK },
                                 )
                                 Tab.ASK -> AskScreen(

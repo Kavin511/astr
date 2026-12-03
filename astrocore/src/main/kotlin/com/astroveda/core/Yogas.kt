@@ -15,13 +15,13 @@ package com.astroveda.core
 object Yogas {
 
     /** Exaltation sign index per planet; debilitation is the opposite sign. */
-    private val EXALT = mapOf(
+    internal val EXALT = mapOf(
         "Sun" to 0, "Moon" to 1, "Mars" to 9, "Mercury" to 5,
         "Jupiter" to 3, "Venus" to 11, "Saturn" to 6,
     )
 
     /** Own signs per planet (signIndex 0..11). */
-    private val OWN = mapOf(
+    internal val OWN = mapOf(
         "Sun" to setOf(4), "Moon" to setOf(3), "Mars" to setOf(0, 7),
         "Mercury" to setOf(2, 5), "Jupiter" to setOf(8, 11),
         "Venus" to setOf(1, 6), "Saturn" to setOf(9, 10),

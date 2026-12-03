@@ -233,6 +233,10 @@ object DashaTimeline {
     private fun window(p: DashaPeriod) =
         TimeWindow(OffsetDateTime.parse(p.startDate).toInstant(), OffsetDateTime.parse(p.endDate).toInstant())
 
+    /** Birth to the end of the last maha. */
+    fun life(dasha: Dasha): TimeWindow =
+        TimeWindow(window(dasha.mahaDashas.first()).start, window(dasha.mahaDashas.last()).end)
+
     /**
      * Every period down to [depth] that overlaps [range], parents before children.
      * The birth maha is divided as the full maha that began before birth, then cut at birth.
