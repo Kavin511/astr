@@ -109,8 +109,15 @@ class LoopDevice(Device):
     def swipe(self, up=True):
         w, h = self.size()
         self._exec("mobile: swipeGesture", {"left": w // 4, "top": int(h * 0.25), "width": w // 2, "height": int(h * 0.5),
-                                            "direction": "up" if up else "down", "percent": 0.9})
+                                            "direction": "up" if up else "down", "percent": 0.9, "speed": 1200})
         time.sleep(1.0)
+
+    def nudge(self, dy):
+        """Drags the page by dy pixels (positive moves content up) with no fling."""
+        w, h = self.size()
+        y0 = h // 2 + dy // 2
+        self._exec("mobile: dragGesture", {"startX": w // 2, "startY": y0, "endX": w // 2, "endY": y0 - dy, "speed": 600})
+        time.sleep(0.8)
 
     def back(self, wait=2.0):
         _call("POST", f"/session/{self.session}/back", {})

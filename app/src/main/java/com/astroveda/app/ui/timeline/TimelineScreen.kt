@@ -126,14 +126,14 @@ private fun Calendar(t: TimelineStrings, chart: Chart, config: ChartConfig, plac
     val thisYear = LocalDate.now(zone).year
     val years = (birthYear..birthYear + LIFESPAN_YEARS).toList()
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (thisYear - birthYear).coerceIn(0, years.lastIndex))
-    var open by rememberSaveable { mutableStateOf(thisYear) }
+    var open by rememberSaveable { mutableStateOf(listOf(thisYear)) }
     val phrases = phrasesFor(AstroSettings.language.code)
     val fmt = rememberFmt(place)
     LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(years, key = { it }) { year ->
             val locked = gated && year != thisYear
-            YearCard(t, phrases, fmt, chart, config, place, year, year - birthYear, year == thisYear, open == year, locked, onUnlock) {
-                open = if (open == year) -1 else year
+            YearCard(t, phrases, fmt, chart, config, place, year, year - birthYear, year == thisYear, year in open, locked, onUnlock) {
+                open = if (year in open) open - year else open + year
             }
         }
         item { Text(t.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 16.dp)) }

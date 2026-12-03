@@ -115,6 +115,7 @@ fun PlannerScreen(onBack: () -> Unit, onOpenPremium: (String) -> Unit) {
                 onOpenPremium("planner")
             }
         }
+        ConflictHint(t, list, place)
         val canAdd = isPremium || list.isEmpty()
         if (!canAdd) Text(t.oneFreeGoal, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Button(
@@ -418,6 +419,55 @@ private fun DifferCard(t: PlannerStrings, place: Place) {
                 )
             }
             Text(t.differSystem, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun ConflictHint(t: PlannerStrings, goals: List<GoalEntity>, place: Place) {
+    val chart = UserProfile.chart ?: return
+    val config = UserProfile.chartConfig
+    val zone = remember(place.tz) { ZoneId.of(place.tz) }
+    val today = remember(zone) { LocalDate.now(zone) }
+    val timed = goals.filter { !it.done }.mapNotNull { g ->
+        runCatching { GoalKind.valueOf(g.kind) }.getOrNull()?.takeIf { it.purpose != null }?.let { g to it }
+    }
+    if (timed.size < 2) return
+    val plans by produceState<Map<Long, GoalPlan>?>(null, timed, chart, config, place, today) {
+        value = try {
+            timed.associate { (g, k) -> g.id to PlannerRepository.load(chart, config, place, k, today) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+    val loaded = plans ?: return
+    fun open(id: Long) = loaded.getValue(id).windows.filter { it.tier != Tier.CAUTION }
+    val firstYear = timed.associate { (g, _) -> g.id to open(g.id).firstOrNull()?.window?.start?.atZone(zone)?.year }
+    val clash = timed.filter { (g, _) -> firstYear[g.id] != null }.groupBy { (g, _) -> firstYear[g.id] }
+        .maxByOrNull { it.value.size }?.takeIf { it.value.size >= 2 } ?: return
+    val year = clash.key ?: return
+    fun name(g: GoalEntity, k: GoalKind) = g.title ?: t.goalNames[k.ordinal]
+    val locale = remember(AstroSettings.language) { Locale(AstroSettings.language.code, "IN") }
+    val month = remember(locale) { DateTimeFormatter.ofPattern("MMM yyyy", locale) }
+    val wait = clash.value.mapNotNull { (g, k) ->
+        open(g.id).firstOrNull { it.window.start.atZone(zone).year > year }?.let { Triple(g, k, it.window.start) }
+    }.minByOrNull { it.third }
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(t.conflictTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(
+                t.conflictLine.replace("{goals}", clash.value.joinToString(", ") { (g, k) -> name(g, k) }).replace("{year}", year.toString()),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            wait?.let { (g, k, at) ->
+                Text(
+                    t.conflictWait.replace("{goal}", name(g, k)).replace("{when}", month.format(at.atZone(zone))),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
