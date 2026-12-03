@@ -1,5 +1,9 @@
 package com.astroveda.app.ui.birth
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -385,6 +389,7 @@ fun CityPickerField(
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     val t = BirthText.current()
+    val resultsView = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { selected?.let { query = it.label } }
 
     // Debounce: only hit the atlas after the user pauses typing, and never while
@@ -401,6 +406,13 @@ fun CityPickerField(
             Cities.search(query)
         }
         searching = false
+    }
+
+    LaunchedEffect(results, searching, query.length >= 2, selected) {
+        if (selected == null && query.length >= 2) {
+            kotlinx.coroutines.delay(150)
+            resultsView.bringIntoView()
+        }
     }
 
     OutlinedTextField(
@@ -429,7 +441,7 @@ fun CityPickerField(
 
     if (selected == null && query.length >= 2) {
         Card(
-            modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(max = 240.dp).bringIntoViewRequester(resultsView),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
             ),
@@ -438,7 +450,7 @@ fun CityPickerField(
             when {
                 searching -> ResultHint(t.searching)
                 results.isEmpty() -> ResultHint(t.noPlace)
-                else -> Column {
+                else -> Column(Modifier.verticalScroll(rememberScrollState())) {
                     results.forEach { c ->
                         Column(
                             modifier = Modifier
