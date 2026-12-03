@@ -62,6 +62,7 @@ class AskClient(private val modelName: String = FirebaseServices.geminiModel()) 
             throw e
         } catch (t: Throwable) {
             Log.w(TAG, "ask failed: ${t.javaClass.simpleName}")
+            if (BuildConfig.DEBUG) Log.w(TAG, "ask failure detail", t)
             emit(AskEvent.Failed(failureOf(t)))
         }
     }

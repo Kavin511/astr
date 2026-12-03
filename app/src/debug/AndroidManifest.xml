@@ -5,5 +5,8 @@
         <receiver
             android:name="com.astroveda.app.debug.RunChartEventsReceiver"
             android:exported="true" />
+        <receiver
+            android:name="com.astroveda.app.debug.AskLiveReceiver"
+            android:exported="true" />
     </application>
 </manifest>
