@@ -15,7 +15,6 @@ import com.google.firebase.ai.type.PromptBlockedException
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.ResponseStoppedException
 import com.google.firebase.ai.type.SafetySetting
-import com.google.firebase.ai.type.ThinkingConfig
 import com.google.firebase.ai.type.content
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -75,8 +74,8 @@ class AskClient(private val modelName: String = FirebaseServices.geminiModel()) 
     }
 
     companion object {
-        /** Pinned Flash-Lite model: the highest free-tier limits. Remote Config can override it. */
-        const val DEFAULT_MODEL = "gemini-2.5-flash-lite"
+        /** Pinned Flash-Lite model. Remote Config can override it. */
+        const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
         private const val TAG = "AskClient"
 
         /** Set to make a debug build call Gemini for real (live test on the test phone). */
@@ -85,7 +84,6 @@ class AskClient(private val modelName: String = FirebaseServices.geminiModel()) 
         private val GENERATION: GenerationConfig = GenerationConfig.Builder().apply {
             temperature = 0.6f
             maxOutputTokens = 400
-            thinkingConfig = ThinkingConfig.Builder().apply { thinkingBudget = 0 }.build()
         }.build()
 
         private val SAFETY: List<SafetySetting> = listOf(
