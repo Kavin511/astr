@@ -1,4 +1,4 @@
-# Release Readiness Audit — Pushya 1.2.0 (7), 2 Dec 2026
+# Release Readiness Audit — Pushya 1.2.0 (8), 10 Dec 2026 (first written for build 7 on 2 Dec)
 
 Scope: everything new since the live 1.1.1 (6). Release commit `f435acc` on `release/1.2`.
 Signed AAB: `app/build/outputs/bundle/release/app-release.aab` (38.8 MB), upload key
@@ -64,20 +64,20 @@ None.
 
 ```
 New in 1.2
-• Life planner: pick goals like a job switch, marriage, a house or a car, and see the stretches that suit each, the best days and the good hours
+• Life timeline: your life year by year and month by month, with your dasha period and a reading for every antardasha
+• Life planner: pick goals like a job switch, marriage, a house or a car, and see the best stretches, days and hours
 • Today tells you what the day is good to start
-• Tamil 10-porutham beside Guna Milan, plus a partner checklist to decide what matters first
-• Your chart now warns if a few minutes of birth-time error would change it
-• A weekly heads-up when a good window for your goal opens
+• Tamil 10-porutham beside Guna Milan, plus a partner checklist
+• Your chart warns if a few minutes of birth-time error would change it
 ```
 
 Hindi (hi-IN):
 
 ```
 1.2 में नया
-• लाइफ़ प्लानर: नौकरी बदलना, शादी, घर या गाड़ी जैसे लक्ष्य चुनें और हर लक्ष्य के लिए सही समय, सबसे अच्छे दिन और शुभ घंटे देखें
+• जीवन समयरेखा: आपका जीवन साल-दर-साल और महीने-दर-महीने, आपकी दशा और हर अंतर्दशा का फल
+• लाइफ़ प्लानर: नौकरी बदलना, शादी, घर या गाड़ी जैसे लक्ष्य चुनें और सबसे अच्छा समय, दिन और घंटे देखें
 • आज का दिन किस नई शुरुआत के लिए अच्छा है
-• गुण मिलान के साथ तमिल दस पोरुत्तम, और पहले क्या ज़रूरी है तय करने के लिए साथी चेकलिस्ट
+• गुण मिलान के साथ तमिल दस पोरुत्तम, और साथी चेकलिस्ट
 • जन्म समय में कुछ मिनट की चूक से कुंडली बदले तो चेतावनी
-• लक्ष्य के लिए अच्छा समय शुरू होने पर हफ़्ते में एक सूचना
 ```
