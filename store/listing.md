@@ -1,6 +1,6 @@
 APP NAME (30): JeeveAstro: Astrology & Kundli
 
-SHORT (80): Horoscope & rashifal daily, life timeline, dasha predictions, free Kundli PDF
+SHORT (80): Horoscope & rashifal daily, life timeline, dasha predictions, Kundli & Panchang
 
 FULL:
 JeeveAstro maps your whole life in Vedic astrology (Jyotish): every year, every month, every dasha period, worked out from your own birth chart and explained in plain words, in your language.
