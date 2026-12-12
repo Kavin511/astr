@@ -54,5 +54,13 @@
   "site": null,
   "brand_color": "#B45309",
   "post_lang": "English for an Indian audience, with Hindi or Tamil astrology terms where natural",
-  "audience": "people in India interested in astrology, kundli, daily horoscope, panchang and dasha"
+  "audience": "people in India interested in astrology, kundli, daily horoscope, panchang and dasha",
+  "release": {
+    "version_file": "app/build.gradle.kts",
+    "files": {
+      "keystore.properties": "KEYSTORE_PROPERTIES",
+      "astroveda-release.jks": "KEYSTORE_B64",
+      "app/google-services.json": "GOOGLE_SERVICES_JSON"
+    }
+  }
 }
