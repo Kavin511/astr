@@ -30,7 +30,8 @@ Keys never go in chat or in this repo — only in GitHub secrets.
 5. **GitHub** (the `astr` repo): Settings → Secrets and
    variables → Actions:
    - secret `GCP_SA_KEY` = the whole JSON key file's contents (then delete the downloaded file)
-   - variables `PLAY_BUCKET` and `GA4_PROPERTY_ID`
+   - variables `PLAY_BUCKET`, `GA4_PROPERTY_ID` and `GA4_STREAM_ID` (the Pushya/JeeveAstro Android stream, so the old
+     AstroVeda stream in the same property isn't counted)
 6. Actions → *Marketing weekly metrics* → Run workflow once now to record the baseline.
 
 ## Run locally

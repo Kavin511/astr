@@ -17,16 +17,24 @@ FUNNEL = [
 ]
 
 
-def collect(property_id: str, start: date, end: date) -> dict:
+def collect(property_id: str, start: date, end: date, stream_id: str = "") -> dict:
     from google.analytics.data_v1beta import BetaAnalyticsDataClient
-    from google.analytics.data_v1beta.types import DateRange, Dimension, Metric, RunReportRequest
+    from google.analytics.data_v1beta.types import (
+        DateRange, Dimension, Filter, FilterExpression, Metric, RunReportRequest,
+    )
 
     client = BetaAnalyticsDataClient()
     rng = [DateRange(start_date=start.isoformat(), end_date=end.isoformat())]
     prop = f"properties/{property_id}"
+    only = (
+        FilterExpression(filter=Filter(field_name="streamId", string_filter=Filter.StringFilter(value=stream_id)))
+        if stream_id
+        else None
+    )
 
     users = client.run_report(
-        RunReportRequest(property=prop, date_ranges=rng, metrics=[Metric(name="activeUsers"), Metric(name="newUsers")])
+        RunReportRequest(property=prop, date_ranges=rng, metrics=[Metric(name="activeUsers"), Metric(name="newUsers")],
+                         dimension_filter=only)
     )
     active, new = (int(v.value) for v in users.rows[0].metric_values) if users.rows else (0, 0)
 
@@ -36,6 +44,7 @@ def collect(property_id: str, start: date, end: date) -> dict:
             date_ranges=rng,
             dimensions=[Dimension(name="eventName")],
             metrics=[Metric(name="eventCount"), Metric(name="totalUsers")],
+            dimension_filter=only,
         )
     )
     events = {

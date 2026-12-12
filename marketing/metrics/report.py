@@ -54,7 +54,7 @@ def collect(start: date, end: date, fixtures: Optional[str]) -> dict:
             snap["ga4"] = json.loads(p.read_text())
     elif os.environ.get("GA4_PROPERTY_ID"):
         try:
-            snap["ga4"] = ga4.collect(os.environ["GA4_PROPERTY_ID"], start, end)
+            snap["ga4"] = ga4.collect(os.environ["GA4_PROPERTY_ID"], start, end, os.environ.get("GA4_STREAM_ID", ""))
         except Exception as e:
             snap["errors"]["ga4"] = f"{type(e).__name__}: {e}"
     else:

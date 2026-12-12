@@ -33,6 +33,7 @@ jobs:
           PLAY_PACKAGE: com.devstudioworks.pushya
           PLAY_BUCKET: ${{ vars.PLAY_BUCKET }}
           GA4_PROPERTY_ID: ${{ vars.GA4_PROPERTY_ID }}
+          GA4_STREAM_ID: ${{ vars.GA4_STREAM_ID }}
         run: |
           ARGS=""
           if [ -n "${{ inputs.week_end }}" ]; then ARGS="--week-end ${{ inputs.week_end }}"; fi
