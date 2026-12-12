@@ -1,47 +1,55 @@
-APP NAME (30): Pushya: Kundli & Astrology
+APP NAME (30): JeeveAstro: Astrology & Kundli
 
-SHORT (80): Daily Panchang, free Vedic kundli & PDF, Guna Milan and your day score
+SHORT (80): Horoscope & rashifal daily, life timeline, dasha predictions, free Kundli PDF
 
 FULL:
-Pushya brings Vedic astrology (Jyotish) to your phone - precise chart calculations, private by design, with readings in your own language.
+JeeveAstro maps your whole life in Vedic astrology (Jyotish): every year, every month, every dasha period, worked out from your own birth chart and explained in plain words, in your language.
 
-Your birth chart is calculated right on your device using the Swiss Ephemeris and the Lahiri ayanamsa, the standard used by Indian astrologers. Your birth details never leave your phone.
+YOUR LIFE TIMELINE
+• See your life year by year and month by month, from birth to 80
+• Each month shows how career, love, money and health look for you, and why: the dasha running, Jupiter and Saturn transits, eclipses and retrograde step-backs
+• Dasha tree: Mahadasha → Antardasha → Pratyantar, with exact start and end dates
+• Antardasha predictions: what each period brings, from the planet's house, dignity and friendship with the dasha lord
+• This year is free; Premium opens every year of your life
 
-TODAY, EVERY DAY
+PLAN BIG DECISIONS
+• Life planner: add a goal (new job, marriage, buying a house, starting a business) and see your best windows for it
+• A heads-up when two goals crowd the same year
+• Good hours: the best hours of a day for an important start, not just the best day
+• Today card: is today a good day to start something new?
+
+MARRIAGE MATCHING
+• Tamil 10 porutham (thirumana porutham) with each porutham explained
+• Guna Milan / Ashtakoota with a 36-point score and Mangal Dosha check
+• Partner checklist to think beyond the stars
+
+EVERY DAY
 • Your day score with the reason behind it, a practical tip and today's horoscope
-• Daily Panchang for your city: sunrise and sunset, tithi, nakshatra, yoga and karana, with the time each one ends
+• Daily Panchang for your city: sunrise, sunset, tithi, nakshatra, yoga and karana with end times
 • Rahu kaal, Yamaganda and Gulika to avoid; Abhijit and Brahma muhurta to use
-• Lucky colour, number and hora for the day
-• Upcoming vrats and observances: Ekadashi, Purnima, Amavasya, Pradosh, Sankashti Chaturthi, Masik Shivaratri and Sankranti
-• Pick any Indian city from the offline atlas — no location permission needed
+• Upcoming vrats: Ekadashi, Purnima, Amavasya, Pradosh, Sankashti Chaturthi, Shivaratri and Sankranti
+• Weekly horoscope and a daily reminder at the time you choose
 
-FREE FEATURES
-• Your cosmic profile: Moon sign, nakshatra, lagna, ruling planet, gana and lucky elements, ready to share
-• Kundli (birth chart) in North Indian, South Indian or East Indian style
-• Free Kundli PDF to save or share: charts, planet positions, dasha periods, yogas and Mangal Dosha
-• Lagna, Rashi (Moon sign), Nakshatra and Sun sign
-• Planet positions, Vimshottari Dasha periods and divisional charts (D9 Navamsa, D10 and more)
-• Guna Milan / Ashtakoota matchmaking with a 36-point score and Mangal Dosha check
-• Weekly horoscope and personality reading, plus a free preview of every other reading
-• Share your kundli or a reading as an image
-• Daily reminder at the time you choose
-• Use Pushya in 11 languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia
+FREE KUNDLI
+• Kundli (birth chart, janam kundali, jathagam) in North, South or East Indian style
+• Free Kundli PDF: charts, planet positions, dasha periods, yogas and Mangal Dosha
+• Lagna, Rashi (Moon sign), Nakshatra, Sun sign and divisional charts (D9 Navamsa, D10 and more)
+• Your cosmic profile card, ready to share
+• A note when your birth time sits close to a sign change, so you know which results to double-check
 
-PUSHYA PREMIUM
-Unlock every personalised reading worked out from your chart, each with life-area scores and the chart reasons behind them:
-• Career, Love, Marriage, Wealth, Health, Family and Education
-• Monthly and yearly forecasts
-• Dasha period, Sade Sati and Mangal Dosha analysis
-• Vedic remedies
+JEEVEASTRO PREMIUM
+Every year of your life timeline, plus every personalised reading from your chart: career, love, marriage, wealth, health, family and education, monthly and yearly forecasts, Sade Sati and Mangal Dosha analysis, and Vedic remedies.
+Try JeeveAstro Premium free for 7 days. JeeveAstro Premium is an auto-renewing monthly subscription. Google Play shows the price before you subscribe. Cancel any time in Google Play → Payments & subscriptions; Premium stays active until the end of the month you've paid for.
 
-Try Pushya Premium free for 7 days. Pushya Premium is an auto-renewing monthly subscription. Google Play shows the price before you subscribe. Cancel any time in Google Play → Payments & subscriptions; Premium stays active until the end of the month you've paid for.
+11 LANGUAGES
+English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia.
 
 PRIVATE BY DESIGN
-• All astrology calculations, including the Panchang, happen on your phone
-• No ads, no wallet, no per-minute charges
-• No location permission: you pick your city from an offline list
-• Usage analytics only with your consent, and you can turn them off in Settings
-• Delete your account any time from the app
+• Your chart is calculated on your phone with the Swiss Ephemeris and Lahiri ayanamsa, the standard Indian astrologers use
+• Your birth details, goals and checklist stay on your phone
+• No ads, no wallet, no per-minute astrologer charges
+• No location permission: pick your city from an offline list
+• Usage analytics only with your consent; delete your account any time
 
 Readings are offered for reflection and guidance, not as certainty or professional advice.
 
