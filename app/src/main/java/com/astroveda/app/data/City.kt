@@ -31,9 +31,9 @@ data class City(
  * metros keeps the picker usable.
  */
 object Cities {
-    // Bundled uncompressed; AAPT deflates it inside the APK (~26 MB entry).
+    // Bundled uncompressed; AAPT deflates it inside the APK (~14 MB entry).
     private const val ASSET = "cities_in.db"
-    private const val DB_FILE = "cities_in_v2.db" // bump when the atlas data changes
+    private const val DB_FILE = "cities_in_v3.db" // bump when the atlas data changes
 
     @Volatile private var db: SQLiteDatabase? = null
 
@@ -90,16 +90,17 @@ object Cities {
         val results = ArrayList<City>(30)
         runCatching {
             d.rawQuery(
-                "SELECT name,state,lat,lon FROM place WHERE place MATCH ? " +
-                    "ORDER BY CAST(rank AS INTEGER) DESC LIMIT 30",
+                "SELECT place.name,state.name,place.lat,place.lon FROM place JOIN state ON state.id = place.state " +
+                    "WHERE place MATCH ? " +
+                    "ORDER BY CAST(place.rank AS INTEGER) DESC LIMIT 30",
                 arrayOf(match),
             ).use { c ->
                 while (c.moveToNext()) {
                     results.add(
                         City(
                             name = c.getString(0),
-                            lat = c.getDouble(2),
-                            lon = c.getDouble(3),
+                            lat = c.getLong(2) / 1e5,
+                            lon = c.getLong(3) / 1e5,
                             state = c.getString(1) ?: "",
                         ),
                     )
