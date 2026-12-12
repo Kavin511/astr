@@ -1,0 +1,55 @@
+{
+  "bucket": "pubsite_prod_5245167820164346873",
+  "feedback": "the in-app feedback option or the support email on our Play listing",
+  "listing_auto_from": "2027-01-12",
+  "name": "JeeveAstro",
+  "package": "com.devstudioworks.pushya",
+  "facts": "From our current Play listing (only claim what it says):\nJeeveAstro maps your whole life in Vedic astrology (Jyotish): every year, every month, every dasha period, worked out from your own birth chart and explained in plain words, in your language.\n\nYOUR LIFE TIMELINE\n• See your life year by year and month by month, from birth to 80\n• Each month shows how career, love, money and health look for you, and why: the dasha running, Jupiter and Saturn transits, eclipses and retrograde step-backs\n• Dasha tree: Mahadasha → Antardasha → Pratyantar, with exact start and end dates\n• Antardasha predictions: what each period brings, from the planet's house, dignity and friendship with the dasha lord\n• This year is free; Premium opens every year of your life\n\nPLAN BIG DECISIONS\n• Life planner: add a goal (new job, marriage, buying a house, starting a business) and see your best windows for it\n• A heads-up when two goals crowd the same year\n• Good hours: the best hours of a day for an important start, not just the best day\n• Today card: is today a good day to start something new?\n\nMARRIAGE MATCHING\n• Tamil 10 porutham (thirumana porutham) with each porutham explained\n• Guna Milan / Ashtakoota with a 36-point score and Mangal Dosha check\n• Partner checklist to think beyond the stars\n\nEVERY DAY\n• Your day score with the reason behind it, a practical tip and today's horoscope\n• Daily Panchang for your city: sunrise, sunset, tithi, nakshatra, yoga and karana with end times\n• Rahu kaal, Yamaganda and Gulika to avoid; Abhijit and Brahma muhurta to use\n• Upcoming vrats: Ekadashi, Purnima, Amavasya, Pradosh, Sankashti Chaturthi, Shivaratri and Sankranti\n• Weekly horoscope and a daily reminder at the time you choose\n\nFREE KUNDLI\n• Kundli (birth chart, janam kundali, jathagam) in North, South or East Indian style\n• Free Kundli PDF: charts, planet positions, dasha periods, yogas and Mangal Dosha\n• Lagna, Rashi (Moon sign), Nakshatra, Sun sign and divisional charts (D9 Navamsa, D10 and more)\n• Your cosmic profile card, ready to share\n• A note when your birth time sits close to a sign change, so you know which results to double-check\n\nJEEVEASTRO PREMIUM\nEvery year of your life timeline, plus every personalised reading from your chart: career, love, marriage, wealth, health, family and education, monthly and yearly forecasts, Sade Sati and Mangal Dosha analysis, and Vedic remedies.\nTry JeeveAstro Premium free for 7 days. JeeveAstro Premium is an auto-renewing monthly subscription. Google Play shows the price before you subscribe. Cancel any time in Google Play → Payments & subscriptions; Premium stays active until the end of the month you've paid for.\n\n11 LANGUAGES\nEnglish, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia.\n\nPRIVATE BY DESIGN\n• Your chart is calculated on your phone with the Swiss Ephemeris and Lahiri ayanamsa, the standard Indian astrologers use\n• Your birth details, goals and checklist stay on your phone\n• No ads, no wallet, no per-minute astrologer charges\n• No location perm",
+  "signoff": "– JeeveAstro team",
+  "listing_lang": "en-IN",
+  "brand_query": "jeeveastro [IN]",
+  "rank_queries": [
+    [
+      "kundli",
+      "IN",
+      "en"
+    ],
+    [
+      "horoscope tamil",
+      "IN",
+      "ta"
+    ],
+    [
+      "rashifal",
+      "IN",
+      "hi"
+    ],
+    [
+      "panchang",
+      "IN",
+      "en"
+    ],
+    [
+      "dasha predictions",
+      "IN",
+      "en"
+    ],
+    [
+      "jeeveastro",
+      "IN",
+      "en"
+    ]
+  ],
+  "banned_words": [
+    "100% accurate",
+    "guaranteed prediction",
+    "cure"
+  ],
+  "competitors": [
+    "astrotalk",
+    "astrosage",
+    "clickastro"
+  ],
+  "goals": "Grow installs and paying users in India honestly; keep crash <0.5%, ANR <0.24%.",
+  "site": null
+}
