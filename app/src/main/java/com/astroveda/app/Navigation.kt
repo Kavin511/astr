@@ -2,6 +2,7 @@ package com.astroveda.app
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -251,7 +252,8 @@ fun MainNavigation(
     ) { inner ->
         // Only apply system-bar insets here — each screen owns its own horizontal
         // gutter (a single 12dp), so content isn't double-padded.
-        Box(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) {
+        val contentPadding = if (overlay == Overlay.REVEAL) PaddingValues(bottom = inner.calculateBottomPadding()) else inner
+        Box(Modifier.padding(contentPadding).consumeWindowInsets(contentPadding).imePadding()) {
             // Full-screen overlays (Settings/Auth/Premium) slide up over the tabs
             // and back down on close; the tab layer underneath fades.
             AnimatedContent(

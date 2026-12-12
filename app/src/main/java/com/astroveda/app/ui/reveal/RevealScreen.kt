@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -163,7 +164,8 @@ private fun ProfileReveal(content: RevealContent, t: RevealStrings, onShare: () 
     Column(
         Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(scheme.primaryContainer, scheme.surface, scheme.surface))),
+            .background(Brush.verticalGradient(listOf(scheme.primaryContainer, scheme.surface, scheme.surface)))
+            .statusBarsPadding(),
     ) {
         Column(
             modifier = Modifier
@@ -336,6 +338,7 @@ private fun NotificationSoftAsk(t: RevealStrings, onYes: () -> Unit, onNotNow: (
         Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(scheme.primaryContainer, scheme.surface)))
+            .statusBarsPadding()
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
