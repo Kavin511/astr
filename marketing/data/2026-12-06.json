@@ -1,0 +1,9 @@
+{
+  "week_start": "2026-11-30",
+  "week_end": "2026-12-06",
+  "errors": {
+    "play": "Forbidden: 403 GET https://storage.googleapis.com/storage/v1/b/pubsite_prod_5245167820164346873/o/stats%2Finstalls%2Finstalls_com.devstudioworks.pushya_202611_overview.csv?fields=name&prettyPrint=false: metrics-reader@astroveda-a9403.iam.gserviceaccount.com does not have storage.objects.get access to the Google Cloud Storage object. Permission 'storage.objects.get' denied on resource '//storage.googleapis.com/projects/_/buckets/pubsite_prod_5245167820164346873/objects/stats/installs/installs_com.devstudioworks.pushya_202611_overview.csv' (or it may not exist).",
+    "ga4": "PermissionDenied: 403 User does not have sufficient permissions for this property. To learn more about Property ID, see https://developers.google.com/analytics/devguides/reporting/data/v1/property-id."
+  },
+  "reviews": []
+}
