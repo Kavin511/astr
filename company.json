@@ -51,5 +51,8 @@
     "clickastro"
   ],
   "goals": "Grow installs and paying users in India honestly; keep crash <0.5%, ANR <0.24%.",
-  "site": null
+  "site": null,
+  "brand_color": "#B45309",
+  "post_lang": "English for an Indian audience, with Hindi or Tamil astrology terms where natural",
+  "audience": "people in India interested in astrology, kundli, daily horoscope, panchang and dasha"
 }

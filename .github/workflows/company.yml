@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: 'Also run now: page, listing or strategy (blank = normal day)'
+        description: 'Also run now: page, listing or strategy; nopost skips the daily post (blank = normal day)'
         required: false
         default: ''
 
@@ -29,3 +29,4 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           healthcheck-url: ${{ secrets.HEALTHCHECK_URL }}
           force: ${{ github.event.inputs.force }}
+          social-secrets: ${{ toJSON(secrets) }}
