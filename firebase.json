@@ -3,9 +3,16 @@
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },
-  "hosting": {
-    "site": "pushya-astrology",
-    "public": "site",
-    "cleanUrls": false
-  }
+  "hosting": [
+    {
+      "site": "pushya-astrology",
+      "public": "site",
+      "cleanUrls": false
+    },
+    {
+      "site": "jeeveastro",
+      "public": "site",
+      "cleanUrls": false
+    }
+  ]
 }
