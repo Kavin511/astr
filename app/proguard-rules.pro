@@ -20,13 +20,10 @@
 -dontwarn de.thmac.swisseph.**
 
 # --- Firebase (AI Logic, Auth, App Check) -----------------------------------
--keep class com.google.firebase.** { *; }
 -dontwarn com.google.firebase.**
--keep class com.google.android.gms.** { *; }
 -dontwarn com.google.android.gms.**
 
 # --- Google Play Billing -----------------------------------------------------
--keep class com.android.billingclient.** { *; }
 -dontwarn com.android.billingclient.**
 
 # --- OkHttp / Okio (backend/self-host path) ---------------------------------
