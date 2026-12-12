@@ -1,0 +1,4 @@
+google-cloud-storage>=2.16
+google-analytics-data>=0.18
+google-api-python-client>=2.120
+google-auth>=2.29

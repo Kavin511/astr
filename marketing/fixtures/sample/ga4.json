@@ -1,0 +1,22 @@
+{
+  "active_users": 210,
+  "new_users": 64,
+  "events": {
+    "onboarding_complete": {
+      "count": 51,
+      "users": 51
+    },
+    "paywall_view": {
+      "count": 90,
+      "users": 40
+    },
+    "purchase_result": {
+      "count": 4,
+      "users": 3
+    },
+    "reveal_share": {
+      "count": 6,
+      "users": 5
+    }
+  }
+}

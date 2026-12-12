@@ -1,0 +1,18 @@
+[
+  {
+    "id": "r1",
+    "stars": 5,
+    "text": "Sample: timeline is accurate",
+    "lang": "en",
+    "version": "1.2.1",
+    "replied": true
+  },
+  {
+    "id": "r2",
+    "stars": 2,
+    "text": "Sample: place search slow",
+    "lang": "en",
+    "version": "1.2.1",
+    "replied": false
+  }
+]
