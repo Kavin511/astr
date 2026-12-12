@@ -96,7 +96,7 @@ fun ShareCard(
                     tint = scheme.onPrimary, modifier = Modifier.size(20.dp),
                 )
             }
-            Text("Pushya", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("JeeveAstro", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
 
         Spacer(Modifier.height(20.dp))

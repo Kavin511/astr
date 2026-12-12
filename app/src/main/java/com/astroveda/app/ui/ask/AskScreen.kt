@@ -252,7 +252,7 @@ private fun failureText(t: AskStrings, f: AskFailure): String = when (f) {
 
 private fun copy(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java)
-        ?.setPrimaryClip(ClipData.newPlainText("Pushya", text))
+        ?.setPrimaryClip(ClipData.newPlainText("JeeveAstro", text))
 }
 
 /** Emails the answer text and a reason code to support; no birth details are included. */
@@ -261,7 +261,7 @@ private fun report(context: Context, entry: AskEntry, reason: String) {
     val body = "Reason: $reason\nQuestion: ${entry.questionId}\nApp: ${BuildConfig.VERSION_NAME}\n\nAnswer:\n${entry.answer}"
     val intent = Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", LegalLinks.SUPPORT_EMAIL, null))
         .putExtra(Intent.EXTRA_EMAIL, arrayOf(LegalLinks.SUPPORT_EMAIL))
-        .putExtra(Intent.EXTRA_SUBJECT, "Pushya: Ask answer report")
+        .putExtra(Intent.EXTRA_SUBJECT, "JeeveAstro: Ask answer report")
         .putExtra(Intent.EXTRA_TEXT, body)
     try {
         context.startActivity(intent)

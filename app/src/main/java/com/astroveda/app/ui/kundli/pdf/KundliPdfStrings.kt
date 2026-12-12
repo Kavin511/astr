@@ -13,7 +13,7 @@ data class KundliPdfStrings(
     val saved: String = "PDF saved.",
     val failed: String = "Couldn't create the PDF. Please try again.",
     val shareTitle: String = "Share your Kundli",
-    val shareText: String = "My Vedic birth chart, made with Pushya. Get yours free: {link}",
+    val shareText: String = "My Vedic birth chart, made with JeeveAstro. Get yours free: {link}",
     val docTitle: String = "Vedic Birth Chart (Kundli)",
     val fieldDate: String = "Date of birth",
     val fieldTime: String = "Time of birth",
@@ -51,7 +51,7 @@ data class KundliPdfStrings(
             "reflection and guidance only, and is not a substitute for medical, legal, financial or other " +
             "professional advice.",
     val pageOf: String = "Page {n} of {total}",
-    val madeWith: String = "Made with Pushya",
+    val madeWith: String = "Made with JeeveAstro",
 )
 
 val KundliPdfText = Localized(
@@ -66,7 +66,7 @@ val KundliPdfText = Localized(
             saved = "PDF सहेज ली गई।",
             failed = "PDF नहीं बन सकी। कृपया फिर से प्रयास करें।",
             shareTitle = "अपनी कुंडली साझा करें",
-            shareText = "मेरी वैदिक जन्म कुंडली, Pushya से बनी। अपनी कुंडली मुफ़्त पाएँ: {link}",
+            shareText = "मेरी वैदिक जन्म कुंडली, JeeveAstro से बनी। अपनी कुंडली मुफ़्त पाएँ: {link}",
             docTitle = "वैदिक जन्म कुंडली",
             fieldDate = "जन्म तिथि",
             fieldTime = "जन्म समय",
@@ -100,7 +100,7 @@ val KundliPdfText = Localized(
             disclaimer = "यह रिपोर्ट शास्त्रीय वैदिक ज्योतिष के नियमों से आपके डिवाइस पर बनाई गई है। यह केवल चिंतन और " +
                 "मार्गदर्शन के लिए है, और चिकित्सा, कानूनी, वित्तीय या अन्य पेशेवर सलाह का विकल्प नहीं है।",
             pageOf = "पृष्ठ {n} / {total}",
-            madeWith = "Pushya द्वारा निर्मित",
+            madeWith = "JeeveAstro द्वारा निर्मित",
         ),
         Language.BENGALI to KundliPdfStrings(
             sheetTitle = "কুণ্ডলী PDF",
@@ -111,7 +111,7 @@ val KundliPdfText = Localized(
             saved = "PDF সেভ হয়েছে।",
             failed = "PDF তৈরি করা গেল না। আবার চেষ্টা করুন।",
             shareTitle = "আপনার কুণ্ডলী শেয়ার করুন",
-            shareText = "আমার বৈদিক জন্মকুণ্ডলী, Pushya দিয়ে তৈরি। আপনারটিও বিনামূল্যে পান: {link}",
+            shareText = "আমার বৈদিক জন্মকুণ্ডলী, JeeveAstro দিয়ে তৈরি। আপনারটিও বিনামূল্যে পান: {link}",
             docTitle = "বৈদিক জন্মকুণ্ডলী",
             fieldDate = "জন্ম তারিখ",
             fieldTime = "জন্ম সময়",
@@ -145,7 +145,7 @@ val KundliPdfText = Localized(
             disclaimer = "এই রিপোর্টটি ধ্রুপদী বৈদিক জ্যোতিষের নিয়ম অনুযায়ী আপনার ডিভাইসে তৈরি। এটি কেবল আত্মচিন্তা ও " +
                 "দিকনির্দেশনার জন্য; চিকিৎসা, আইনি, আর্থিক বা অন্য পেশাদার পরামর্শের বিকল্প নয়।",
             pageOf = "পৃষ্ঠা {n} / {total}",
-            madeWith = "Pushya দিয়ে তৈরি",
+            madeWith = "JeeveAstro দিয়ে তৈরি",
         ),
         Language.TELUGU to KundliPdfStrings(
             sheetTitle = "కుండలి PDF",
@@ -156,7 +156,7 @@ val KundliPdfText = Localized(
             saved = "PDF సేవ్ అయింది.",
             failed = "PDF సృష్టించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
             shareTitle = "మీ కుండలిని షేర్ చేయండి",
-            shareText = "నా వైదిక జన్మ కుండలి, Pushya తో తయారైంది. మీదీ ఉచితంగా పొందండి: {link}",
+            shareText = "నా వైదిక జన్మ కుండలి, JeeveAstro తో తయారైంది. మీదీ ఉచితంగా పొందండి: {link}",
             docTitle = "వైదిక జన్మ కుండలి",
             fieldDate = "పుట్టిన తేదీ",
             fieldTime = "పుట్టిన సమయం",
@@ -190,7 +190,7 @@ val KundliPdfText = Localized(
             disclaimer = "ఈ నివేదిక శాస్త్రీయ వైదిక జ్యోతిష నియమాల ఆధారంగా మీ పరికరంలోనే రూపొందించబడింది. ఇది ఆలోచన " +
                 "మరియు మార్గదర్శనం కోసం మాత్రమే; వైద్య, న్యాయ, ఆర్థిక లేదా ఇతర వృత్తిపరమైన సలహాకు ప్రత్యామ్నాయం కాదు.",
             pageOf = "పేజీ {n} / {total}",
-            madeWith = "Pushya తో తయారైంది",
+            madeWith = "JeeveAstro తో తయారైంది",
         ),
         Language.MARATHI to KundliPdfStrings(
             sheetTitle = "कुंडली PDF",
@@ -201,7 +201,7 @@ val KundliPdfText = Localized(
             saved = "PDF सेव्ह झाली.",
             failed = "PDF तयार करता आली नाही. कृपया पुन्हा प्रयत्न करा.",
             shareTitle = "तुमची कुंडली शेअर करा",
-            shareText = "माझी वैदिक जन्मकुंडली, Pushya वर तयार केलेली. तुमचीही मोफत मिळवा: {link}",
+            shareText = "माझी वैदिक जन्मकुंडली, JeeveAstro वर तयार केलेली. तुमचीही मोफत मिळवा: {link}",
             docTitle = "वैदिक जन्मकुंडली",
             fieldDate = "जन्मतारीख",
             fieldTime = "जन्मवेळ",
@@ -235,7 +235,7 @@ val KundliPdfText = Localized(
             disclaimer = "हा अहवाल शास्त्रीय वैदिक ज्योतिषाच्या नियमांनुसार तुमच्या डिव्हाइसवर तयार केला आहे. तो केवळ चिंतन " +
                 "आणि मार्गदर्शनासाठी आहे; वैद्यकीय, कायदेशीर, आर्थिक किंवा इतर व्यावसायिक सल्ल्याचा पर्याय नाही.",
             pageOf = "पान {n} / {total}",
-            madeWith = "Pushya वर तयार केले",
+            madeWith = "JeeveAstro वर तयार केले",
         ),
         Language.TAMIL to KundliPdfStrings(
             sheetTitle = "ஜாதக PDF",
@@ -246,7 +246,7 @@ val KundliPdfText = Localized(
             saved = "PDF சேமிக்கப்பட்டது.",
             failed = "PDF உருவாக்க முடியவில்லை. மீண்டும் முயலவும்.",
             shareTitle = "உங்கள் ஜாதகத்தைப் பகிரவும்",
-            shareText = "Pushya மூலம் உருவான என் வேத ஜாதகம். உங்களுடையதையும் இலவசமாகப் பெறுங்கள்: {link}",
+            shareText = "JeeveAstro மூலம் உருவான என் வேத ஜாதகம். உங்களுடையதையும் இலவசமாகப் பெறுங்கள்: {link}",
             docTitle = "வேத ஜாதகம்",
             fieldDate = "பிறந்த தேதி",
             fieldTime = "பிறந்த நேரம்",
@@ -280,7 +280,7 @@ val KundliPdfText = Localized(
             disclaimer = "இந்த அறிக்கை பாரம்பரிய வேத ஜோதிட விதிகளின்படி உங்கள் சாதனத்திலேயே உருவாக்கப்பட்டது. இது சிந்தனைக்கும் " +
                 "வழிகாட்டுதலுக்கும் மட்டுமே; மருத்துவ, சட்ட, நிதி அல்லது பிற தொழில்முறை ஆலோசனைக்கு மாற்று அல்ல.",
             pageOf = "பக்கம் {n} / {total}",
-            madeWith = "Pushya மூலம் உருவாக்கப்பட்டது",
+            madeWith = "JeeveAstro மூலம் உருவாக்கப்பட்டது",
         ),
         Language.GUJARATI to KundliPdfStrings(
             sheetTitle = "કુંડળી PDF",
@@ -291,7 +291,7 @@ val KundliPdfText = Localized(
             saved = "PDF સેવ થઈ ગઈ.",
             failed = "PDF બનાવી શકાઈ નહીં. કૃપા કરીને ફરી પ્રયાસ કરો.",
             shareTitle = "તમારી કુંડળી શેર કરો",
-            shareText = "મારી વૈદિક જન્મકુંડળી, Pushya પર બનાવેલી. તમારી પણ મફતમાં મેળવો: {link}",
+            shareText = "મારી વૈદિક જન્મકુંડળી, JeeveAstro પર બનાવેલી. તમારી પણ મફતમાં મેળવો: {link}",
             docTitle = "વૈદિક જન્મકુંડળી",
             fieldDate = "જન્મ તારીખ",
             fieldTime = "જન્મ સમય",
@@ -325,7 +325,7 @@ val KundliPdfText = Localized(
             disclaimer = "આ અહેવાલ શાસ્ત્રીય વૈદિક જ્યોતિષના નિયમો મુજબ તમારા ઉપકરણ પર તૈયાર થયો છે. તે માત્ર ચિંતન અને " +
                 "માર્ગદર્શન માટે છે; તબીબી, કાનૂની, નાણાકીય કે અન્ય વ્યાવસાયિક સલાહનો વિકલ્પ નથી.",
             pageOf = "પાનું {n} / {total}",
-            madeWith = "Pushya પર બનાવેલું",
+            madeWith = "JeeveAstro પર બનાવેલું",
         ),
         Language.KANNADA to KundliPdfStrings(
             sheetTitle = "ಕುಂಡಲಿ PDF",
@@ -336,7 +336,7 @@ val KundliPdfText = Localized(
             saved = "PDF ಉಳಿಸಲಾಗಿದೆ.",
             failed = "PDF ರಚಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
             shareTitle = "ನಿಮ್ಮ ಕುಂಡಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
-            shareText = "Pushya ದಲ್ಲಿ ತಯಾರಾದ ನನ್ನ ವೈದಿಕ ಜನ್ಮ ಕುಂಡಲಿ. ನಿಮ್ಮದನ್ನೂ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ: {link}",
+            shareText = "JeeveAstro ದಲ್ಲಿ ತಯಾರಾದ ನನ್ನ ವೈದಿಕ ಜನ್ಮ ಕುಂಡಲಿ. ನಿಮ್ಮದನ್ನೂ ಉಚಿತವಾಗಿ ಪಡೆಯಿರಿ: {link}",
             docTitle = "ವೈದಿಕ ಜನ್ಮ ಕುಂಡಲಿ",
             fieldDate = "ಜನ್ಮ ದಿನಾಂಕ",
             fieldTime = "ಜನ್ಮ ಸಮಯ",
@@ -370,7 +370,7 @@ val KundliPdfText = Localized(
             disclaimer = "ಈ ವರದಿಯನ್ನು ಶಾಸ್ತ್ರೀಯ ವೈದಿಕ ಜ್ಯೋತಿಷ ನಿಯಮಗಳ ಪ್ರಕಾರ ನಿಮ್ಮ ಸಾಧನದಲ್ಲೇ ರಚಿಸಲಾಗಿದೆ. ಇದು ಚಿಂತನೆ ಮತ್ತು " +
                 "ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಮಾತ್ರ; ವೈದ್ಯಕೀಯ, ಕಾನೂನು, ಹಣಕಾಸು ಅಥವಾ ಇತರ ವೃತ್ತಿಪರ ಸಲಹೆಗೆ ಪರ್ಯಾಯವಲ್ಲ.",
             pageOf = "ಪುಟ {n} / {total}",
-            madeWith = "Pushya ದಲ್ಲಿ ತಯಾರಿಸಲಾಗಿದೆ",
+            madeWith = "JeeveAstro ದಲ್ಲಿ ತಯಾರಿಸಲಾಗಿದೆ",
         ),
         Language.MALAYALAM to KundliPdfStrings(
             sheetTitle = "ജാതകം PDF",
@@ -381,7 +381,7 @@ val KundliPdfText = Localized(
             saved = "PDF സേവ് ചെയ്തു.",
             failed = "PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.",
             shareTitle = "നിങ്ങളുടെ ജാതകം പങ്കിടുക",
-            shareText = "Pushya ഉപയോഗിച്ച് തയ്യാറാക്കിയ എന്റെ വൈദിക ജാതകം. നിങ്ങളുടേതും സൗജന്യമായി നേടൂ: {link}",
+            shareText = "JeeveAstro ഉപയോഗിച്ച് തയ്യാറാക്കിയ എന്റെ വൈദിക ജാതകം. നിങ്ങളുടേതും സൗജന്യമായി നേടൂ: {link}",
             docTitle = "വൈദിക ജാതകം",
             fieldDate = "ജനന തീയതി",
             fieldTime = "ജനന സമയം",
@@ -415,7 +415,7 @@ val KundliPdfText = Localized(
             disclaimer = "ഈ റിപ്പോർട്ട് ക്ലാസിക്കൽ വൈദിക ജ്യോതിഷ നിയമങ്ങൾ അനുസരിച്ച് നിങ്ങളുടെ ഉപകരണത്തിൽത്തന്നെ തയ്യാറാക്കിയതാണ്. " +
                 "ഇത് ചിന്തയ്ക്കും മാർഗനിർദേശത്തിനും മാത്രമുള്ളതാണ്; വൈദ്യ, നിയമ, സാമ്പത്തിക അല്ലെങ്കിൽ മറ്റ് പ്രൊഫഷണൽ ഉപദേശത്തിന് പകരമല്ല.",
             pageOf = "പേജ് {n} / {total}",
-            madeWith = "Pushya ഉപയോഗിച്ച് തയ്യാറാക്കിയത്",
+            madeWith = "JeeveAstro ഉപയോഗിച്ച് തയ്യാറാക്കിയത്",
         ),
         Language.PUNJABI to KundliPdfStrings(
             sheetTitle = "ਕੁੰਡਲੀ PDF",
@@ -426,7 +426,7 @@ val KundliPdfText = Localized(
             saved = "PDF ਸੇਵ ਹੋ ਗਈ।",
             failed = "PDF ਨਹੀਂ ਬਣ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
             shareTitle = "ਆਪਣੀ ਕੁੰਡਲੀ ਸਾਂਝੀ ਕਰੋ",
-            shareText = "ਮੇਰੀ ਵੈਦਿਕ ਜਨਮ ਕੁੰਡਲੀ, Pushya ਨਾਲ ਬਣੀ। ਆਪਣੀ ਵੀ ਮੁਫ਼ਤ ਪਾਓ: {link}",
+            shareText = "ਮੇਰੀ ਵੈਦਿਕ ਜਨਮ ਕੁੰਡਲੀ, JeeveAstro ਨਾਲ ਬਣੀ। ਆਪਣੀ ਵੀ ਮੁਫ਼ਤ ਪਾਓ: {link}",
             docTitle = "ਵੈਦਿਕ ਜਨਮ ਕੁੰਡਲੀ",
             fieldDate = "ਜਨਮ ਮਿਤੀ",
             fieldTime = "ਜਨਮ ਸਮਾਂ",
@@ -460,7 +460,7 @@ val KundliPdfText = Localized(
             disclaimer = "ਇਹ ਰਿਪੋਰਟ ਸ਼ਾਸਤਰੀ ਵੈਦਿਕ ਜੋਤਿਸ਼ ਦੇ ਨਿਯਮਾਂ ਅਨੁਸਾਰ ਤੁਹਾਡੇ ਡਿਵਾਈਸ 'ਤੇ ਤਿਆਰ ਕੀਤੀ ਗਈ ਹੈ। ਇਹ ਸਿਰਫ਼ ਵਿਚਾਰ " +
                 "ਅਤੇ ਮਾਰਗਦਰਸ਼ਨ ਲਈ ਹੈ; ਡਾਕਟਰੀ, ਕਾਨੂੰਨੀ, ਵਿੱਤੀ ਜਾਂ ਹੋਰ ਪੇਸ਼ੇਵਰ ਸਲਾਹ ਦਾ ਬਦਲ ਨਹੀਂ ਹੈ।",
             pageOf = "ਪੰਨਾ {n} / {total}",
-            madeWith = "Pushya ਨਾਲ ਬਣਾਇਆ",
+            madeWith = "JeeveAstro ਨਾਲ ਬਣਾਇਆ",
         ),
         Language.ODIA to KundliPdfStrings(
             sheetTitle = "କୁଣ୍ଡଳୀ PDF",
@@ -471,7 +471,7 @@ val KundliPdfText = Localized(
             saved = "PDF ସେଭ୍ ହେଲା।",
             failed = "PDF ତିଆରି ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
             shareTitle = "ଆପଣଙ୍କ କୁଣ୍ଡଳୀ ସେୟାର କରନ୍ତୁ",
-            shareText = "Pushya ରେ ତିଆରି ମୋ ବୈଦିକ ଜନ୍ମ କୁଣ୍ଡଳୀ। ଆପଣଙ୍କରଟି ମଧ୍ୟ ମାଗଣାରେ ପାଆନ୍ତୁ: {link}",
+            shareText = "JeeveAstro ରେ ତିଆରି ମୋ ବୈଦିକ ଜନ୍ମ କୁଣ୍ଡଳୀ। ଆପଣଙ୍କରଟି ମଧ୍ୟ ମାଗଣାରେ ପାଆନ୍ତୁ: {link}",
             docTitle = "ବୈଦିକ ଜନ୍ମ କୁଣ୍ଡଳୀ",
             fieldDate = "ଜନ୍ମ ତାରିଖ",
             fieldTime = "ଜନ୍ମ ସମୟ",
@@ -505,7 +505,7 @@ val KundliPdfText = Localized(
             disclaimer = "ଏହି ରିପୋର୍ଟ ଶାସ୍ତ୍ରୀୟ ବୈଦିକ ଜ୍ୟୋତିଷ ନିୟମ ଅନୁସାରେ ଆପଣଙ୍କ ଡିଭାଇସରେ ପ୍ରସ୍ତୁତ କରାଯାଇଛି। ଏହା କେବଳ ଚିନ୍ତନ " +
                 "ଓ ମାର୍ଗଦର୍ଶନ ପାଇଁ; ଚିକିତ୍ସା, ଆଇନଗତ, ଆର୍ଥିକ କିମ୍ବା ଅନ୍ୟ ବୃତ୍ତିଗତ ପରାମର୍ଶର ବିକଳ୍ପ ନୁହେଁ।",
             pageOf = "ପୃଷ୍ଠା {n} / {total}",
-            madeWith = "Pushya ରେ ପ୍ରସ୍ତୁତ",
+            madeWith = "JeeveAstro ରେ ପ୍ରସ୍ତୁତ",
         ),
     ),
 )

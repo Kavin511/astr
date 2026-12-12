@@ -86,7 +86,7 @@ fun OnboardingLanguageScreen(
             // Brand wordmark — plain text keeps the implementation self-contained
             // (no SVG/vector dependency) while still carrying the brand identity.
             Text(
-                text = "✦ Pushya",
+                text = "✦ JeeveAstro",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -98,7 +98,7 @@ fun OnboardingLanguageScreen(
             // Primary welcome line — English first so any user landing here
             // without reading the native labels sees a recognisable anchor.
             Text(
-                text = "Welcome to Pushya",
+                text = "Welcome to JeeveAstro",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,

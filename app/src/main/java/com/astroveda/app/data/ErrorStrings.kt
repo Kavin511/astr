@@ -21,7 +21,7 @@ data class ErrorStrings(
     val network: String = "Network error. Check your connection and try again.",
     val playUnreachable: String = "Couldn't reach Google Play. Check your connection and try again.",
     val billingUnavailable: String = "Google Play billing isn't available on this device or account.",
-    val premiumUnavailable: String = "Pushya Premium isn't available on this Google Play account right now.",
+    val premiumUnavailable: String = "JeeveAstro Premium isn't available on this Google Play account right now.",
     val subscriptionsUnsupported: String = "Subscriptions aren't supported here. Update the Play Store and try again.",
 )
 
@@ -45,7 +45,7 @@ val ErrorText = Localized(
             network = "नेटवर्क त्रुटि। अपना कनेक्शन जाँचकर फिर से कोशिश करें।",
             playUnreachable = "Google Play से संपर्क नहीं हो सका। अपना कनेक्शन जाँचकर फिर से कोशिश करें।",
             billingUnavailable = "इस डिवाइस या खाते पर Google Play बिलिंग उपलब्ध नहीं है।",
-            premiumUnavailable = "Pushya Premium अभी इस Google Play खाते पर उपलब्ध नहीं है।",
+            premiumUnavailable = "JeeveAstro Premium अभी इस Google Play खाते पर उपलब्ध नहीं है।",
             subscriptionsUnsupported = "यहाँ सदस्यता समर्थित नहीं है। Play Store अपडेट करके फिर से कोशिश करें।",
         ),
         Language.BENGALI to ErrorStrings(
@@ -65,7 +65,7 @@ val ErrorText = Localized(
             network = "নেটওয়ার্ক সমস্যা। আপনার সংযোগ দেখে আবার চেষ্টা করুন।",
             playUnreachable = "Google Play-এর সঙ্গে যোগাযোগ করা গেল না। সংযোগ দেখে আবার চেষ্টা করুন।",
             billingUnavailable = "এই ডিভাইস বা অ্যাকাউন্টে Google Play বিলিং উপলব্ধ নয়।",
-            premiumUnavailable = "এই Google Play অ্যাকাউন্টে এখন Pushya Premium উপলব্ধ নয়।",
+            premiumUnavailable = "এই Google Play অ্যাকাউন্টে এখন JeeveAstro Premium উপলব্ধ নয়।",
             subscriptionsUnsupported = "এখানে সাবস্ক্রিপশন সমর্থিত নয়। Play Store আপডেট করে আবার চেষ্টা করুন।",
         ),
         Language.TELUGU to ErrorStrings(
@@ -85,7 +85,7 @@ val ErrorText = Localized(
             network = "నెట్‌వర్క్ లోపం. మీ కనెక్షన్ సరిచూసి మళ్లీ ప్రయత్నించండి.",
             playUnreachable = "Google Playని చేరుకోలేకపోయాం. మీ కనెక్షన్ సరిచూసి మళ్లీ ప్రయత్నించండి.",
             billingUnavailable = "ఈ పరికరంలో లేదా ఖాతాలో Google Play బిల్లింగ్ అందుబాటులో లేదు.",
-            premiumUnavailable = "ఈ Google Play ఖాతాలో ప్రస్తుతం Pushya Premium అందుబాటులో లేదు.",
+            premiumUnavailable = "ఈ Google Play ఖాతాలో ప్రస్తుతం JeeveAstro Premium అందుబాటులో లేదు.",
             subscriptionsUnsupported = "ఇక్కడ సబ్‌స్క్రిప్షన్‌లకు మద్దతు లేదు. Play Store అప్‌డేట్ చేసి మళ్లీ ప్రయత్నించండి.",
         ),
         Language.MARATHI to ErrorStrings(
@@ -105,7 +105,7 @@ val ErrorText = Localized(
             network = "नेटवर्क त्रुटी. तुमचे कनेक्शन तपासून पुन्हा प्रयत्न करा.",
             playUnreachable = "Google Play शी संपर्क होऊ शकला नाही. कनेक्शन तपासून पुन्हा प्रयत्न करा.",
             billingUnavailable = "या डिव्हाइसवर किंवा खात्यावर Google Play बिलिंग उपलब्ध नाही.",
-            premiumUnavailable = "या Google Play खात्यावर सध्या Pushya Premium उपलब्ध नाही.",
+            premiumUnavailable = "या Google Play खात्यावर सध्या JeeveAstro Premium उपलब्ध नाही.",
             subscriptionsUnsupported = "येथे सबस्क्रिप्शन समर्थित नाहीत. Play Store अपडेट करून पुन्हा प्रयत्न करा.",
         ),
         Language.TAMIL to ErrorStrings(
@@ -125,7 +125,7 @@ val ErrorText = Localized(
             network = "நெட்வொர்க் பிழை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
             playUnreachable = "Google Play-ஐ அணுக முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
             billingUnavailable = "இந்தச் சாதனத்திலோ கணக்கிலோ Google Play பில்லிங் கிடைக்கவில்லை.",
-            premiumUnavailable = "இந்த Google Play கணக்கில் இப்போது Pushya Premium கிடைக்கவில்லை.",
+            premiumUnavailable = "இந்த Google Play கணக்கில் இப்போது JeeveAstro Premium கிடைக்கவில்லை.",
             subscriptionsUnsupported = "இங்கே சந்தாக்கள் ஆதரிக்கப்படவில்லை. Play Store-ஐப் புதுப்பித்து மீண்டும் முயற்சிக்கவும்.",
         ),
         Language.GUJARATI to ErrorStrings(
@@ -145,7 +145,7 @@ val ErrorText = Localized(
             network = "નેટવર્ક ભૂલ. તમારું કનેક્શન તપાસીને ફરી પ્રયાસ કરો.",
             playUnreachable = "Google Play સુધી પહોંચી શકાયું નહીં. કનેક્શન તપાસીને ફરી પ્રયાસ કરો.",
             billingUnavailable = "આ ડિવાઇસ કે એકાઉન્ટ પર Google Play બિલિંગ ઉપલબ્ધ નથી.",
-            premiumUnavailable = "આ Google Play એકાઉન્ટ પર અત્યારે Pushya Premium ઉપલબ્ધ નથી.",
+            premiumUnavailable = "આ Google Play એકાઉન્ટ પર અત્યારે JeeveAstro Premium ઉપલબ્ધ નથી.",
             subscriptionsUnsupported = "અહીં સબ્સ્ક્રિપ્શન સપોર્ટેડ નથી. Play Store અપડેટ કરીને ફરી પ્રયાસ કરો.",
         ),
         Language.KANNADA to ErrorStrings(
@@ -165,7 +165,7 @@ val ErrorText = Localized(
             network = "ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
             playUnreachable = "Google Play ಅನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
             billingUnavailable = "ಈ ಸಾಧನ ಅಥವಾ ಖಾತೆಯಲ್ಲಿ Google Play ಬಿಲ್ಲಿಂಗ್ ಲಭ್ಯವಿಲ್ಲ.",
-            premiumUnavailable = "ಈ Google Play ಖಾತೆಯಲ್ಲಿ ಈಗ Pushya Premium ಲಭ್ಯವಿಲ್ಲ.",
+            premiumUnavailable = "ಈ Google Play ಖಾತೆಯಲ್ಲಿ ಈಗ JeeveAstro Premium ಲಭ್ಯವಿಲ್ಲ.",
             subscriptionsUnsupported = "ಇಲ್ಲಿ ಚಂದಾದಾರಿಕೆಗಳಿಗೆ ಬೆಂಬಲವಿಲ್ಲ. Play Store ಅಪ್‌ಡೇಟ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
         ),
         Language.MALAYALAM to ErrorStrings(
@@ -185,7 +185,7 @@ val ErrorText = Localized(
             network = "നെറ്റ്‌വർക്ക് പിശക്. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
             playUnreachable = "Google Play-യിൽ എത്താനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
             billingUnavailable = "ഈ ഉപകരണത്തിലോ അക്കൗണ്ടിലോ Google Play ബില്ലിംഗ് ലഭ്യമല്ല.",
-            premiumUnavailable = "ഈ Google Play അക്കൗണ്ടിൽ ഇപ്പോൾ Pushya Premium ലഭ്യമല്ല.",
+            premiumUnavailable = "ഈ Google Play അക്കൗണ്ടിൽ ഇപ്പോൾ JeeveAstro Premium ലഭ്യമല്ല.",
             subscriptionsUnsupported = "ഇവിടെ സബ്‌സ്‌ക്രിപ്‌ഷനുകൾ പിന്തുണയ്ക്കുന്നില്ല. Play Store അപ്‌ഡേറ്റ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.",
         ),
         Language.PUNJABI to ErrorStrings(
@@ -205,7 +205,7 @@ val ErrorText = Localized(
             network = "ਨੈੱਟਵਰਕ ਗਲਤੀ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
             playUnreachable = "Google Play ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਨੈਕਸ਼ਨ ਜਾਂਚ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
             billingUnavailable = "ਇਸ ਡਿਵਾਈਸ ਜਾਂ ਖਾਤੇ 'ਤੇ Google Play ਬਿਲਿੰਗ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
-            premiumUnavailable = "ਇਸ Google Play ਖਾਤੇ 'ਤੇ ਹੁਣ Pushya Premium ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+            premiumUnavailable = "ਇਸ Google Play ਖਾਤੇ 'ਤੇ ਹੁਣ JeeveAstro Premium ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
             subscriptionsUnsupported = "ਇੱਥੇ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਸਮਰਥਿਤ ਨਹੀਂ ਹਨ। Play Store ਅੱਪਡੇਟ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
         ),
         Language.ODIA to ErrorStrings(
@@ -225,7 +225,7 @@ val ErrorText = Localized(
             network = "ନେଟୱାର୍କ ତ୍ରୁଟି। ଆପଣଙ୍କ ସଂଯୋଗ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
             playUnreachable = "Google Play ସହ ସଂଯୋଗ ହୋଇପାରିଲା ନାହିଁ। ସଂଯୋଗ ଯାଞ୍ଚ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
             billingUnavailable = "ଏହି ଡିଭାଇସ୍ ବା ଆକାଉଣ୍ଟରେ Google Play ବିଲିଂ ଉପଲବ୍ଧ ନାହିଁ।",
-            premiumUnavailable = "ଏହି Google Play ଆକାଉଣ୍ଟରେ ଏବେ Pushya Premium ଉପଲବ୍ଧ ନାହିଁ।",
+            premiumUnavailable = "ଏହି Google Play ଆକାଉଣ୍ଟରେ ଏବେ JeeveAstro Premium ଉପଲବ୍ଧ ନାହିଁ।",
             subscriptionsUnsupported = "ଏଠାରେ ସବସ୍କ୍ରିପସନ୍ ସମର୍ଥିତ ନୁହେଁ। Play Store ଅପଡେଟ୍ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
         ),
     ),

@@ -5,7 +5,7 @@ import com.astroveda.app.ui.l10n.Localized
 
 /** Paywall, plan picker, purchase messages and trial-reminder copy. */
 data class PremiumStrings(
-    val title: String = "Pushya Premium",
+    val title: String = "JeeveAstro Premium",
     val subtitle: String = "Unlock every reading in your personal Vedic journey.",
     val features: List<String> = listOf(
         "Full monthly and yearly horoscopes",
@@ -15,7 +15,7 @@ data class PremiumStrings(
         "Today's Panchang and horoscope, Kundli, PDF and matchmaking stay free",
     ),
     val active: String = "Active",
-    val activeNote: String = "Thanks for supporting Pushya. Manage renewal anytime in Google Play.",
+    val activeNote: String = "Thanks for supporting JeeveAstro. Manage renewal anytime in Google Play.",
     val yearly: String = "Yearly",
     val monthly: String = "Monthly",
     val yearlyPlan: String = "Yearly plan",
@@ -50,7 +50,7 @@ data class PremiumStrings(
     val legalTrialYearly: String = "Nothing is charged today. Your Google Play account will be charged {price} on {date} " +
         "when the free trial ends, and the subscription then renews each year until you cancel in Google Play.",
     val privacyPolicy: String = "Privacy policy",
-    val welcome: String = "Welcome to Pushya Premium.",
+    val welcome: String = "Welcome to JeeveAstro Premium.",
     val pending: String = "Payment is pending Google Play confirmation.",
     val notCompleted: String = "Purchase not completed.",
     val offerChanged: String = "This offer has changed. Please check the updated terms and try again.",
@@ -65,7 +65,7 @@ data class PremiumStrings(
     val reminderChannel: String = "Free trial reminders",
     val reminderChannelDescription: String = "A reminder two days before your free trial ends.",
     val reminderTitle: String = "Your free trial ends in 2 days",
-    val reminderBody: String = "Google Play will charge {price} for Pushya Premium on {date}. " +
+    val reminderBody: String = "Google Play will charge {price} for JeeveAstro Premium on {date}. " +
         "Cancel in Google Play before then if you don't want to continue.",
 )
 
@@ -79,7 +79,7 @@ private val HI = PremiumStrings(
         "आज का पंचांग और राशिफल, कुंडली, PDF और कुंडली मिलान मुफ़्त रहेंगे",
     ),
     active = "सक्रिय",
-    activeNote = "Pushya का साथ देने के लिए धन्यवाद। नवीनीकरण कभी भी Google Play में प्रबंधित करें।",
+    activeNote = "JeeveAstro का साथ देने के लिए धन्यवाद। नवीनीकरण कभी भी Google Play में प्रबंधित करें।",
     yearly = "वार्षिक",
     monthly = "मासिक",
     yearlyPlan = "वार्षिक प्लान",
@@ -114,7 +114,7 @@ private val HI = PremiumStrings(
     legalTrialYearly = "आज कोई शुल्क नहीं लगेगा। मुफ़्त ट्रायल खत्म होने पर {date} को आपके Google Play खाते से {price} लिए जाएँगे, " +
         "फिर जब तक आप Google Play में रद्द नहीं करते, सब्सक्रिप्शन हर वर्ष नवीनीकृत होता रहेगा।",
     privacyPolicy = "गोपनीयता नीति",
-    welcome = "Pushya Premium में आपका स्वागत है।",
+    welcome = "JeeveAstro Premium में आपका स्वागत है।",
     pending = "भुगतान Google Play की पुष्टि के इंतज़ार में है।",
     notCompleted = "खरीदारी पूरी नहीं हुई।",
     offerChanged = "यह ऑफ़र बदल गया है। नई शर्तें देखकर फिर से कोशिश करें।",
@@ -129,7 +129,7 @@ private val HI = PremiumStrings(
     reminderChannel = "मुफ़्त ट्रायल रिमाइंडर",
     reminderChannelDescription = "मुफ़्त ट्रायल खत्म होने से दो दिन पहले एक रिमाइंडर।",
     reminderTitle = "आपका मुफ़्त ट्रायल 2 दिन में खत्म होगा",
-    reminderBody = "Google Play {date} को Pushya Premium के लिए {price} लेगा। " +
+    reminderBody = "Google Play {date} को JeeveAstro Premium के लिए {price} लेगा। " +
         "अगर आप जारी नहीं रखना चाहते, तो उससे पहले Google Play में रद्द करें।",
 )
 
@@ -143,7 +143,7 @@ private val BN = PremiumStrings(
         "আজকের পঞ্জিকা ও রাশিফল, কুণ্ডলী, PDF ও কোষ্ঠী মিলন বিনামূল্যেই থাকবে",
     ),
     active = "সক্রিয়",
-    activeNote = "Pushya-কে সমর্থন করার জন্য ধন্যবাদ। যেকোনো সময় Google Play-তে নবীকরণ পরিচালনা করুন।",
+    activeNote = "JeeveAstro-কে সমর্থন করার জন্য ধন্যবাদ। যেকোনো সময় Google Play-তে নবীকরণ পরিচালনা করুন।",
     yearly = "বার্ষিক",
     monthly = "মাসিক",
     yearlyPlan = "বার্ষিক প্ল্যান",
@@ -178,7 +178,7 @@ private val BN = PremiumStrings(
     legalTrialYearly = "আজ কোনো টাকা কাটা হবে না। বিনামূল্যে ট্রায়াল শেষ হলে {date} তারিখে আপনার Google Play অ্যাকাউন্ট থেকে {price} কাটা হবে, " +
         "তারপর Google Play-তে বাতিল না করা পর্যন্ত সাবস্ক্রিপশন প্রতি বছর নবীকরণ হতে থাকবে।",
     privacyPolicy = "গোপনীয়তা নীতি",
-    welcome = "Pushya Premium-এ আপনাকে স্বাগত।",
+    welcome = "JeeveAstro Premium-এ আপনাকে স্বাগত।",
     pending = "পেমেন্ট Google Play-এর নিশ্চিতকরণের অপেক্ষায় আছে।",
     notCompleted = "কেনাকাটা সম্পূর্ণ হয়নি।",
     offerChanged = "এই অফারটি বদলে গেছে। নতুন শর্তগুলি দেখে আবার চেষ্টা করুন।",
@@ -193,7 +193,7 @@ private val BN = PremiumStrings(
     reminderChannel = "বিনামূল্যে ট্রায়ালের রিমাইন্ডার",
     reminderChannelDescription = "বিনামূল্যে ট্রায়াল শেষ হওয়ার দুই দিন আগে একটি রিমাইন্ডার।",
     reminderTitle = "আপনার বিনামূল্যে ট্রায়াল 2 দিনে শেষ হবে",
-    reminderBody = "{date} তারিখে Google Play, Pushya Premium-এর জন্য {price} কাটবে। " +
+    reminderBody = "{date} তারিখে Google Play, JeeveAstro Premium-এর জন্য {price} কাটবে। " +
         "চালিয়ে যেতে না চাইলে তার আগে Google Play-তে বাতিল করুন।",
 )
 
@@ -207,7 +207,7 @@ private val TE = PremiumStrings(
         "నేటి పంచాంగం, రాశిఫలం, కుండలి, PDF, జాతక పొంతన ఉచితంగానే ఉంటాయి",
     ),
     active = "యాక్టివ్",
-    activeNote = "Pushyaకి మద్దతు ఇచ్చినందుకు ధన్యవాదాలు. పునరుద్ధరణను ఎప్పుడైనా Google Playలో నిర్వహించండి.",
+    activeNote = "JeeveAstroకి మద్దతు ఇచ్చినందుకు ధన్యవాదాలు. పునరుద్ధరణను ఎప్పుడైనా Google Playలో నిర్వహించండి.",
     yearly = "వార్షికం",
     monthly = "నెలవారీ",
     yearlyPlan = "వార్షిక ప్లాన్",
@@ -242,7 +242,7 @@ private val TE = PremiumStrings(
     legalTrialYearly = "ఈరోజు ఎలాంటి ఛార్జీ ఉండదు. ఉచిత ట్రయల్ ముగిసే {date} తేదీన మీ Google Play ఖాతా నుండి {price} తీసుకోబడుతుంది, " +
         "ఆ తర్వాత మీరు Google Playలో రద్దు చేసే వరకు సబ్‌స్క్రిప్షన్ ప్రతి సంవత్సరం పునరుద్ధరించబడుతుంది.",
     privacyPolicy = "గోప్యతా విధానం",
-    welcome = "Pushya Premiumకి స్వాగతం.",
+    welcome = "JeeveAstro Premiumకి స్వాగతం.",
     pending = "చెల్లింపు Google Play నిర్ధారణ కోసం వేచి ఉంది.",
     notCompleted = "కొనుగోలు పూర్తి కాలేదు.",
     offerChanged = "ఈ ఆఫర్ మారింది. కొత్త నిబంధనలు చూసి మళ్లీ ప్రయత్నించండి.",
@@ -257,7 +257,7 @@ private val TE = PremiumStrings(
     reminderChannel = "ఉచిత ట్రయల్ రిమైండర్‌లు",
     reminderChannelDescription = "ఉచిత ట్రయల్ ముగియడానికి రెండు రోజుల ముందు ఒక రిమైండర్.",
     reminderTitle = "మీ ఉచిత ట్రయల్ 2 రోజుల్లో ముగుస్తుంది",
-    reminderBody = "{date} తేదీన Pushya Premium కోసం Google Play {price} వసూలు చేస్తుంది. " +
+    reminderBody = "{date} తేదీన JeeveAstro Premium కోసం Google Play {price} వసూలు చేస్తుంది. " +
         "కొనసాగించకూడదనుకుంటే, అంతకు ముందే Google Playలో రద్దు చేయండి.",
 )
 
@@ -271,7 +271,7 @@ private val MR = PremiumStrings(
         "आजचे पंचांग आणि राशिभविष्य, कुंडली, PDF आणि कुंडली जुळणी मोफतच राहतील",
     ),
     active = "सक्रिय",
-    activeNote = "Pushya ला साथ दिल्याबद्दल धन्यवाद. नूतनीकरण कधीही Google Play मध्ये व्यवस्थापित करा.",
+    activeNote = "JeeveAstro ला साथ दिल्याबद्दल धन्यवाद. नूतनीकरण कधीही Google Play मध्ये व्यवस्थापित करा.",
     yearly = "वार्षिक",
     monthly = "मासिक",
     yearlyPlan = "वार्षिक प्लॅन",
@@ -306,7 +306,7 @@ private val MR = PremiumStrings(
     legalTrialYearly = "आज कोणतेही शुल्क लागणार नाही. मोफत ट्रायल संपल्यावर {date} रोजी तुमच्या Google Play खात्यातून {price} घेतले जातील, " +
         "त्यानंतर तुम्ही Google Play मध्ये रद्द करेपर्यंत सबस्क्रिप्शनचे दर वर्षी नूतनीकरण होत राहील.",
     privacyPolicy = "गोपनीयता धोरण",
-    welcome = "Pushya Premium मध्ये तुमचे स्वागत आहे.",
+    welcome = "JeeveAstro Premium मध्ये तुमचे स्वागत आहे.",
     pending = "पेमेंट Google Play च्या पुष्टीची वाट पाहत आहे.",
     notCompleted = "खरेदी पूर्ण झाली नाही.",
     offerChanged = "ही ऑफर बदलली आहे. नवीन अटी पाहून पुन्हा प्रयत्न करा.",
@@ -321,7 +321,7 @@ private val MR = PremiumStrings(
     reminderChannel = "मोफत ट्रायल स्मरणपत्रे",
     reminderChannelDescription = "मोफत ट्रायल संपण्याच्या दोन दिवस आधी एक स्मरणपत्र.",
     reminderTitle = "तुमची मोफत ट्रायल 2 दिवसांत संपेल",
-    reminderBody = "{date} रोजी Google Play, Pushya Premium साठी {price} आकारेल. " +
+    reminderBody = "{date} रोजी Google Play, JeeveAstro Premium साठी {price} आकारेल. " +
         "पुढे सुरू ठेवायचे नसल्यास त्यापूर्वी Google Play मध्ये रद्द करा.",
 )
 
@@ -335,7 +335,7 @@ private val TA = PremiumStrings(
         "இன்றைய பஞ்சாங்கம், ராசிபலன், ஜாதகம், PDF, ஜாதகப் பொருத்தம் இலவசமாகவே இருக்கும்",
     ),
     active = "செயலில் உள்ளது",
-    activeNote = "Pushya-வுக்கு ஆதரவளித்ததற்கு நன்றி. புதுப்பித்தலை எப்போது வேண்டுமானாலும் Google Play-இல் நிர்வகிக்கலாம்.",
+    activeNote = "JeeveAstro-வுக்கு ஆதரவளித்ததற்கு நன்றி. புதுப்பித்தலை எப்போது வேண்டுமானாலும் Google Play-இல் நிர்வகிக்கலாம்.",
     yearly = "ஆண்டு",
     monthly = "மாதம்",
     yearlyPlan = "ஆண்டுத் திட்டம்",
@@ -370,7 +370,7 @@ private val TA = PremiumStrings(
     legalTrialYearly = "இன்று எந்தக் கட்டணமும் இல்லை. இலவச சோதனைக் காலம் முடியும் {date} அன்று உங்கள் Google Play கணக்கிலிருந்து {price} வசூலிக்கப்படும்; " +
         "அதன் பிறகு Google Play-இல் நீங்கள் ரத்து செய்யும் வரை சந்தா ஒவ்வொரு ஆண்டும் புதுப்பிக்கப்படும்.",
     privacyPolicy = "தனியுரிமைக் கொள்கை",
-    welcome = "Pushya Premium-க்கு வரவேற்கிறோம்.",
+    welcome = "JeeveAstro Premium-க்கு வரவேற்கிறோம்.",
     pending = "பணம் செலுத்தல் Google Play உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது.",
     notCompleted = "வாங்குதல் முடிவடையவில்லை.",
     offerChanged = "இந்தச் சலுகை மாறியுள்ளது. புதிய விதிமுறைகளைப் பார்த்துவிட்டு மீண்டும் முயலுங்கள்.",
@@ -385,7 +385,7 @@ private val TA = PremiumStrings(
     reminderChannel = "இலவச சோதனை நினைவூட்டல்கள்",
     reminderChannelDescription = "இலவச சோதனைக் காலம் முடிவதற்கு இரண்டு நாட்களுக்கு முன் ஒரு நினைவூட்டல்.",
     reminderTitle = "உங்கள் இலவச சோதனைக் காலம் 2 நாட்களில் முடிகிறது",
-    reminderBody = "{date} அன்று Pushya Premium-க்காக Google Play {price} வசூலிக்கும். " +
+    reminderBody = "{date} அன்று JeeveAstro Premium-க்காக Google Play {price} வசூலிக்கும். " +
         "தொடர விரும்பவில்லை என்றால், அதற்கு முன் Google Play-இல் ரத்து செய்யுங்கள்.",
 )
 
@@ -399,7 +399,7 @@ private val GU = PremiumStrings(
         "આજનું પંચાંગ અને રાશિફળ, કુંડળી, PDF અને કુંડળી મેળાપ મફત જ રહેશે",
     ),
     active = "સક્રિય",
-    activeNote = "Pushya ને સાથ આપવા બદલ આભાર. રિન્યૂઅલ ગમે ત્યારે Google Play માં મેનેજ કરો.",
+    activeNote = "JeeveAstro ને સાથ આપવા બદલ આભાર. રિન્યૂઅલ ગમે ત્યારે Google Play માં મેનેજ કરો.",
     yearly = "વાર્ષિક",
     monthly = "માસિક",
     yearlyPlan = "વાર્ષિક પ્લાન",
@@ -434,7 +434,7 @@ private val GU = PremiumStrings(
     legalTrialYearly = "આજે કોઈ ચાર્જ નથી. મફત ટ્રાયલ પૂરી થાય ત્યારે {date} ના રોજ તમારા Google Play એકાઉન્ટમાંથી {price} લેવામાં આવશે, " +
         "પછી તમે Google Play માં રદ ન કરો ત્યાં સુધી સબ્સ્ક્રિપ્શન દર વર્ષે રિન્યૂ થતું રહેશે.",
     privacyPolicy = "ગોપનીયતા નીતિ",
-    welcome = "Pushya Premium માં તમારું સ્વાગત છે.",
+    welcome = "JeeveAstro Premium માં તમારું સ્વાગત છે.",
     pending = "ચુકવણી Google Play ની પુષ્ટિની રાહ જોઈ રહી છે.",
     notCompleted = "ખરીદી પૂર્ણ થઈ નથી.",
     offerChanged = "આ ઑફર બદલાઈ ગઈ છે. નવી શરતો જોઈને ફરી પ્રયાસ કરો.",
@@ -449,7 +449,7 @@ private val GU = PremiumStrings(
     reminderChannel = "મફત ટ્રાયલ રિમાઇન્ડર",
     reminderChannelDescription = "મફત ટ્રાયલ પૂરી થવાના બે દિવસ પહેલાં એક રિમાઇન્ડર.",
     reminderTitle = "તમારી મફત ટ્રાયલ 2 દિવસમાં પૂરી થશે",
-    reminderBody = "{date} ના રોજ Google Play, Pushya Premium માટે {price} લેશે. " +
+    reminderBody = "{date} ના રોજ Google Play, JeeveAstro Premium માટે {price} લેશે. " +
         "ચાલુ રાખવું ન હોય તો તે પહેલાં Google Play માં રદ કરો.",
 )
 
@@ -463,7 +463,7 @@ private val KN = PremiumStrings(
         "ಇಂದಿನ ಪಂಚಾಂಗ ಮತ್ತು ರಾಶಿಫಲ, ಕುಂಡಲಿ, PDF ಮತ್ತು ಜಾತಕ ಹೊಂದಾಣಿಕೆ ಉಚಿತವಾಗಿಯೇ ಇರುತ್ತವೆ",
     ),
     active = "ಸಕ್ರಿಯ",
-    activeNote = "Pushya ಗೆ ಬೆಂಬಲ ನೀಡಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು. ನವೀಕರಣವನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ Google Play ನಲ್ಲಿ ನಿರ್ವಹಿಸಿ.",
+    activeNote = "JeeveAstro ಗೆ ಬೆಂಬಲ ನೀಡಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು. ನವೀಕರಣವನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ Google Play ನಲ್ಲಿ ನಿರ್ವಹಿಸಿ.",
     yearly = "ವಾರ್ಷಿಕ",
     monthly = "ಮಾಸಿಕ",
     yearlyPlan = "ವಾರ್ಷಿಕ ಪ್ಲಾನ್",
@@ -498,7 +498,7 @@ private val KN = PremiumStrings(
     legalTrialYearly = "ಇಂದು ಯಾವುದೇ ಶುಲ್ಕವಿಲ್ಲ. ಉಚಿತ ಟ್ರಯಲ್ ಮುಗಿಯುವ {date} ದಿನಾಂಕದಂದು ನಿಮ್ಮ Google Play ಖಾತೆಯಿಂದ {price} ಪಡೆಯಲಾಗುತ್ತದೆ, " +
         "ನಂತರ ನೀವು Google Play ನಲ್ಲಿ ರದ್ದುಗೊಳಿಸುವವರೆಗೆ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಷನ್ ಪ್ರತಿ ವರ್ಷ ನವೀಕರಣಗೊಳ್ಳುತ್ತದೆ.",
     privacyPolicy = "ಗೌಪ್ಯತಾ ನೀತಿ",
-    welcome = "Pushya Premium ಗೆ ಸ್ವಾಗತ.",
+    welcome = "JeeveAstro Premium ಗೆ ಸ್ವಾಗತ.",
     pending = "ಪಾವತಿ Google Play ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ.",
     notCompleted = "ಖರೀದಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ.",
     offerChanged = "ಈ ಆಫರ್ ಬದಲಾಗಿದೆ. ಹೊಸ ನಿಯಮಗಳನ್ನು ನೋಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
@@ -513,7 +513,7 @@ private val KN = PremiumStrings(
     reminderChannel = "ಉಚಿತ ಟ್ರಯಲ್ ಜ್ಞಾಪನೆಗಳು",
     reminderChannelDescription = "ಉಚಿತ ಟ್ರಯಲ್ ಮುಗಿಯುವ ಎರಡು ದಿನ ಮೊದಲು ಒಂದು ಜ್ಞಾಪನೆ.",
     reminderTitle = "ನಿಮ್ಮ ಉಚಿತ ಟ್ರಯಲ್ 2 ದಿನಗಳಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ",
-    reminderBody = "{date} ದಿನಾಂಕದಂದು Pushya Premium ಗಾಗಿ Google Play {price} ಶುಲ್ಕ ವಿಧಿಸುತ್ತದೆ. " +
+    reminderBody = "{date} ದಿನಾಂಕದಂದು JeeveAstro Premium ಗಾಗಿ Google Play {price} ಶುಲ್ಕ ವಿಧಿಸುತ್ತದೆ. " +
         "ಮುಂದುವರಿಸಲು ಬಯಸದಿದ್ದರೆ, ಅದಕ್ಕೂ ಮೊದಲು Google Play ನಲ್ಲಿ ರದ್ದುಗೊಳಿಸಿ.",
 )
 
@@ -527,7 +527,7 @@ private val ML = PremiumStrings(
         "ഇന്നത്തെ പഞ്ചാംഗവും രാശിഫലവും, ജാതകം, PDF, ജാതക പൊരുത്തം എന്നിവ സൗജന്യമായി തുടരും",
     ),
     active = "സജീവം",
-    activeNote = "Pushya-യെ പിന്തുണച്ചതിന് നന്ദി. പുതുക്കൽ എപ്പോൾ വേണമെങ്കിലും Google Play-യിൽ നിയന്ത്രിക്കാം.",
+    activeNote = "JeeveAstro-യെ പിന്തുണച്ചതിന് നന്ദി. പുതുക്കൽ എപ്പോൾ വേണമെങ്കിലും Google Play-യിൽ നിയന്ത്രിക്കാം.",
     yearly = "വാർഷികം",
     monthly = "പ്രതിമാസം",
     yearlyPlan = "വാർഷിക പ്ലാൻ",
@@ -562,7 +562,7 @@ private val ML = PremiumStrings(
     legalTrialYearly = "ഇന്ന് പണമൊന്നും ഈടാക്കില്ല. സൗജന്യ ട്രയൽ അവസാനിക്കുന്ന {date} തീയതിയിൽ നിങ്ങളുടെ Google Play അക്കൗണ്ടിൽ നിന്ന് {price} ഈടാക്കും; " +
         "തുടർന്ന് Google Play-യിൽ നിങ്ങൾ റദ്ദാക്കുന്നതുവരെ സബ്‌സ്‌ക്രിപ്‌ഷൻ എല്ലാ വർഷവും പുതുക്കും.",
     privacyPolicy = "സ്വകാര്യതാ നയം",
-    welcome = "Pushya Premium-ലേക്ക് സ്വാഗതം.",
+    welcome = "JeeveAstro Premium-ലേക്ക് സ്വാഗതം.",
     pending = "പേയ്‌മെന്റ് Google Play സ്ഥിരീകരണത്തിനായി കാത്തിരിക്കുന്നു.",
     notCompleted = "വാങ്ങൽ പൂർത്തിയായില്ല.",
     offerChanged = "ഈ ഓഫർ മാറിയിട്ടുണ്ട്. പുതിയ നിബന്ധനകൾ കണ്ടശേഷം വീണ്ടും ശ്രമിക്കുക.",
@@ -577,7 +577,7 @@ private val ML = PremiumStrings(
     reminderChannel = "സൗജന്യ ട്രയൽ ഓർമ്മപ്പെടുത്തലുകൾ",
     reminderChannelDescription = "സൗജന്യ ട്രയൽ അവസാനിക്കുന്നതിന് രണ്ട് ദിവസം മുമ്പ് ഒരു ഓർമ്മപ്പെടുത്തൽ.",
     reminderTitle = "നിങ്ങളുടെ സൗജന്യ ട്രയൽ 2 ദിവസത്തിനുള്ളിൽ അവസാനിക്കും",
-    reminderBody = "{date} തീയതിയിൽ Pushya Premium-നായി Google Play {price} ഈടാക്കും. " +
+    reminderBody = "{date} തീയതിയിൽ JeeveAstro Premium-നായി Google Play {price} ഈടാക്കും. " +
         "തുടരാൻ താൽപ്പര്യമില്ലെങ്കിൽ, അതിന് മുമ്പ് Google Play-യിൽ റദ്ദാക്കുക.",
 )
 
@@ -591,7 +591,7 @@ private val PA = PremiumStrings(
         "ਅੱਜ ਦਾ ਪੰਚਾਂਗ ਅਤੇ ਰਾਸ਼ੀਫਲ, ਕੁੰਡਲੀ, PDF ਅਤੇ ਕੁੰਡਲੀ ਮਿਲਾਨ ਮੁਫ਼ਤ ਹੀ ਰਹਿਣਗੇ",
     ),
     active = "ਸਰਗਰਮ",
-    activeNote = "Pushya ਦਾ ਸਾਥ ਦੇਣ ਲਈ ਧੰਨਵਾਦ। ਨਵੀਨੀਕਰਨ ਕਦੇ ਵੀ Google Play ਵਿੱਚ ਪ੍ਰਬੰਧਿਤ ਕਰੋ।",
+    activeNote = "JeeveAstro ਦਾ ਸਾਥ ਦੇਣ ਲਈ ਧੰਨਵਾਦ। ਨਵੀਨੀਕਰਨ ਕਦੇ ਵੀ Google Play ਵਿੱਚ ਪ੍ਰਬੰਧਿਤ ਕਰੋ।",
     yearly = "ਸਾਲਾਨਾ",
     monthly = "ਮਾਸਿਕ",
     yearlyPlan = "ਸਾਲਾਨਾ ਪਲਾਨ",
@@ -626,7 +626,7 @@ private val PA = PremiumStrings(
     legalTrialYearly = "ਅੱਜ ਕੋਈ ਖਰਚਾ ਨਹੀਂ। ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ ਖਤਮ ਹੋਣ 'ਤੇ {date} ਨੂੰ ਤੁਹਾਡੇ Google Play ਖਾਤੇ ਤੋਂ {price} ਲਏ ਜਾਣਗੇ, " +
         "ਫਿਰ ਜਦੋਂ ਤੱਕ ਤੁਸੀਂ Google Play ਵਿੱਚ ਰੱਦ ਨਹੀਂ ਕਰਦੇ, ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਹਰ ਸਾਲ ਨਵਿਆਈ ਜਾਂਦੀ ਰਹੇਗੀ।",
     privacyPolicy = "ਪਰਦੇਦਾਰੀ ਨੀਤੀ",
-    welcome = "Pushya Premium ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।",
+    welcome = "JeeveAstro Premium ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ।",
     pending = "ਭੁਗਤਾਨ Google Play ਦੀ ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।",
     notCompleted = "ਖਰੀਦ ਪੂਰੀ ਨਹੀਂ ਹੋਈ।",
     offerChanged = "ਇਹ ਪੇਸ਼ਕਸ਼ ਬਦਲ ਗਈ ਹੈ। ਨਵੀਆਂ ਸ਼ਰਤਾਂ ਦੇਖ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
@@ -641,7 +641,7 @@ private val PA = PremiumStrings(
     reminderChannel = "ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ ਰਿਮਾਈਂਡਰ",
     reminderChannelDescription = "ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ ਖਤਮ ਹੋਣ ਤੋਂ ਦੋ ਦਿਨ ਪਹਿਲਾਂ ਇੱਕ ਰਿਮਾਈਂਡਰ।",
     reminderTitle = "ਤੁਹਾਡਾ ਮੁਫ਼ਤ ਟ੍ਰਾਇਲ 2 ਦਿਨਾਂ ਵਿੱਚ ਖਤਮ ਹੋਵੇਗਾ",
-    reminderBody = "{date} ਨੂੰ Google Play, Pushya Premium ਲਈ {price} ਲਵੇਗਾ। " +
+    reminderBody = "{date} ਨੂੰ Google Play, JeeveAstro Premium ਲਈ {price} ਲਵੇਗਾ। " +
         "ਜੇ ਤੁਸੀਂ ਜਾਰੀ ਨਹੀਂ ਰੱਖਣਾ ਚਾਹੁੰਦੇ, ਤਾਂ ਉਸ ਤੋਂ ਪਹਿਲਾਂ Google Play ਵਿੱਚ ਰੱਦ ਕਰੋ।",
 )
 
@@ -655,7 +655,7 @@ private val OR = PremiumStrings(
         "ଆଜିର ପାଞ୍ଜି ଓ ରାଶିଫଳ, କୁଣ୍ଡଳୀ, PDF ଓ କୁଣ୍ଡଳୀ ମେଳକ ମାଗଣାରେ ରହିବ",
     ),
     active = "ସକ୍ରିୟ",
-    activeNote = "Pushya କୁ ସମର୍ଥନ କରିଥିବାରୁ ଧନ୍ୟବାଦ। ନବୀକରଣ ଯେକୌଣସି ସମୟରେ Google Play ରେ ପରିଚାଳନା କରନ୍ତୁ।",
+    activeNote = "JeeveAstro କୁ ସମର୍ଥନ କରିଥିବାରୁ ଧନ୍ୟବାଦ। ନବୀକରଣ ଯେକୌଣସି ସମୟରେ Google Play ରେ ପରିଚାଳନା କରନ୍ତୁ।",
     yearly = "ବାର୍ଷିକ",
     monthly = "ମାସିକ",
     yearlyPlan = "ବାର୍ଷିକ ପ୍ଲାନ୍",
@@ -690,7 +690,7 @@ private val OR = PremiumStrings(
     legalTrialYearly = "ଆଜି କୌଣସି ଶୁଳ୍କ ନାହିଁ। ମାଗଣା ଟ୍ରାଏଲ୍ ଶେଷ ହେଲେ {date} ତାରିଖରେ ଆପଣଙ୍କ Google Play ଆକାଉଣ୍ଟରୁ {price} ନିଆଯିବ, " +
         "ତା’ପରେ ଆପଣ Google Play ରେ ବାତିଲ ନକରିବା ପର୍ଯ୍ୟନ୍ତ ସବସ୍କ୍ରିପସନ୍ ପ୍ରତି ବର୍ଷ ନବୀକରଣ ହେଉଥିବ।",
     privacyPolicy = "ଗୋପନୀୟତା ନୀତି",
-    welcome = "Pushya Premium କୁ ସ୍ୱାଗତ।",
+    welcome = "JeeveAstro Premium କୁ ସ୍ୱାଗତ।",
     pending = "ପେମେଣ୍ଟ Google Play ର ନିଶ୍ଚିତକରଣକୁ ଅପେକ୍ଷା କରୁଛି।",
     notCompleted = "କ୍ରୟ ସମ୍ପୂର୍ଣ୍ଣ ହେଲା ନାହିଁ।",
     offerChanged = "ଏହି ଅଫର୍ ବଦଳିଯାଇଛି। ନୂଆ ସର୍ତ୍ତାବଳୀ ଦେଖି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
@@ -705,7 +705,7 @@ private val OR = PremiumStrings(
     reminderChannel = "ମାଗଣା ଟ୍ରାଏଲ୍ ସ୍ମାରକ",
     reminderChannelDescription = "ମାଗଣା ଟ୍ରାଏଲ୍ ଶେଷ ହେବାର ଦୁଇ ଦିନ ପୂର୍ବରୁ ଏକ ସ୍ମାରକ।",
     reminderTitle = "ଆପଣଙ୍କ ମାଗଣା ଟ୍ରାଏଲ୍ 2 ଦିନରେ ଶେଷ ହେବ",
-    reminderBody = "{date} ତାରିଖରେ Google Play, Pushya Premium ପାଇଁ {price} ନେବ। " +
+    reminderBody = "{date} ତାରିଖରେ Google Play, JeeveAstro Premium ପାଇଁ {price} ନେବ। " +
         "ଜାରି ରଖିବାକୁ ନ ଚାହିଁଲେ, ତା’ପୂର୍ବରୁ Google Play ରେ ବାତିଲ କରନ୍ତୁ।",
 )
 

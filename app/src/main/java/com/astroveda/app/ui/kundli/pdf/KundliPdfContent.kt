@@ -31,7 +31,7 @@ import java.util.Locale
 /** Everything the Kundli PDF says, in one language, built from the chart alone. */
 object KundliPdfContent {
 
-    const val BRAND = "Pushya"
+    const val BRAND = "JeeveAstro"
 
     private val MANGAL_DOSHA_HOUSES = setOf(1, 2, 4, 7, 8, 12)
     private val DASHA_WEIGHTS = listOf(1.3f, 1.5f, 1.5f, 0.8f)

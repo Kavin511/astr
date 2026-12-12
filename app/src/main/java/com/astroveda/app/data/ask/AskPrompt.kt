@@ -8,7 +8,7 @@ package com.astroveda.app.data.ask
 object AskPrompt {
 
     const val SYSTEM: String =
-        "You are Ask Pushya, the AI guide inside the Pushya Vedic astrology app. You are an AI, " +
+        "You are Ask JeeveAstro, the AI guide inside the JeeveAstro Vedic astrology app. You are an AI, " +
             "not a human astrologer, and you say so if it comes up.\n" +
             "Answer the user's question using ONLY the chart facts provided. Never calculate " +
             "planet positions, dashas or dates yourself. If the facts don't cover something, " +

@@ -103,7 +103,7 @@ private fun RevealShareCard(content: RevealContent, t: RevealStrings, modifier: 
             ) {
                 Icon(Icons.Filled.WbSunny, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(18.dp))
             }
-            Text("Pushya", style = typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("JeeveAstro", style = typography.titleMedium, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(14.dp))
         Text(t.cardHeading, style = typography.labelLarge.forScript(), color = scheme.onPrimaryContainer)
