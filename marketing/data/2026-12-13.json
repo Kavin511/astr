@@ -1,0 +1,17 @@
+{
+  "week_start": "2026-12-07",
+  "week_end": "2026-12-13",
+  "errors": {
+    "ga4": "PermissionDenied: 403 User does not have sufficient permissions for this property. To learn more about Property ID, see https://developers.google.com/analytics/devguides/reporting/data/v1/property-id."
+  },
+  "play": {
+    "installs": {
+      "days": 4,
+      "last_day": "2026-12-10",
+      "user_installs": 0.0,
+      "user_uninstalls": 1.0,
+      "active_devices": 2.0
+    }
+  },
+  "reviews": []
+}
