@@ -54,6 +54,11 @@
   "site": null,
   "brand_color": "#B45309",
   "post_lang": "English for an Indian audience, with Hindi or Tamil astrology terms where natural",
+  "social": {"profiles": {
+    "bluesky": "https://bsky.app/profile/jeeveastroapp.bsky.social",
+    "pinterest": "https://www.pinterest.com/jeeveastroapp/",
+    "instagram": "https://www.instagram.com/jeeveastroapp/"
+  }},
   "audience": "people in India interested in astrology, kundli, daily horoscope, panchang and dasha",
   "release": {
     "version_file": "app/build.gradle.kts",
