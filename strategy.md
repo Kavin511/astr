@@ -1,13 +1,10 @@
-### Growth Strategy: The 'Search Visibility' Phase
+### Growth Strategy: 'Visibility Foundation' Phase
 
-**Audience:** Indians seeking daily spiritual guidance, marriage matching (Tamil/North Indian systems), and life-event planning.
+**Audience:** Indians seeking serious Vedic astrology, specifically for lifecycle planning (dasha, transits) and traditional matching (Porutham).
 
-**Positioning:** A data-driven, long-term Vedic life planner rather than a generic daily horoscope app. Focus on 'Predictive Life Timeline' and 'Decision Planning' as primary differentiators.
+**Positioning:** A premium, personalized 'Life Timeline' planner that moves beyond generic daily horoscopes.
 
 **Channel Bets:**
-1. **ASO (Search Query Optimization):** Targeted update of the store listing title and short description to include high-volume keywords: 'Kundli', 'Tamil Porutham', 'Panchang', and 'Vedic Astrology'.
-2. **Review Feedback Loop:** Proactive engagement with all reviews, regardless of sentiment, to signal a live, responsive product to the algorithm.
-
-**Expected Results:** 
-- Increased search visibility for generic terms within 30-60 days.
-- Improved store conversion rate via optimized messaging.
+1. **ASO (Core Visibility):** Update store metadata to move from brand-only to category-aligned discovery for keywords like 'Kundli', 'Panchang', and 'Tamil Porutham'.
+2. **Review Engagement:** Implement a 24-hour response loop to signal store activity and build trust, which improves conversion rates once traffic increases.
+3. **Content Cadence:** Use the daily social post to share one 'educational' piece of content (e.g., explaining a specific dasha or current transit) to build topical authority without needing a budget.
