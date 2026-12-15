@@ -58,7 +58,24 @@
     "bluesky": "https://bsky.app/profile/jeeveastroapp.bsky.social",
     "pinterest": "https://www.pinterest.com/jeeveastroapp/",
     "instagram": "https://www.instagram.com/jeeveastroapp/"
-  }},
+  },
+  "calendar": [
+    {"date": "01-01", "event": "New Year", "angle": "what people look for in a yearly horoscope and life timeline"},
+    {"date": "2027-01-15", "event": "Makar Sankranti / Pongal", "angle": "the Sun entering Makara (Capricorn) late on 14 Jan (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-02-20", "event": "Penumbral lunar eclipse", "angle": "faint, not visible to the naked eye in India; explain what a penumbral eclipse is"},
+    {"date": "2027-03-06", "event": "Maha Shivaratri", "angle": "checking the Panchang for the day (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-03-22", "event": "Holi (Holika Dahan on 21 Mar)", "angle": "Purnima and the Panchang for the festival (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-04-07", "event": "Ugadi / Gudi Padwa", "angle": "the lunar new year and new beginnings (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "04-14", "event": "Puthandu (Tamil New Year)", "angle": "the solar new year and the yearly outlook"},
+    {"date": "2027-05-09", "event": "Akshaya Tritiya", "angle": "why people pick muhurat for new starts (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-08-02", "event": "Solar eclipse (partial from parts of western India, afternoon)", "angle": "what the eclipse is; totality is outside India"},
+    {"date": "2027-08-17", "event": "Raksha Bandhan", "angle": "the Panchang for the day (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-08-24", "event": "Krishna Janmashtami", "angle": "Nakshatra and Tithi of the day (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-09-04", "event": "Ganesh Chaturthi", "angle": "muhurat for new beginnings (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-09-30", "event": "Sharad Navratri begins", "angle": "nine days and the daily Panchang (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-10-09", "event": "Dussehra (Vijaya Dashami)", "angle": "auspicious timings people check (date per common North Indian panchang; regional calendars can differ by a day)"},
+    {"date": "2027-10-29", "event": "Diwali", "angle": "Lakshmi Puja muhurat and the Panchang (date per common North Indian panchang; regional calendars can differ by a day)"}
+  ]},
   "audience": "people in India interested in astrology, kundli, daily horoscope, panchang and dasha",
   "release": {
     "version_file": "app/build.gradle.kts",
