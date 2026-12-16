@@ -7,12 +7,12 @@
     {
       "site": "pushya-astrology",
       "public": "site",
-      "cleanUrls": false
+      "cleanUrls": true
     },
     {
       "site": "jeeveastro",
       "public": "site",
-      "cleanUrls": false
+      "cleanUrls": true
     }
   ]
 }
