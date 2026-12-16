@@ -1,0 +1,125 @@
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 4,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-c1a310ea.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-4f0b6aeb.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-13fedc31.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-27ed2839.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 4,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-651cd371.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-7abc49fc.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-3e492205.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-ec715306.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 4,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-d30800d8.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-161b960b.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-aa03dd9f.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-b4be4706.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 5,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-65165305.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-b75c327c.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-fef968b0.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-053a975f.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-102db9f9.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 2,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-a46eb973.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-a7bdef36.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 5,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-3d257a4f.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-829c6bfe.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-397b2acf.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-bca27646.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-d90dcba5.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 3,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-91950291.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-d4e31613.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-9ac7769c.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 5,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-1f8db852.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-3d31bd18.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-f2a03b7b.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-6fe68c4e.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-c6982ccc.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 0,
+  "results": []
+}
+{
+  "captured": 2,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-697c31e2.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-13ed2221.yaml (review, then --apply)"
+  ]
+}
+{
+  "captured": 5,
+  "results": [
+    "proposed DISTINCT -> proposals/CU-04c8619d.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-cefbc45b.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-2f3b2ba6.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-993e19a4.yaml (review, then --apply)",
+    "proposed DISTINCT -> proposals/CU-0a9aa5da.yaml (review, then --apply)"
+  ]
+}

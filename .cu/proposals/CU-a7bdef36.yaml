@@ -1,0 +1,41 @@
+id: CU-a7bdef36
+labels:
+- constraint
+- rejected_alternative
+- domain_knowledge
+summary: Workday 422 errors mean the company is not on Workday, so tenant names are
+  wrong
+decision:
+  chosen: Treat a 422 from a Workday tenant as 'not on Workday', and remove that company
+    from wd_tenants.txt
+  reason: No site-name change fixes a company that runs its careers page on a different
+    ATS
+  alternatives:
+  - option: Guess alternative Workday site names for 422 companies
+    reason: The companies are not on Workday at all, so no site name would work
+  blast_radius:
+  - job-hunt Workday sweep
+  - wd_tenants.txt
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-14'
+detail: Many Workday tenant entries returned HTTP 422 because those companies use
+  other ATS platforms (Avature, SuccessFactors, SmartRecruiters, Eightfold, Oracle).
+  The fix was to remove them from wd_tenants.txt rather than try to correct site names.
+  HTTP 521 errors on wd1/wd5 were a separate, temporary Workday outage.
+tags:
+- job-hunt
+- workday
+- ats
+scope:
+- '**/wd_tenants.txt'
+- '**/wd_notes.txt'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: A company moves its careers site to Workday, or Workday tenant hosting
+  changes
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

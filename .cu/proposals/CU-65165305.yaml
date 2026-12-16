@@ -1,0 +1,46 @@
+id: CU-65165305
+labels:
+- constraint
+- design_rationale
+- rejected_alternative
+summary: Play Billing 8.3 has no purchase-history query, so one-time answers must
+  be non-consumable
+decision:
+  chosen: Sell ₹99 answers as non-consumable INAPP products tied to the Google account
+    and current profile
+  reason: Non-consumables survive reinstall because Play can re-report them through
+    queryPurchasesAsync, and no server exists yet to track consumed purchases
+  alternatives:
+  - option: Consumable INAPP per answer
+    reason: Lost on reinstall, since the app has no history query and no backend to
+      record consumption
+  - option: Lock each purchase to a fingerprint of the first birth chart
+    reason: Users who edit their birth details could not rebuy, so paid answers would
+      be stranded
+  blast_radius:
+  - billing
+  - PremiumStore entitlements
+  - paid answers
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-10'
+detail: BillingClient 8.3.0 exposes only queryPurchasesAsync (checked via the AAR),
+  so a consumed one-time purchase cannot be restored on reinstall without a backend.
+  Paid answers are therefore modelled as non-consumable INAPP products that follow
+  the current profile.
+tags:
+- billing
+- play-billing
+- entitlements
+scope:
+- app/src/main/java/com/astroveda/app/billing/**
+- app/src/main/java/com/astroveda/app/data/PremiumStore.kt
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: A backend exists to record consumption, or Billing Library adds a purchase-history
+  query
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

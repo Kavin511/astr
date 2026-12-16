@@ -1,0 +1,41 @@
+id: CU-0a9aa5da
+labels:
+- constraint
+- domain_knowledge
+summary: The 7-engineer team was a 15-day launch push, not a led team, and AI adoption
+  was low
+decision:
+  chosen: Describe the launch as a 15-day push that brought 7 engineers onto the codebase,
+    with context transfer and quality gates as the core work
+  reason: This is the accurate scope and the stronger pressure story; it avoids overstating
+    a long-term team lead role
+  alternatives:
+  - option: I led a 7-engineer team
+    reason: Overstated; the team was only involved for 15 days
+  - option: I led the team's AI-assisted engineering shift
+    reason: Adoption was uneven across the team, so it was dropped from the claim
+  blast_radius:
+  - master resume
+  - interview stories for pressure and launch
+  - Kredivo prep answers
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: 'Kavin corrected the framing: seven engineers joined for the last 15 days
+  before a fixed launch date, most new to the codebase, with low AI adoption. Context
+  transfer and quality gates were the real risk. Claiming a stable 7-person team or
+  leading AI adoption would overstate the role.'
+tags:
+- job-hunt
+- leadership
+- launch
+scope:
+- '**/hunt/references/master_resume.md'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Kavin reports a longer-running team or a larger AI adoption outcome
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,42 @@
+id: CU-91950291
+labels:
+- design_rationale
+- risk_acceptance
+summary: Vendor audited marketing skills at a pinned commit instead of running the
+  npx installer
+decision:
+  chosen: Copy the reviewed skill files at a pinned commit into .claude/skills/ and
+    commit them locally.
+  reason: A skill is instruction text the agent follows, so unreviewed upstream changes
+    act like prompt injection. Pinning keeps the audited content fixed until someone
+    re-audits.
+  alternatives:
+  - option: npx skills add coreyhaines31/marketingskills
+    reason: Runs a third-party installer on the Mac and pulls the latest upstream
+      content, which has not been reviewed.
+  blast_radius:
+  - marketing and ASO guidance for store listing work
+  - .claude/skills in the astr repo
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: The skills were copied file by file from commit 73573e9 after an audit, and
+  the npx installer was not run. The installer executes third-party npm code on the
+  machine, and the upstream repo changes almost daily, so a later re-run could change
+  agent instructions without review.
+tags:
+- security
+- skills
+- supply-chain
+- pinning
+scope:
+- .claude/skills/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: A newer upstream commit is audited, or the skills are replaced by a
+  first-party source.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

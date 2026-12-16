@@ -1,0 +1,49 @@
+id: CU-7abc49fc
+labels:
+- design_rationale
+- rejected_alternative
+summary: Separate Play reviewers by credentials only, never by detecting review
+decision:
+  chosen: Reviewer access uses a reusable test credential and the existing premium
+    grant; the app shows the same UI to everyone
+  reason: Play requires reviewers to get access to paywalled content, but it prohibits
+    app behaviour that depends on whether a reviewer is present
+  alternatives:
+  - option: Play subscription promo codes for reviewers
+    reason: Redemption still needs a valid payment method, and each code covers one
+      subscription
+  - option: Hidden entry point such as tapping the version number
+    reason: Undocumented access risks a policy rejection for hidden features
+  - option: Remote Config flag for reviewers
+    reason: Reviewer installation IDs are unknown in advance, and version-keyed flags
+      would reach real users
+  - option: Detecting the reviewer and showing different UI
+    reason: Cloaking, which Play treats as deceptive
+  blast_radius:
+  - Play Console App access instructions
+  - Premium grant list
+  - Sign-in screen
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-04'
+detail: Play treats behaving differently for reviewers as cloaking, so the app must
+  not detect reviewers. Reviewers get a reusable test phone number with a fixed code
+  that skips verification, and the grant goes to a dedicated account. Promo codes
+  were rejected because redemption still requires a payment method.
+tags:
+- play-policy
+- reviewer-access
+- premium-grant
+scope:
+- app/src/main/java/com/astroveda/app/data/PremiumStore.kt
+symbols:
+- PremiumStore.isPremium
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Play's App access rules change, or the reviewer account or test credential
+  is retired
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

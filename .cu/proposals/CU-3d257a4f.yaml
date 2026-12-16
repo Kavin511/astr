@@ -1,0 +1,41 @@
+id: CU-3d257a4f
+labels:
+- design_rationale
+- rejected_alternative
+- risk_acceptance
+summary: Vendor reviewed marketing skills at a pinned commit instead of running npx
+  installer
+decision:
+  chosen: Copy the eight audited marketing skill folders into .claude/skills at pinned
+    commit 73573e9, excluding evals, and commit them locally.
+  reason: Pinning removes silent upstream drift and avoids running an installer that
+    pulls its own dependencies. Re-auditing is required before any update.
+  alternatives:
+  - option: npx skills add coreyhaines31/marketingskills --skill ...
+    reason: Runs third-party installer code and tracks a moving upstream HEAD, so
+      later re-runs could pull unreviewed changes.
+  blast_radius:
+  - project agent behaviour for marketing and ASO tasks
+  - .claude/skills
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: The skills came from a repo that changes almost daily, and the npx installer
+  runs third-party code on the Mac. Copying the audited files at commit 73573e9 into
+  .claude/skills means no installer runs and upstream changes cannot alter agent behaviour
+  without a re-audit. The audit record lives in .claude/skills/MARKETING_SKILLS_SOURCE.md.
+tags:
+- skills
+- supply-chain
+- security
+scope:
+- .claude/skills/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The skills are re-audited at a newer upstream commit, or the marketing-skills
+  repo is no longer used.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,45 @@
+id: CU-d4e31613
+labels:
+- constraint
+- domain_knowledge
+summary: Marketing skill advice yields to India dark-pattern rules and no fabricated
+  social proof
+decision:
+  chosen: Ignore opt-out subscription defaults, fake urgency, and invented ratings
+    or user counts in all Pushya marketing copy and paywalls.
+  reason: India's dark-pattern rules and consumer trust. The app has no real ratings
+    or user counts yet, so any such number would be fabricated.
+  alternatives:
+  - option: Opt-out default for subscriptions, as the marketing-psychology skill suggests
+    reason: Pre-selected paid choices break India's dark-pattern rules.
+  - option: Countdowns and 'only N left' scarcity messages
+    reason: They must reflect genuine offers, and none exist for Pushya.
+  blast_radius:
+  - store listing and screenshot copy
+  - paywall and subscription opt-in UI
+  - referral and social proof copy
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: The marketing-psychology skill suggests opt-out defaults for subscriptions.
+  For Pushya, India's 2023 dark-pattern rules forbid pre-ticked or opt-out subscription
+  choices, so the local rule wins. Fake scarcity, countdowns, and made-up ratings
+  or user counts are also excluded, and real numbers are added only once they exist.
+tags:
+- compliance
+- india
+- dark-patterns
+- marketing
+- paywall
+scope:
+- store/**
+- .claude/skills/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Indian consumer-protection rules change, or the app gets real ratings
+  and install counts to show.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

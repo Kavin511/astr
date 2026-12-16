@@ -1,0 +1,45 @@
+id: CU-651cd371
+labels:
+- constraint
+- risk_acceptance
+summary: Phone sign-in stays reviewer-only in 1.1 because Firebase SMS needs Blaze
+decision:
+  chosen: Keep Firebase on Spark, demote sign-in to an optional Account row, and use
+    the fixed test number only for reviewers
+  reason: SMS OTP is Blaze-only, and the owner will not add a payment method. Sign-in
+    gives real users nothing yet because purchases and restores use the Google Play
+    account.
+  alternatives:
+  - option: Upgrade Firebase to Blaze so real users can receive SMS codes
+    reason: Requires a payment method, which the owner refuses
+  - option: Switch users to Google Sign-In now
+    reason: Adds scope without a user-facing benefit until a backend or sync exists;
+      planned for 1.2
+  blast_radius:
+  - Profile sign-in row
+  - Play App access instructions
+  - Firebase Auth configuration
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-04'
+detail: Firebase's docs list SMS verification codes as Blaze-only, and the owner will
+  not add billing info. Real users would get a broken-looking code step, so phone
+  sign-in is kept only for the Play reviewer's fixed test number, and the entry is
+  demoted to an optional Account row.
+tags:
+- firebase
+- auth
+- billing-plan
+- play-review
+scope:
+- app/src/main/java/com/astroveda/app/**/Auth*.kt
+- app/src/main/java/com/astroveda/app/**/Profile*.kt
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The Firebase project moves to Blaze, or a backend or sync feature needs
+  real user accounts
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

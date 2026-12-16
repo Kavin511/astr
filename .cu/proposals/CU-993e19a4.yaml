@@ -1,0 +1,36 @@
+id: CU-993e19a4
+labels:
+- domain_knowledge
+- constraint
+summary: Scale claim is 'thousands of retail businesses', not a transaction count
+decision:
+  chosen: Describe Zoho POS scale as 'thousands of retail businesses across multiple
+    countries trust and use daily'
+  reason: Kavin's stated product framing; avoids a transaction count he did not supply
+  alternatives:
+  - option: 50k+ transactions a day
+    reason: Earlier figure replaced at Kavin's request; not supported by his own data
+  blast_radius:
+  - master resume
+  - interview intro
+  - JioStar application descriptions (still stale)
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: Kavin asked to replace the 50k transactions/day figure with 'thousands of
+  retail businesses trusting and using daily'. The user stated this as the product's
+  public scale, so it becomes the scale line in resume and interview copy.
+tags:
+- job-hunt
+- resume
+- scale
+scope:
+- '**/hunt/references/master_resume.md'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Kavin supplies a verified transaction or business count
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

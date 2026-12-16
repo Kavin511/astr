@@ -1,0 +1,42 @@
+id: CU-04c8619d
+labels:
+- design_rationale
+- domain_knowledge
+summary: Kredivo-facing resume claims must be framed at senior scope, not vanity metrics
+decision:
+  chosen: Resume and interview copy leads with ownership, architecture and influence;
+    numbers only show scope (thousands of retail businesses, 7-engineer launch push,
+    teammate's dev time halved)
+  reason: Kavin is operating at senior/SDE-3 scope and the small metrics read as junior
+    and undersell him to a VP-level interviewer
+  alternatives:
+  - option: Lead with crash %, slow-start %, Play rating and CI % metrics
+    reason: Read as vanity metrics that undersell seniority; moved to a 'use only
+      if a JD asks' list
+  blast_radius:
+  - master resume
+  - tailored resumes
+  - interview answers
+  - job hunt applications
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: Kavin rejected small metrics (crash %, rating, CI %) as underselling him and
+  asked for SDE-3 framing with scope-level numbers only. Interview and resume copy
+  should lead with ownership, architecture and influence, and use numbers only to
+  show scope.
+tags:
+- job-hunt
+- resume
+- framing
+scope:
+- ~/resumes/**
+- '**/hunt/references/master_resume.md'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Kavin explicitly asks for a specific metric for a specific JD
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

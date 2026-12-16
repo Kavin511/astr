@@ -1,0 +1,44 @@
+id: CU-c1a310ea
+labels:
+- constraint
+- design_rationale
+summary: Reviewer unlock uses a Remote Config UID allow-list, kept permanently, not
+  removed after approval
+decision:
+  chosen: Keep premium_grant_uids (reviewer UID allow-list) permanently; rotate the
+    test phone code if it leaks
+  reason: Every app update is re-reviewed using the stored sign-in details, so the
+    reviewer account must keep working indefinitely
+  alternatives:
+  - option: Clear premium_grant_uids after Play approval
+    reason: Breaks Premium access for reviewers on every future review
+  blast_radius:
+  - Premium entitlement gating
+  - Play review sign-in details
+  - Remote Config premium_grant_uids
+anchor:
+  repo: astr
+  symbol: com.astroveda.app.data.PremiumStore
+revised: '2026-11-03'
+detail: Play re-reviews every update against the sign-in details, so the reviewer
+  test account must keep Premium access indefinitely. Clearing premium_grant_uids
+  after approval would break future review. If the test code leaks, rotate the Firebase
+  test-number code and Play sign-in details instead of removing the grant.
+tags:
+- play-review
+- remote-config
+- premium
+scope:
+- app/src/main/java/com/astroveda/app/data/PremiumStore.kt
+- app/src/main/java/com/astroveda/app/data/FirebaseServices.kt
+symbols:
+- com.astroveda.app.data.PremiumStore
+- com.astroveda.app.data.PremiumGating
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Play stops requiring reviewer sign-in access, or the reviewer account
+  is replaced
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

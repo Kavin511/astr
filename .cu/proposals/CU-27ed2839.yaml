@@ -1,0 +1,48 @@
+id: CU-27ed2839
+labels:
+- constraint
+- design_rationale
+summary: Remote Config and analytics start only after consent; analytics has its own
+  opt-out
+decision:
+  chosen: Defer Remote Config start until consent; add an analytics on/off setting
+    that defaults to the hasConsented value
+  reason: Data safety and the privacy policy must match real data flows, and users
+    must be able to opt out of analytics
+  alternatives:
+  - option: Keep the always-on Remote Config fetch and state no personal data is sent
+    reason: The audit found Remote Config sends installation ID and country, so the
+      policy was wrong
+  blast_radius:
+  - FirebaseServices.init
+  - ConsentStore
+  - SettingsScreen
+  - Play Data safety form
+  - PRIVACY.md
+anchor:
+  repo: astr
+  symbol: com.astroveda.app.data.ConsentStore
+revised: '2026-11-03'
+detail: Play Data safety and the privacy policy declare analytics as optional. Remote
+  Config is deferred until consent so no data is sent before it. A separate analytics
+  switch in Settings defaults to the consent value so existing users stay opted in.
+tags:
+- privacy
+- consent
+- play-policy
+- firebase
+scope:
+- app/src/main/java/com/astroveda/app/data/ConsentStore.kt
+- app/src/main/java/com/astroveda/app/data/FirebaseServices.kt
+- PRIVACY.md
+symbols:
+- com.astroveda.app.data.ConsentStore
+- com.astroveda.app.data.FirebaseServices
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Remote Config or analytics collection changes, or the privacy policy
+  is revised
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

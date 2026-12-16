@@ -1,0 +1,41 @@
+id: CU-053a975f
+labels:
+- design_rationale
+- rejected_alternative
+summary: Paid questions use a separate enum because interpret() matches ids by prefix
+decision:
+  chosen: Model paid questions as a separate Question enum with its own interpreter
+    and access check
+  reason: Adding questions to ReadingTopic would trip the size check and route them
+    silently to the wrong reading via prefix matching
+  alternatives:
+  - option: Add the questions to the ReadingTopic enum
+    reason: Prefix dispatch in interpret() returns the wrong reading and the topic-size
+      check fails
+  blast_radius:
+  - VedicInterpreter.interpret
+  - ReadingAccess.freeSectionCount
+  - ReportDetailScreen view model
+anchor:
+  repo: astr
+  symbol: com.astroveda.core.VedicInterpreter.interpret
+revised: '2026-11-10'
+detail: VedicInterpreter.interpret dispatches with key.startsWith(...), so 'marriage_when'
+  silently returns the Marriage reading. Questions must therefore be a separate enum
+  from ReadingTopic and never reach interpret(), with a test that enforces this.
+tags:
+- readings
+- dispatch
+- gotcha
+scope:
+- astrocore/src/main/kotlin/com/astroveda/core/VedicInterpreter.kt
+- app/src/main/java/com/astroveda/app/data/ReadingTopics.kt
+symbols:
+- com.astroveda.core.VedicInterpreter.interpret
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: interpret() dispatches on exact ids instead of startsWith
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

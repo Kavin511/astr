@@ -1,0 +1,39 @@
+id: CU-bca27646
+labels:
+- constraint
+- design_rationale
+summary: No fake social proof in store assets; ratings and user counts appear only
+  once real
+decision:
+  chosen: Store screenshots and copy carry no invented ratings, install counts or
+    scarcity claims; social proof is added only from real data.
+  reason: Fabricated social proof is deceptive advertising and conflicts with the
+    dark-pattern constraint, and it would damage trust once discovered.
+  alternatives:
+  - option: Show placeholder or illustrative user counts to lift conversion
+    reason: Deceptive, and conflicts with the dark-pattern constraint.
+  blast_radius:
+  - store screenshot captions
+  - store/listing*.md
+  - store/concept-board-v1.png
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: The screenshot and icon redesign explicitly excludes made-up ratings, user
+  counts and urgency. Real numbers are added to listings only after they exist, which
+  keeps the listing consistent with the dark-pattern and honest-marketing constraints.
+tags:
+- store-listing
+- honesty
+- marketing
+scope:
+- store/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Real ratings or install counts exist and are verified from Play Console
+  data.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

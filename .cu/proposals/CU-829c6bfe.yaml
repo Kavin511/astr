@@ -1,0 +1,40 @@
+id: CU-829c6bfe
+labels:
+- constraint
+- domain_knowledge
+summary: Indian dark-pattern rules override marketing-skill advice on pre-ticked subscriptions
+decision:
+  chosen: Subscription and paywall choices in Pushya must be opt-in, not pre-ticked,
+    regardless of skill advice.
+  reason: India's 2023 dark-pattern guidelines treat pre-selected consent and subscription
+    options as deceptive, so following the default-effect advice would create legal
+    exposure.
+  alternatives:
+  - option: Apply the skill's opt-out default for subscriptions
+    reason: Conflicts with India's dark-pattern rules on pre-ticked choices.
+  blast_radius:
+  - paywall and subscription UI
+  - Play listing and marketing copy
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: The marketing-skills guidance says opt-out beats opt-in for subscriptions.
+  India's dark-pattern rules prohibit pre-selected choices, so the project rules take
+  priority and subscription choices must be opt-in.
+tags:
+- compliance
+- india
+- dark-patterns
+- paywall
+scope:
+- .claude/skills/paywalls/**
+- .claude/skills/MARKETING_SKILLS_SOURCE.md
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Indian dark-pattern rules change, or a counsel review says pre-selected
+  subscription options are allowed.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

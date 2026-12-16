@@ -1,0 +1,40 @@
+id: CU-cefbc45b
+labels:
+- design_rationale
+- constraint
+summary: Use 'technical lead and owner' instead of DRI; keep official title unchanged
+decision:
+  chosen: Describe the role as 'Android technical lead and owner' in summary and bullets;
+    keep the official title 'Member Technical Staff' in the job heading
+  reason: Clear outside Zoho and accurate; avoids a title mismatch that a background
+    check could flag
+  alternatives:
+  - option: DRI
+    reason: Internal Zoho jargon that reads as a process role
+  - option: Lead / Staff engineer title in the heading
+    reason: Would not match the official title and could be flagged in a background
+      check
+  blast_radius:
+  - master resume
+  - tailored resumes
+  - interview intro
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: DRI is an internal Zoho process term that outside interviewers may not recognise.
+  The official title stays Member Technical Staff, so seniority is carried by the
+  role description rather than a title claim that could fail a background check.
+tags:
+- job-hunt
+- resume
+- titles
+scope:
+- '**/hunt/references/master_resume.md'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Kavin's official title changes or Zoho formally confirms a lead title
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

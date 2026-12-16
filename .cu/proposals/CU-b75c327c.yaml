@@ -1,0 +1,42 @@
+id: CU-b75c327c
+labels:
+- constraint
+- risk_acceptance
+- design_rationale
+summary: Unknown birth time must be persisted and paid answers withheld, not silently
+  set to noon
+decision:
+  chosen: Persist a timeKnown flag, hide time-dependent values, and sell no answers
+    without a known birth time
+  reason: Answers built on the lagna or house lords would be presented as exact when
+    based on a made-up 12:00 chart
+  alternatives:
+  - option: Keep the silent noon default and show all values
+    reason: Paid answers would rest on an invented lagna and could mislead buyers
+  blast_radius:
+  - BirthEntry
+  - BirthInput
+  - paid answers
+  - birth details page
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-10'
+detail: BirthEntry sets LocalTime.NOON when timeUnknown is checked, and the flag is
+  never saved (BirthInput has no field and seedFrom resets it). Lagna, dasha balance
+  and house-lord answers depend on the exact time, so selling them to these users
+  would charge for a guessed chart.
+tags:
+- birth-data
+- chart-accuracy
+- paid-answers
+scope:
+- app/src/main/java/com/astroveda/app/ui/birth/BirthEntry.kt
+- astrocore/src/main/kotlin/com/astroveda/core/Model.kt
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: BirthInput stores timeKnown and the time-dependent answers check it
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

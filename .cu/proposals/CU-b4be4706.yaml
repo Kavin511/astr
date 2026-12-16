@@ -1,0 +1,37 @@
+id: CU-b4be4706
+labels:
+- design_rationale
+- constraint
+summary: Birth-time and nakshatra gates must use tolerance on angles, not exact-match
+  rates
+decision:
+  chosen: Gate any cross-engine parity on per-body longitude delta in arcseconds,
+    dasha date delta, and end-time delta, not on exact sign equality
+  reason: Moon error of ~1 arcminute shifts nakshatra assignment for ~0.1% of charts
+    and dasha dates by ~9 days, so exact-match gates cannot pass legitimately
+  alternatives:
+  - option: Require 100% exact match of signs and nakshatras across engines
+    reason: Unachievable with differing ephemeris implementations near boundaries
+  blast_radius:
+  - astrocore Ephemeris adapters
+  - future parity harness
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-06'
+detail: With roughly 1 arcminute ephemeris error, a sign or nakshatra can flip near
+  a boundary, so a 100% exact-match gate is unrealistic. Gates should be per-body
+  angular deltas plus boundary-proximity checks.
+tags:
+- ephemeris
+- parity
+- astrology-engine
+scope:
+- astrocore/src/main/kotlin/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: A single ephemeris implementation is shared between app and web
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

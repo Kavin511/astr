@@ -1,0 +1,42 @@
+id: CU-13fedc31
+labels:
+- constraint
+- design_rationale
+summary: Account deletion must re-authenticate with OTP when Firebase demands recent
+  login
+decision:
+  chosen: On ReauthRequired, prompt for a fresh phone OTP via FirebaseUser.reauthenticate
+    and then retry delete
+  reason: Firebase enforces recent-login for deletion; a generic failure breaks Play's
+    account-deletion requirement for older sessions
+  alternatives:
+  - option: Show a generic deletion error
+    reason: Leaves users unable to delete accounts signed in more than about 5 minutes
+      ago
+  blast_radius:
+  - Profile delete account flow
+  - AuthManager.reauthenticateWithOtp
+anchor:
+  repo: astr
+  symbol: com.astroveda.app.data.AuthManager
+revised: '2026-11-03'
+detail: Firebase rejects user deletion when the last sign-in is stale (FirebaseAuthRecentLoginRequiredException).
+  The app now re-verifies with an OTP through reauthenticate and retries, instead
+  of failing with a generic error. Play reviewers check account deletion.
+tags:
+- firebase-auth
+- account-deletion
+- play-policy
+scope:
+- app/src/main/java/com/astroveda/app/data/AuthManager.kt
+- app/src/main/java/com/astroveda/app/ui/profile/ProfileScreen.kt
+symbols:
+- com.astroveda.app.data.AuthManager
+- com.astroveda.app.data.ReauthRequired
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Firebase changes its recent-login policy for user deletion
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

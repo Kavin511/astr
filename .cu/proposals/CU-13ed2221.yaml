@@ -1,0 +1,33 @@
+id: CU-13ed2221
+labels:
+- open_question
+- constraint
+summary: Sync has no automatic coordinator election when fully offline; promotion
+  is manual
+decision:
+  chosen: Treat automatic coordinator election during total outage (no cloud, primary
+    down) as unsolved and in progress
+  reason: Election and step-down logic was scoped as the next milestone after the
+    launch-critical sync path. Unconfirmed orders are still shown as unconfirmed and
+    resent once a coordinator returns.
+  alternatives: []
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: When the internet is down and the primary device fails, there is no cloud
+  fallback and the other devices cannot elect a new primary automatically. A new coordinator
+  has to be promoted by a person. The owner described this as a known gap in progress,
+  not a solved case.
+tags:
+- offline-sync
+- election
+- known-gap
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Automatic election during full offline operation is implemented and
+  tested
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

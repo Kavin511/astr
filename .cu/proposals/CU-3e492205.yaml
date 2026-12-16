@@ -1,0 +1,36 @@
+id: CU-3e492205
+labels:
+- constraint
+- domain_knowledge
+summary: Premium purchases do not depend on app sign-in; Play account owns them
+decision:
+  chosen: Keep subscribe and restore independent of app authentication
+  reason: Play Billing ties entitlements to the Google account, so adding an app login
+    gate would only add friction and an SMS dependency
+  alternatives: []
+  blast_radius:
+  - PremiumStore.subscribe
+  - Premium paywall flow
+  - Restore purchases
+anchor:
+  repo: astr
+  symbol: PremiumStore.subscribe
+revised: '2026-11-04'
+detail: PremiumStore.subscribe never touches AuthManager, and restores are tied to
+  the Google account on the device. Sign-in is therefore not a prerequisite for buying,
+  restoring, or cross-device premium.
+tags:
+- billing
+- play-billing
+- auth-independence
+scope:
+- app/src/main/java/com/astroveda/app/data/PremiumStore.kt
+symbols:
+- PremiumStore.subscribe
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: A server-side entitlement model replaces Play-account-based premium
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

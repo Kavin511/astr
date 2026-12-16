@@ -1,0 +1,42 @@
+id: CU-fef968b0
+labels:
+- constraint
+- assumption
+summary: Billing acknowledgement and premium gating are SUBS-only; INAPP needs its
+  own path
+decision:
+  chosen: Generalise billing by product type and acknowledge every purchased answer_*
+    product in refresh()
+  reason: Unacknowledged purchases are refunded by Play after 3 days, so each INAPP
+    purchase must be acknowledged whenever it is reported
+  alternatives:
+  - option: Reuse the subscription path unchanged
+    reason: It filters on the subscription product ID and would skip acknowledging
+      late-completing INAPP purchases
+  blast_radius:
+  - PremiumStore.refresh
+  - PremiumGating
+  - PremiumBillingSession
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-10'
+detail: PremiumGating.isPremium and needsAcknowledgement filter on PRODUCT_ID, and
+  the billing session's query, launch and offer mapping are SUBS-only. A one-time
+  UPI purchase that completes later would be picked up by refresh() but never acknowledged,
+  so Google refunds it after 3 days.
+tags:
+- billing
+- play-billing
+- acknowledgement
+scope:
+- app/src/main/java/com/astroveda/app/data/PremiumStore.kt
+- app/src/main/java/com/astroveda/app/billing/PremiumBillingSession.kt
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Billing is generalised by product type and a test covers late-completing
+  INAPP purchases
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,37 @@
+id: CU-697c31e2
+labels:
+- design_rationale
+- rejected_alternative
+summary: 'Offline multi-device sync: one primary device orders every change; server-driven
+  events deferred'
+decision:
+  chosen: Ship static, primary-ordered offline sync first; keep server-driven events
+    as a parallel, later-phase track
+  reason: Offline reliability and ticket-number integrity were required for the committed
+    launch date. A server-driven design depends on the server exactly when restaurants
+    lose internet.
+  alternatives:
+  - option: Fully server-driven events and dynamic app behaviour in the first release
+    reason: Would delay shipping the market-critical feature and depends on connectivity
+      that is absent during outages
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: Restaurant registers sync orders, KOTs and bills over the local network. A
+  single primary assigns sequence and ticket numbers so they never collide, and other
+  devices send changes to it and apply what it broadcasts. Server-driven events were
+  deliberately deferred to a later phase so offline sync could ship on the committed
+  date, and a parallel track keeps the dynamic model alive.
+tags:
+- offline-sync
+- mqtt
+- restaurant-pos
+- design-decision
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Server-driven event handling ships, or the primary-election design changes
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

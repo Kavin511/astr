@@ -1,0 +1,43 @@
+id: CU-161b960b
+labels:
+- constraint
+- open_question
+summary: Pushya app already carries an AGPL source obligation independent of any web
+  launch
+decision:
+  chosen: Treat AGPL source disclosure for the Android app (1.0/1.1) as an open decision
+    D-W0, separate from the web work
+  reason: The licence obligation attaches to distributed app code (APK), so web plans
+    cannot be used to defer it; the placeholder link is a live compliance gap
+  alternatives:
+  - option: Treat AGPL as a web-only blocker
+    reason: 'Wrong: the app is already distributed under the same licence terms'
+  blast_radius:
+  - LICENSE
+  - THIRD_PARTY_LICENSES.md
+  - ProfileScreen open-source line
+  - Play listing
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-06'
+detail: The root LICENSE is AGPL-3.0 and the profile screen says 'Open source — AGPL-3.0',
+  but the repo is private and THIRD_PARTY_LICENSES.md still has a placeholder source
+  URL. Swiss Ephemeris also brings AGPL, so the question predates the web plan.
+tags:
+- licensing
+- agpl
+- swiss-ephemeris
+- compliance
+scope:
+- LICENSE
+- THIRD_PARTY_LICENSES.md
+- app/src/main/java/com/astroveda/app/**/ProfileScreen.kt
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The repo is made public with a source link, or Swiss Ephemeris is replaced
+  or licensed commercially
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,34 @@
+id: CU-f2a03b7b
+labels:
+- constraint
+- domain_knowledge
+summary: Play Console offers Bengali only as bn-BD, so the Bangla listing goes under
+  bn-BD
+decision:
+  chosen: Use bn-BD for the Bangla store listing
+  reason: It is the only Bengali locale Play Console exposes for listings
+  alternatives:
+  - option: bn-IN for the Bangla listing
+    reason: Not offered by Play Console for listings
+  blast_radius:
+  - store/listing-bn.md
+  - Play Console localisation
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-20'
+detail: When adding a store listing language in Play Console, only bn-BD appears for
+  Bengali, not bn-IN. The Bangla listing is therefore created under bn-BD. Changing
+  the locale later means a new listing language.
+tags:
+- play-console
+- localisation
+scope:
+- store/listing-bn.md
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Play Console starts offering bn-IN for listings
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

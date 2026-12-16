@@ -1,0 +1,42 @@
+id: CU-102db9f9
+labels:
+- constraint
+- design_rationale
+summary: Existing timing points ~15–17 years out, so paid 'when' answers need new
+  near-term windows
+decision:
+  chosen: Build a NearTermWindows search for paid timing answers, gated by a relevance
+    test on 2,000 charts
+  reason: Reusing the existing timing would answer 'when will I marry?' with a date
+    in the 2040s, which buyers would reject
+  alternatives:
+  - option: Reuse timingFor and peakWindow
+    reason: Their windows start a median 15–17 years away, which fails the relevance
+      requirement
+  blast_radius:
+  - VedicInterpreter timing
+  - paid timing answers
+anchor:
+  repo: astr
+  symbol: com.astroveda.core.VedicInterpreter.timingFor
+revised: '2026-11-10'
+detail: VedicInterpreter.timingFor returns the current maha (end year only) or the
+  next maha, which a simulation placed a median of about 17 years out, and its antardasha
+  branch almost never runs. Paid timing answers therefore need new 3–7 year window
+  logic rather than reusing peakWindow.
+tags:
+- timing
+- dasha
+- paid-answers
+scope:
+- astrocore/src/main/kotlin/com/astroveda/core/VedicInterpreter.kt
+symbols:
+- com.astroveda.core.VedicInterpreter.timingFor
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Near-term antardasha windows are implemented and the relevance test
+  passes
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

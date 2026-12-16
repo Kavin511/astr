@@ -1,0 +1,34 @@
+id: CU-aa03dd9f
+labels:
+- constraint
+- domain_knowledge
+summary: Play internal-track build keeps Play's signing; sideloaded upload-key builds
+  block Play installs
+decision:
+  chosen: Uninstall sideloaded Pushya before installing the Play internal-track build
+    on test devices
+  reason: Signature mismatch makes Play refuse the install over a sideloaded copy
+  alternatives: []
+  blast_radius:
+  - Play internal testing installs
+  - device test process
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-06'
+detail: Sideloaded builds are signed with the upload key while Play re-signs with
+  its own app-signing key, so Play cannot install over a sideloaded copy. Testers
+  must uninstall any sideloaded Pushya first.
+tags:
+- play-console
+- signing
+- testing
+scope:
+- app/build.gradle*
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Play app-signing key rotation or a change in how upload keys are used
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

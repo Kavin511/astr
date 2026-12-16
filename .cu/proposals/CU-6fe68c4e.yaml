@@ -1,0 +1,38 @@
+id: CU-6fe68c4e
+labels:
+- design_rationale
+- constraint
+summary: Store listings show no fabricated ratings or user counts, only real figures
+decision:
+  chosen: Do not show ratings, user counts or testimonials in listings until they
+    are real
+  reason: Fabricated social proof is deceptive and risks store policy and user trust;
+    the app has no real figures yet
+  alternatives:
+  - option: Placeholder or estimated user counts for credibility
+    reason: Deceptive and against the no-fake-data rule
+  blast_radius:
+  - store listing copy
+  - screenshot captions
+  - concept board
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-20'
+detail: The app has no ratings or install numbers yet, so the listing and concept
+  board avoid made-up social proof such as star ratings or user totals. Real numbers
+  are added only once Play data exists. This applies to all languages and to screenshot
+  captions.
+tags:
+- store-listing
+- policy
+- marketing
+scope:
+- store/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The app has enough real ratings or installs to quote truthfully
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

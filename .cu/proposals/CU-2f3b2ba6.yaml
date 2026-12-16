@@ -1,0 +1,40 @@
+id: CU-2f3b2ba6
+labels:
+- domain_knowledge
+- open_question
+summary: Experience is counted from GoFrugal June 2021, so the master uses 5+ years,
+  not 4+
+decision:
+  chosen: Use '5+ years building production apps' in the master resume and interview
+    intro
+  reason: Counts from the June 2021 GoFrugal start, which Kavin confirmed; the 2020
+    claim has no supporting dated app yet
+  alternatives:
+  - option: Keep 4+ years from the hunt skill
+    reason: Outdated rule that undercounts the experience
+  blast_radius:
+  - master resume
+  - hunt skill tailoring rule
+  - interview intro
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-25'
+detail: Kavin's full-time GoFrugal start is June 2021 (internship) and full-time June
+  2022, which gives about 5 years 5 months. The hunt skill's 'keep 4+ years' rule
+  is overridden by this figure. Kavin has also claimed production apps since 2020,
+  but this is unverified and was not put on the resume.
+tags:
+- job-hunt
+- experience
+scope:
+- '**/hunt/references/master_resume.md'
+- '**/hunt/SKILL.md'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The 2020 production app is verified (then 'six years building Android
+  apps' may apply) or official GoFrugal titles are confirmed differently
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

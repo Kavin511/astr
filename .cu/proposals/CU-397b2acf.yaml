@@ -1,0 +1,40 @@
+id: CU-397b2acf
+labels:
+- rejected_alternative
+- domain_knowledge
+summary: Do not rename the Play title to add a keyword; zero-install apps are not
+  ranked on text
+decision:
+  chosen: Keep the current title. Prioritise external installs, first ratings and
+    listing quality over another rename.
+  reason: Play visibility for a zero-install app depends on install and rating signals,
+    not title keywords. A rename costs a store review and changes almost nothing.
+  alternatives:
+  - option: Add 'Astro' to the Play title as a second rename
+    reason: Costs another listing review and does not address the zero-install ranking
+      gate.
+  blast_radius:
+  - Play listing title
+  - store/listing*.md
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: The live listing was invisible even for exact-match long-tail queries. Play
+  ranks new apps on installs, ratings and install velocity, so a second title change
+  would cost another review without changing visibility. The plan therefore prioritises
+  outside installs and first reviews over renaming.
+tags:
+- play-store
+- aso
+- visibility
+scope:
+- store/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Pushya has a meaningful install and rating base, or Play changes how
+  new apps are ranked.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

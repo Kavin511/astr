@@ -1,0 +1,37 @@
+id: CU-a46eb973
+labels:
+- constraint
+- domain_knowledge
+summary: LinkedIn guest jobs API returns 10 results per page, so paging must step
+  by 10
+decision:
+  chosen: Page the LinkedIn guest jobs API in steps of 10 (li_pages.py)
+  reason: The endpoint returns 10 results per page, so a step of 25 drops results
+    without any error
+  alternatives:
+  - option: Keep paging in steps of 25
+    reason: Skips 15 of every 25 results, so the sweep misses roles
+  blast_radius:
+  - job-hunt LinkedIn sweep scripts
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-14'
+detail: Earlier hunt runs paged the guest API in steps of 25, which silently skipped
+  15 of every 25 results. The fixed pager (li_pages.py) steps by 10, and a full re-sweep
+  after the fix was reported to find nothing extra for the window.
+tags:
+- job-hunt
+- linkedin
+- scraping
+- pagination
+scope:
+- '**/li_pages.py'
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: LinkedIn changes the guest API page size or stops serving the guest
+  endpoint
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,40 @@
+id: CU-ec715306
+labels:
+- domain_knowledge
+- open_question
+summary: Existing Indic translations have machine-translation errors; new text needs
+  a glossary
+decision:
+  chosen: Translate new strings against a Jyotish glossary and mark them as pending
+    native review
+  reason: The shipped machine translations are wrong in ways native readers notice,
+    and the team has no native reviewer in-house
+  alternatives:
+  - option: Ship machine translations unreviewed
+    reason: Produces visibly wrong astrology wording in 10 of 11 languages
+  blast_radius:
+  - Phrase packs in all 11 languages
+  - Localization parity tests
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-04'
+detail: Discovery found wrong renderings in the shipped translations, such as Tamil
+  'lift' rendered as 'sleep' and Hindi using the compound-interest term for 'compounds'.
+  New strings must follow a Jyotish glossary and are treated as drafts until native
+  speakers review them.
+tags:
+- localization
+- translation-quality
+- jyotish-terms
+scope:
+- app/src/main/res/values*/strings*.xml
+- astrocore/src/main/kotlin/com/astroveda/core/Phrases.kt
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Native-speaker review of Hindi, Tamil, Telugu, Bengali and Marathi is
+  complete
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

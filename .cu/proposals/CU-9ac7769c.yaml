@@ -1,0 +1,47 @@
+id: CU-9ac7769c
+labels:
+- design_rationale
+- constraint
+- rejected_alternative
+summary: Pick the store icon by reasoning because Play experiments need traffic Pushya
+  lacks
+decision:
+  chosen: Use icon C (indigo with a gold kundli diamond) on reasoning alone, and defer
+    Play listing experiments until traffic exists.
+  reason: Differentiation in a category dominated by orange and yellow icons, plus
+    instant recognition as a kundli. Experiments cannot finish at near-zero traffic.
+  alternatives:
+  - option: Run a Play store listing experiment between icon A and icon C
+    reason: Would not reach a conclusion at current traffic.
+  - option: Saffron kundli diamond icon (A)
+    reason: Likely to blend in with competitors' orange icons.
+  - option: Existing moon-and-star icon
+    reason: Reads as a sleep or meditation app, not Vedic astrology.
+  blast_radius:
+  - Play store icon and listing
+  - feature graphic colour palette
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: Play Console store listing experiments need real visitor traffic to reach
+  a result. With about zero visitors, an icon A/B test would never conclude, so the
+  icon was chosen on design reasoning. Indigo with a gold kundli diamond was chosen
+  over saffron because competitors use orange and yellow, and over the moon-and-star
+  icon, which reads as a sleep or meditation app.
+tags:
+- aso
+- play-store
+- icon
+- branding
+- experiments
+scope:
+- store/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Daily store listing visitors are high enough for a Play experiment to
+  reach significance.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,44 @@
+id: CU-1f8db852
+labels:
+- constraint
+- domain_knowledge
+summary: India dark-pattern rules override marketing-skill advice to default subscriptions
+  to opt-out
+decision:
+  chosen: No pre-selected or opt-out subscription defaults in Indian billing and upgrade
+    flows
+  reason: India's 2023 dark-pattern guidelines treat pre-ticked and default-to-paid
+    choices as deceptive, and the project's compliance rules outrank third-party marketing
+    advice
+  alternatives:
+  - option: Opt-out default for subscriptions, as suggested by the marketing-psychology
+      skill
+    reason: Conflicts with India's dark-pattern rules
+  blast_radius:
+  - paywall and upgrade flow
+  - store listing copy
+  - subscription purchase defaults
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-20'
+detail: The marketing skill suggests pre-selecting the plan and making opt-out the
+  default for subscriptions. India's 2023 dark-pattern rules prohibit pre-ticked or
+  default choices that steer users into paid plans, so the project's own rules take
+  priority over that advice. Any in-app or store copy and billing defaults must use
+  explicit opt-in.
+tags:
+- compliance
+- india
+- subscriptions
+- marketing
+scope:
+- .claude/skills/**
+- store/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: India's dark-pattern rules change or the subscription flow is redesigned
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

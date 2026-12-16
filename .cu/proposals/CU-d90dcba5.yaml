@@ -1,0 +1,37 @@
+id: CU-d90dcba5
+labels:
+- assumption
+- open_question
+summary: Play store-listing A/B tests cannot pick winners at near-zero traffic
+decision:
+  chosen: Choose the icon by reasoning (icon C, indigo with gold kundli diamond) and
+    defer data-driven experiments until listing traffic is sufficient.
+  reason: With near-zero store visitors, an experiment cannot reach significance,
+    so it would produce no usable signal.
+  alternatives:
+  - option: Run an A vs C icon experiment in Play now
+    reason: Would not reach a result at current traffic levels.
+  blast_radius:
+  - Play store listing icon
+  - store listing experiments
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-19'
+detail: Play Console's free store-listing experiments need sustained traffic to reach
+  a result. At the current install volume they would never finish, so the icon choice
+  is made by reasoning, not by test data, until traffic exists.
+tags:
+- play-store
+- experiments
+- icon
+scope:
+- store/icon-512.png
+- store/concept-board-v1.png
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: Store listing traffic is high enough for an experiment to reach significance.
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

@@ -1,0 +1,34 @@
+id: CU-c6982ccc
+labels:
+- constraint
+- assumption
+summary: Play store listing experiments cannot conclude at near-zero store traffic
+decision:
+  chosen: Pick the icon and screenshots by reasoning now; defer store listing experiments
+    until traffic exists
+  reason: An experiment at current traffic produces no usable result
+  alternatives:
+  - option: Run the A/B icon test in Play now
+    reason: Would never reach significance at current visitor numbers
+  blast_radius:
+  - store listing icon and screenshot selection
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-20'
+detail: Play's free icon and screenshot A/B tests need real visitor volume to reach
+  a result. With roughly zero listing visitors, an experiment would never finish,
+  so icon and screenshot choices have to be made by reasoning until traffic exists.
+tags:
+- play-console
+- experiments
+- marketing
+scope:
+- store/**
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The listing gets enough weekly visitors for a test to reach significance
+relation: DISTINCT
+target: ''
+rationale: no similar CU found

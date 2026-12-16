@@ -1,0 +1,38 @@
+id: CU-4f0b6aeb
+labels:
+- risk_acceptance
+- constraint
+summary: Phone sign-in test number used for reviewers is a fixed credential, never
+  a shipped secret
+decision:
+  chosen: Accept a fixed Firebase test phone+code as reviewer credential, documented
+    in FIREBASE_SETUP.md; keep it out of any public repo
+  reason: Reviewers need a way past sign-in and paywall, and Firebase test numbers
+    skip SMS so no billing is needed
+  alternatives:
+  - option: Hardcoded test number unlocking Premium in code
+    reason: Anyone who learns it gets free Premium with no server-side control
+  blast_radius:
+  - Firebase Phone auth
+  - FIREBASE_SETUP.md
+  - AGPL source publication
+anchor:
+  repo: astr
+  symbol: ''
+revised: '2026-11-03'
+detail: The Firebase phone test number and fixed OTP code let anyone who knows them
+  get Premium for free. They live only in the Play sign-in details and FIREBASE_SETUP.md,
+  so the file must be removed from the repo before any public release under AGPL.
+tags:
+- firebase-auth
+- play-review
+- security
+scope:
+- FIREBASE_SETUP.md
+sources:
+- type: agent_reasoning
+  ref: session transcript
+revisit_when: The repo is made public, or the test number/code is leaked or rotated
+relation: DISTINCT
+target: ''
+rationale: no similar CU found
