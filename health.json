@@ -1,25 +1,24 @@
 {
  "date": "2026-12-17",
- "time": "2026-12-17T08:46:15+00:00",
+ "time": "2026-12-17T08:47:02+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "ok",
-  "social": "ok",
+  "tokens": "already done today",
+  "social": "already done today",
   "crash briefs": "ok",
-  "website": "ok",
-  "listing": "ok",
-  "strategy": "ok",
-  "dev queue": "ok",
+  "website": "already done today",
+  "listing": "already done today",
+  "strategy": "already done today",
+  "dev queue": "already done today",
   "build check": "ok",
-  "release train": "ok",
+  "release train": "already done today",
   "setup check": "ok"
  },
- "sources_failed": {},
+ "sources_failed": {
+  "vitals": "HTTP 503: The service is currently unavailable."
+ },
  "escalations": 0,
- "did": [
-  "post \"Life planning with Vedic astrology\" on bluesky, instagram",
-  "release train: first run, baseline recorded at 0a02be1; from next Thursday it ships app code merged after it"
- ]
+ "did": []
 }

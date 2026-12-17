@@ -81,3 +81,16 @@ date,agent,status
 2026-12-17,build check,ok
 2026-12-17,release train,ok
 2026-12-17,setup check,ok
+2026-12-17,reviews,ok
+2026-12-17,rollout,ok
+2026-12-17,tokens,already done today
+2026-12-17,social,already done today
+2026-12-17,crash briefs,ok
+2026-12-17,website,already done today
+2026-12-17,listing,already done today
+2026-12-17,strategy,already done today
+2026-12-17,dev queue,already done today
+2026-12-17,build check,ok
+2026-12-17,release train,already done today
+2026-12-17,setup check,ok
+2026-12-17,source:vitals,failed: HTTP 503: The service is currently unavailable.
