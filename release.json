@@ -9,5 +9,6 @@
   "com.devstudioworks.pushya.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
   "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
   "com.google.android.providers.gsf.permission.READ_GSERVICES"
- ]
+ ],
+ "commit": "0a02be10b919c2507e8554f4cb193ca05ee92cc0"
 }
