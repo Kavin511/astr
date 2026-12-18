@@ -1,24 +1,22 @@
 {
- "date": "2026-12-17",
- "time": "2026-12-17T08:47:02+00:00",
+ "date": "2026-12-18",
+ "time": "2026-12-18T02:31:18+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "ok",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "already done today",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "ok",
+  "dev queue": "ok",
   "build check": "ok",
-  "release train": "already done today",
+  "release train": "ok",
   "setup check": "ok"
  },
- "sources_failed": {
-  "vitals": "HTTP 503: The service is currently unavailable."
- },
- "escalations": 0,
+ "sources_failed": {},
+ "escalations": 1,
  "did": []
 }
