@@ -135,7 +135,7 @@ class RevealContentTest {
         assertTrue(text, text.contains("Birth star (Nakshatra): Pushya (Pada 3 · ruled by Saturn)\n"))
         assertTrue(text, text.contains("Lucky for you: White · 2 · Monday\n"))
         assertTrue(text, text.contains("Current Mahadasha: Ketu (until July 2033)\n"))
-        assertTrue(text, text.endsWith("Made with Pushya — $PLAY_LINK"))
+        assertTrue(text, text.endsWith("Made with JeeveAstro —$PLAY_LINK"))
     }
 
     @Test

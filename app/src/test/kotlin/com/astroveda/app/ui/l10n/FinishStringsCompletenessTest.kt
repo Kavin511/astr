@@ -33,7 +33,7 @@ class FinishStringsCompletenessTest {
             ShareText,
             LanguageText,
             ReadingTopicText,
-            allowlist = setOf("Pushya Premium"),
+            allowlist = setOf("JeeveAstro Premium"),
         )
     }
 }
