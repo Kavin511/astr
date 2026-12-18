@@ -21,9 +21,9 @@ class FeedbackTest {
 
     @Test
     fun subjectCarriesTheVersionInTheAppLanguage() {
-        assertEquals("Pushya feedback (v1.1.0)", Feedback.subject(ProfileText.en.feedbackSubject, "1.1.0"))
+        assertEquals("JeeveAstro feedback (v1.1.0)", Feedback.subject(ProfileText.en.feedbackSubject, "1.1.0"))
         assertEquals(
-            "Pushya सुझाव (v1.1.0)",
+            "JeeveAstro सुझाव (v1.1.0)",
             Feedback.subject(ProfileText.forLanguage(Language.HINDI).feedbackSubject, "1.1.0"),
         )
     }

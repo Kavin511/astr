@@ -10,7 +10,7 @@ class PremiumStringsCompletenessTest {
 
     @Test
     fun everyLanguageTranslatesEveryPremiumString() {
-        L10nAssert.assertComplete(PremiumText, allowlist = setOf("Pushya Premium"))
+        L10nAssert.assertComplete(PremiumText, allowlist = setOf("JeeveAstro Premium"))
     }
 
     @Test

@@ -69,7 +69,7 @@ class UserFacingErrorsTest {
     @Test
     fun billingCodesMatchSdkConstants() {
         assertEquals(
-            "Pushya Premium isn't available on this Google Play account right now.",
+            "JeeveAstro Premium isn't available on this Google Play account right now.",
             UserFacingErrors.billing(BillingResponseCode.ITEM_UNAVAILABLE),
         )
         val unreachable = "Couldn't reach Google Play. Check your connection and try again."

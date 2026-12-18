@@ -53,7 +53,7 @@ class KundliPdfContentTest {
     @Test
     fun documentRunsFromCoverToDisclaimerWithEachSectionOnAFreshPage() {
         val blocks = build()
-        assertEquals(PdfBlock.Brand("Pushya"), blocks.first())
+        assertEquals(PdfBlock.Brand("JeeveAstro"), blocks.first())
         assertEquals(PdfBlock.Paragraph(en.disclaimer, muted = true), blocks.last())
         assertEquals(
             listOf(
@@ -203,11 +203,11 @@ class KundliPdfContentTest {
 
     @Test
     fun fileNameKeepsLettersOfAnyScriptAndDropsTheRest() {
-        assertEquals("Pushya-Kundli.pdf", KundliPdfContent.fileName(null))
-        assertEquals("Pushya-Kundli.pdf", KundliPdfContent.fileName("  /:* "))
-        assertEquals("Pushya-Kundli-Asha-Rao.pdf", KundliPdfContent.fileName(" Asha  Rao "))
-        assertEquals("Pushya-Kundli-a-b.pdf", KundliPdfContent.fileName("a/b"))
-        assertEquals("Pushya-Kundli-आशा.pdf", KundliPdfContent.fileName("आशा"))
+        assertEquals("JeeveAstro-Kundli.pdf", KundliPdfContent.fileName(null))
+        assertEquals("JeeveAstro-Kundli.pdf", KundliPdfContent.fileName("  /:* "))
+        assertEquals("JeeveAstro-Kundli-Asha-Rao.pdf", KundliPdfContent.fileName(" Asha  Rao "))
+        assertEquals("JeeveAstro-Kundli-a-b.pdf", KundliPdfContent.fileName("a/b"))
+        assertEquals("JeeveAstro-Kundli-आशा.pdf", KundliPdfContent.fileName("आशा"))
     }
 
     @Test
