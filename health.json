@@ -1,22 +1,24 @@
 {
- "date": "2026-12-18",
- "time": "2026-12-18T08:40:09+00:00",
+ "date": "2026-12-19",
+ "time": "2026-12-19T02:42:59+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "failed: Social posting failed on video: skipped: Bluesky only accepts video from accounts with a verified email; verify the email of jeeveastroapp.bsky.social in the Bluesky app",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "already done today",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "ok",
+  "dev queue": "ok",
   "build check": "ok",
-  "release train": "already done today",
+  "release train": "failed: Release train failed to upload v1.2.3: HTTP 403: The caller does not have permission",
   "setup check": "ok"
  },
  "sources_failed": {},
- "escalations": 0,
- "did": []
+ "escalations": 2,
+ "did": [
+  "post \"Understanding your Dasha\" on bluesky, instagram"
+ ]
 }
