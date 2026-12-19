@@ -1,4 +1,16 @@
 {
+ "vc": 12,
+ "name": "1.2.3",
+ "uploaded": "2026-12-19",
+ "changed": "2026-12-19",
+ "fraction": 0.2,
+ "status": "inProgress",
+ "commit": "4553287bdbbb705fe1664c49945a0c003c7954e3",
+ "shipped": [
+  "#18 JeeveAstro: Seven unit tests fail on main",
+  "#10 JeeveAstro: Implement Daily In-App Notification Trigger for Panchang"
+ ],
+ "summary": "Added daily Panchang notifications and stability improvements.",
  "permissions": [
   "android.permission.ACCESS_NETWORK_STATE",
   "android.permission.INTERNET",
@@ -10,5 +22,5 @@
   "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
   "com.google.android.providers.gsf.permission.READ_GSERVICES"
  ],
- "commit": "0a02be10b919c2507e8554f4cb193ca05ee92cc0"
+ "halted_issues": []
 }
