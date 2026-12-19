@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "time": "2026-12-19T09:27:47+00:00",
+ "time": "2026-12-19T09:41:53+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
@@ -13,7 +13,7 @@
   "strategy": "already done today",
   "dev queue": "already done today",
   "build check": "ok",
-  "release train": "failed: Release train failed to upload v1.2.3: HTTP 403: The caller does not have permission",
+  "release train": "failed: Release train failed to upload v1.2.3: HTTP 403: The caller does not have permission (while committing the draft), as Play service account play-publish@power-battery-fefe9.iam.gserviceaccount.com",
   "setup check": "ok"
  },
  "sources_failed": {
