@@ -107,7 +107,7 @@
       "pinterest": "https://www.pinterest.com/jeeveastroapp/",
       "instagram": "https://www.instagram.com/jeeveastroapp/"
     },
-    "youtube": false,
+    "youtube": true,
     "scout_queries": ["vedic astrology", "kundli", "rashifal", "nakshatra"],
     "scout_region": "IN",
     "calendar": [
