@@ -130,3 +130,15 @@ date,agent,status
 2026-12-19,build check,ok
 2026-12-19,release train,failed: Release train failed to upload v1.2.3: HTTP 403: The caller does not have permission
 2026-12-19,setup check,ok
+2026-12-19,reviews,ok
+2026-12-19,rollout,ok
+2026-12-19,tokens,already done today
+2026-12-19,social,failed: Social posting failed on video: skipped: Bluesky only accepts video from accounts with a verified email; verify the email of jeeveastroapp.bsky.social in the Bluesky app
+2026-12-19,crash briefs,ok
+2026-12-19,website,already done today
+2026-12-19,listing,already done today
+2026-12-19,strategy,already done today
+2026-12-19,dev queue,already done today
+2026-12-19,build check,ok
+2026-12-19,release train,failed: Release train failed to upload v1.2.3: HTTP 403: The caller does not have permission
+2026-12-19,setup check,ok
