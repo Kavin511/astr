@@ -1,26 +1,25 @@
 {
- "date": "2026-12-19",
- "time": "2026-12-19T10:08:19+00:00",
+ "date": "2026-12-20",
+ "time": "2026-12-20T02:34:02+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "ok",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "already done today",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "ok",
+  "dev queue": "ok",
   "build check": "ok",
   "release train": "ok",
   "setup check": "ok"
  },
- "sources_failed": {
-  "revenue": "HTTP 403"
- },
+ "sources_failed": {},
  "escalations": 0,
  "did": [
-  "release v1.2.3 (12) uploaded at 20%"
+  "post \"Mangal Dosha Misconceptions\" on bluesky, instagram and as a video on bluesky and a reel on instagram",
+  "release train: no app code changed since 4553287, nothing to ship"
  ]
 }
