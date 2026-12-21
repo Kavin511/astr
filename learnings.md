@@ -1,2 +1,3 @@
 - 2026-12-12: 2026-12-12: The app currently has zero organic reach outside of exact brand name searches, indicating missing metadata optimization for competitive categories.
 - 2026-12-14: 2026-12-14: The app has no organic search presence for high-volume keywords, proving the current store listing is not optimized for category-based discovery.
+- 2026-12-21: 2026-12-21: Current store metadata is not indexed for competitive high-volume keywords like 'Kundli' or 'Panchang', causing zero organic search impressions.

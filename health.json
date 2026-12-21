@@ -1,22 +1,31 @@
 {
- "date": "2026-12-20",
- "time": "2026-12-20T08:38:13+00:00",
+ "date": "2026-12-21",
+ "time": "2026-12-21T02:33:33+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "ok",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "already done today",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "failed: Social numbers could not be read from instagram reel: HTTP 400: (#10) Application does not have permission for this action",
+  "dev queue": "ok",
   "build check": "ok",
-  "release train": "already done today",
+  "release train": "ok",
   "setup check": "ok"
  },
  "sources_failed": {},
- "escalations": 0,
- "did": []
+ "escalations": 1,
+ "did": [
+  "post \"Antardasha predictions\" on bluesky, instagram and as a video on bluesky and a reel on instagram and a short on youtube",
+  "social playbook updated",
+  "scouted 5 video format(s) from YouTube Shorts",
+  "weekly strategy review",
+  "dev queue: P1 Enable shareable 'Daily Panchang' social images",
+  "dev queue: P2 Add 'Ask' entry point to Kundli report PDFs",
+  "dev queue: P3 Improve 'Today' card engagement via localized tips",
+  "release train: no app code changed since 4553287, nothing to ship"
+ ]
 }
