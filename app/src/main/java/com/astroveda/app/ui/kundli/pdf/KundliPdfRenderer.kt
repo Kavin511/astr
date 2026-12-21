@@ -19,6 +19,7 @@ internal class KundliPdfRenderer(
     private val charts: Map<PdfChart, Bitmap>,
     private val pageLabel: (page: Int, total: Int) -> String,
     footerBrand: String,
+    footerAsk: String,
 ) {
 
     private val brandPaint = paint(13f, ACCENT, bold = true)
@@ -38,6 +39,7 @@ internal class KundliPdfRenderer(
     private val accentFill = Paint().apply { color = ACCENT_BAR }
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val footerBrandLayout = layout(footerBrand, footerPaint, (CONTENT_WIDTH / 2).toInt())
+    private val footerAskLayout = layout(footerAsk, footerPaint)
 
     /** Writes the document to [out], reporting each finished page to [onPage]. */
     fun render(blocks: List<PdfBlock>, out: OutputStream, onPage: (done: Int, total: Int) -> Unit) {
@@ -92,6 +94,7 @@ internal class KundliPdfRenderer(
         drawLayout(canvas, footerBrandLayout, MARGIN, ruleY + 4f)
         val label = layout(pageLabel(page, total), footerPaint, (CONTENT_WIDTH / 2).toInt(), Layout.Alignment.ALIGN_OPPOSITE)
         drawLayout(canvas, label, MARGIN + CONTENT_WIDTH / 2, ruleY + 4f)
+        drawLayout(canvas, footerAskLayout, MARGIN, ruleY + 4f + maxOf(footerBrandLayout.height, label.height))
     }
 
     private interface Item {
@@ -247,7 +250,7 @@ internal class KundliPdfRenderer(
         const val MARGIN = 48f
         const val CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN
         const val CONTENT_TOP = 52f
-        const val CONTENT_BOTTOM = PAGE_HEIGHT - 64f
+        const val CONTENT_BOTTOM = PAGE_HEIGHT - 80f
         const val FOOTER_GAP = 16f
         const val ACCENT_BAR_HEIGHT = 6f
         const val HEADING_RULE_GAP = 6f

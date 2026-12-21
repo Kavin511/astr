@@ -52,6 +52,7 @@ data class KundliPdfStrings(
             "professional advice.",
     val pageOf: String = "Page {n} of {total}",
     val madeWith: String = "Made with JeeveAstro",
+    val askCta: String = "Have questions about your chart? Ask JeeveAstro: {link}",
 )
 
 val KundliPdfText = Localized(
@@ -101,6 +102,7 @@ val KundliPdfText = Localized(
                 "मार्गदर्शन के लिए है, और चिकित्सा, कानूनी, वित्तीय या अन्य पेशेवर सलाह का विकल्प नहीं है।",
             pageOf = "पृष्ठ {n} / {total}",
             madeWith = "JeeveAstro द्वारा निर्मित",
+            askCta = "अपनी कुंडली के बारे में सवाल हैं? JeeveAstro से पूछें: {link}",
         ),
         Language.BENGALI to KundliPdfStrings(
             sheetTitle = "কুণ্ডলী PDF",
@@ -146,6 +148,7 @@ val KundliPdfText = Localized(
                 "দিকনির্দেশনার জন্য; চিকিৎসা, আইনি, আর্থিক বা অন্য পেশাদার পরামর্শের বিকল্প নয়।",
             pageOf = "পৃষ্ঠা {n} / {total}",
             madeWith = "JeeveAstro দিয়ে তৈরি",
+            askCta = "আপনার কুণ্ডলী নিয়ে প্রশ্ন আছে? JeeveAstro-কে জিজ্ঞেস করুন: {link}",
         ),
         Language.TELUGU to KundliPdfStrings(
             sheetTitle = "కుండలి PDF",
@@ -191,6 +194,7 @@ val KundliPdfText = Localized(
                 "మరియు మార్గదర్శనం కోసం మాత్రమే; వైద్య, న్యాయ, ఆర్థిక లేదా ఇతర వృత్తిపరమైన సలహాకు ప్రత్యామ్నాయం కాదు.",
             pageOf = "పేజీ {n} / {total}",
             madeWith = "JeeveAstro తో తయారైంది",
+            askCta = "మీ కుండలి గురించి ప్రశ్నలున్నాయా? JeeveAstro ని అడగండి: {link}",
         ),
         Language.MARATHI to KundliPdfStrings(
             sheetTitle = "कुंडली PDF",
@@ -236,6 +240,7 @@ val KundliPdfText = Localized(
                 "आणि मार्गदर्शनासाठी आहे; वैद्यकीय, कायदेशीर, आर्थिक किंवा इतर व्यावसायिक सल्ल्याचा पर्याय नाही.",
             pageOf = "पान {n} / {total}",
             madeWith = "JeeveAstro वर तयार केले",
+            askCta = "तुमच्या कुंडलीबद्दल प्रश्न आहेत? JeeveAstro ला विचारा: {link}",
         ),
         Language.TAMIL to KundliPdfStrings(
             sheetTitle = "ஜாதக PDF",
@@ -281,6 +286,7 @@ val KundliPdfText = Localized(
                 "வழிகாட்டுதலுக்கும் மட்டுமே; மருத்துவ, சட்ட, நிதி அல்லது பிற தொழில்முறை ஆலோசனைக்கு மாற்று அல்ல.",
             pageOf = "பக்கம் {n} / {total}",
             madeWith = "JeeveAstro மூலம் உருவாக்கப்பட்டது",
+            askCta = "உங்கள் ஜாதகம் பற்றி கேள்விகள் உள்ளதா? JeeveAstro இடம் கேளுங்கள்: {link}",
         ),
         Language.GUJARATI to KundliPdfStrings(
             sheetTitle = "કુંડળી PDF",
@@ -326,6 +332,7 @@ val KundliPdfText = Localized(
                 "માર્ગદર્શન માટે છે; તબીબી, કાનૂની, નાણાકીય કે અન્ય વ્યાવસાયિક સલાહનો વિકલ્પ નથી.",
             pageOf = "પાનું {n} / {total}",
             madeWith = "JeeveAstro પર બનાવેલું",
+            askCta = "તમારી કુંડળી વિશે પ્રશ્નો છે? JeeveAstro ને પૂછો: {link}",
         ),
         Language.KANNADA to KundliPdfStrings(
             sheetTitle = "ಕುಂಡಲಿ PDF",
@@ -371,6 +378,7 @@ val KundliPdfText = Localized(
                 "ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ ಮಾತ್ರ; ವೈದ್ಯಕೀಯ, ಕಾನೂನು, ಹಣಕಾಸು ಅಥವಾ ಇತರ ವೃತ್ತಿಪರ ಸಲಹೆಗೆ ಪರ್ಯಾಯವಲ್ಲ.",
             pageOf = "ಪುಟ {n} / {total}",
             madeWith = "JeeveAstro ದಲ್ಲಿ ತಯಾರಿಸಲಾಗಿದೆ",
+            askCta = "ನಿಮ್ಮ ಕುಂಡಲಿ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳಿವೆಯೇ? JeeveAstro ಅನ್ನು ಕೇಳಿ: {link}",
         ),
         Language.MALAYALAM to KundliPdfStrings(
             sheetTitle = "ജാതകം PDF",
@@ -416,6 +424,7 @@ val KundliPdfText = Localized(
                 "ഇത് ചിന്തയ്ക്കും മാർഗനിർദേശത്തിനും മാത്രമുള്ളതാണ്; വൈദ്യ, നിയമ, സാമ്പത്തിക അല്ലെങ്കിൽ മറ്റ് പ്രൊഫഷണൽ ഉപദേശത്തിന് പകരമല്ല.",
             pageOf = "പേജ് {n} / {total}",
             madeWith = "JeeveAstro ഉപയോഗിച്ച് തയ്യാറാക്കിയത്",
+            askCta = "നിങ്ങളുടെ ജാതകത്തെക്കുറിച്ച് ചോദ്യങ്ങളുണ്ടോ? JeeveAstro യോട് ചോദിക്കൂ: {link}",
         ),
         Language.PUNJABI to KundliPdfStrings(
             sheetTitle = "ਕੁੰਡਲੀ PDF",
@@ -461,6 +470,7 @@ val KundliPdfText = Localized(
                 "ਅਤੇ ਮਾਰਗਦਰਸ਼ਨ ਲਈ ਹੈ; ਡਾਕਟਰੀ, ਕਾਨੂੰਨੀ, ਵਿੱਤੀ ਜਾਂ ਹੋਰ ਪੇਸ਼ੇਵਰ ਸਲਾਹ ਦਾ ਬਦਲ ਨਹੀਂ ਹੈ।",
             pageOf = "ਪੰਨਾ {n} / {total}",
             madeWith = "JeeveAstro ਨਾਲ ਬਣਾਇਆ",
+            askCta = "ਆਪਣੀ ਕੁੰਡਲੀ ਬਾਰੇ ਸਵਾਲ ਹਨ? JeeveAstro ਨੂੰ ਪੁੱਛੋ: {link}",
         ),
         Language.ODIA to KundliPdfStrings(
             sheetTitle = "କୁଣ୍ଡଳୀ PDF",
@@ -506,6 +516,7 @@ val KundliPdfText = Localized(
                 "ଓ ମାର୍ଗଦର୍ଶନ ପାଇଁ; ଚିକିତ୍ସା, ଆଇନଗତ, ଆର୍ଥିକ କିମ୍ବା ଅନ୍ୟ ବୃତ୍ତିଗତ ପରାମର୍ଶର ବିକଳ୍ପ ନୁହେଁ।",
             pageOf = "ପୃଷ୍ଠା {n} / {total}",
             madeWith = "JeeveAstro ରେ ପ୍ରସ୍ତୁତ",
+            askCta = "ଆପଣଙ୍କ କୁଣ୍ଡଳୀ ବିଷୟରେ ପ୍ରଶ୍ନ ଅଛି? JeeveAstro କୁ ପଚାରନ୍ତୁ: {link}",
         ),
     ),
 )

@@ -106,6 +106,7 @@ fun KundliPdfSheet(chart: Chart, ayanamsa: Ayanamsa, onDismiss: () -> Unit) {
         )
         val cityLabel = UserProfile.cityLabel.takeIf { UserProfile.chart == chart }
         val locale = KundliFormat.locale(lang.code)
+        val link = "https://play.google.com/store/apps/details?id=${context.packageName}"
         progress = 0f
         val uri = withContext(Dispatchers.IO) {
             val blocks = KundliPdfContent.build(chart, cityLabel, ayanamsa, lang, Instant.now(), LocalDate.now())
@@ -115,6 +116,7 @@ fun KundliPdfSheet(chart: Chart, ayanamsa: Ayanamsa, onDismiss: () -> Unit) {
                     t.pageOf.fill("n" to KundliFormat.integer(page, locale), "total" to KundliFormat.integer(total, locale))
                 },
                 footerBrand = t.madeWith,
+                footerAsk = t.askCta.fill("link" to link),
             )
             exportFile(context, fileName) { out ->
                 renderer.render(blocks, out) { done, total -> progress = done.toFloat() / total }
