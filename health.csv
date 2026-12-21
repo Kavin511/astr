@@ -217,3 +217,15 @@ date,agent,status
 2026-12-21,build check,ok
 2026-12-21,release train,ok
 2026-12-21,setup check,ok
+2026-12-21,reviews,ok
+2026-12-21,rollout,ok
+2026-12-21,tokens,already done today
+2026-12-21,social,already done today
+2026-12-21,crash briefs,ok
+2026-12-21,website,already done today
+2026-12-21,listing,already done today
+2026-12-21,strategy,failed: Social numbers could not be read from instagram reel: HTTP 400: (#10) Application does not have permission for this action
+2026-12-21,dev queue,already done today
+2026-12-21,build check,ok
+2026-12-21,release train,already done today
+2026-12-21,setup check,ok

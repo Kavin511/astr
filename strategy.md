@@ -1,10 +1,10 @@
-### Growth Strategy: 'Visibility Foundation' Phase
+### Growth Strategy: 'Discoverability Pivot'
 
-**Audience:** Indians seeking Vedic astrology, specifically for lifecycle planning (dasha, transits) and traditional matching (Porutham).
+**Audience:** Indians seeking daily Vedic guidance, specifically those searching for 'Kundli', 'Panchang', and 'Tamil Porutham'.
 
-**Positioning:** A premium, personalized 'Life Timeline' planner that moves beyond generic daily horoscopes by translating complex Vedic concepts into plain-word, actionable life-planning advice.
+**Positioning:** A premium, personalized 'Life Timeline' planner that turns complex Vedic dasha cycles into easy-to-understand daily advice.
 
 **Channel Bets:**
-1. **ASO (Core Visibility):** Implement foundational keyword optimization in the title and short description to bridge the gap from 'brand-only' to 'category-aligned' search discovery.
-2. **Review Engagement:** Initialize a reactive feedback loop. With low volume, even individual user engagement signals to the algorithm that the listing is active and maintained.
-3. **Content Cadence:** Establish topical authority on social profiles (Bluesky, Pinterest, Instagram) by mapping 'Daily Panchang' and 'Dasha' concepts to real-world, everyday decision-making.
+1. **Aggressive Metadata Optimization:** Since we have no organic reach, we must move beyond the brand name in our store listing. We will treat our title and short description as a 'keyword bridge' to capture high-intent search traffic.
+2. **Content Utility:** Since we lack a budget, our social media strategy (Pinterest/Instagram) will shift from generic quotes to 'How-to' content (e.g., 'How to interpret your Dasha period using JeeveAstro') to create repeatable, search-friendly value.
+3. **Review Signals:** Leverage the developer’s active status by responding to every incoming user interaction to improve the conversion rate of whatever small traffic we do attract.
