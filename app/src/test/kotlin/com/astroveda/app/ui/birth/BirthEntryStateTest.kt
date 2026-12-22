@@ -66,6 +66,18 @@ class BirthEntryStateTest {
     }
 
     @Test
+    fun datePickerOpensOnEnteredDateElseJanuary1995() {
+        assertEquals(
+            LocalDate.of(1995, 1, 1).toEpochDay() * 86_400_000L,
+            birthPickerMonthMillis(null),
+        )
+        assertEquals(
+            LocalDate.of(2000, 11, 5).toEpochDay() * 86_400_000L,
+            birthPickerMonthMillis(LocalDate.of(2000, 11, 5)),
+        )
+    }
+
+    @Test
     fun incompleteStateYieldsNull() {
         assertNull("no date/city -> null", BirthEntryState().toBirthInput())
     }
