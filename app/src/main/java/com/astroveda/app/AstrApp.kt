@@ -9,6 +9,7 @@ import com.astroveda.app.data.Cities
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.PanchangSettings
+import com.astroveda.app.data.PeopleStore
 import com.astroveda.app.data.planner.PlannerStore
 import com.astroveda.app.data.PremiumGating
 import com.astroveda.app.data.PremiumStore
@@ -30,6 +31,7 @@ class AstrApp : Application() {
         super.onCreate()
         AstroSettings.init(this) // restore ayanamsa / chart-style preferences
         ProfileStore.init(this)  // restore the saved kundli on launch
+        PeopleStore.init(this)   // restore the list of saved family / friends
         Cities.init(this)        // decompress + open the bundled India atlas
         ConsentStore.init(this)  // restore privacy-consent flag
         AskStore.init(this)

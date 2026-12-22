@@ -62,8 +62,16 @@ import com.astroveda.app.ui.strings
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.ConsentStore
+import com.astroveda.app.data.PeopleStore
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.RevealStore
+import com.astroveda.app.data.Viewing
+import com.astroveda.app.ui.profile.PersonFormScreen
+import com.astroveda.app.ui.profile.PersonFormTarget
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.astroveda.app.ui.auth.AuthScreen
 import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.ask.AskScreen
@@ -117,7 +125,7 @@ private fun Tab.label(s: AppStrings): String = when (this) {
  * Full-screen sub-destinations reached from Profile / a paywall, plus the
  * one-time cosmic-profile REVEAL shown while [RevealStore.pending].
  */
-private enum class Overlay { AUTH, SETTINGS, PREMIUM, REVEAL, PLANNER, TIMELINE }
+private enum class Overlay { AUTH, SETTINGS, PREMIUM, REVEAL, PLANNER, TIMELINE, PERSON_FORM }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -150,6 +158,19 @@ fun MainNavigation(
     }
     // Ask opens on this topic when reached from Today or a reading.
     var pendingAskTopic by remember { mutableStateOf<com.astroveda.app.data.ask.AskTopic?>(null) }
+    // Person form overlay target: edit a saved person, add a new one, or edit me.
+    var personFormTarget by remember { mutableStateOf<PersonFormTarget?>(null) }
+    val viewingScope = rememberCoroutineScope()
+    val switchToPerson = { personId: String ->
+        viewingScope.launch {
+            val person = PeopleStore.get(personId)
+            if (person != null) {
+                runCatching { withContext(Dispatchers.Default) { Viewing.switchTo(person) } }
+            }
+        }
+        tab = Tab.KUNDLI
+        overlay = null
+    }
     // Saves the tab layer's state (an open reading, scroll positions) while an
     // overlay covers it; leaving the overlay for another tab drops it.
     val tabStates = rememberSaveableStateHolder()
@@ -288,6 +309,13 @@ fun MainNavigation(
                     Overlay.TIMELINE -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
                         com.astroveda.app.ui.timeline.TimelineScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })
                     }
+                    Overlay.PERSON_FORM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
+                        PersonFormScreen(
+                            target = personFormTarget ?: PersonFormTarget.New,
+                            onDone = { overlay = null; personFormTarget = null },
+                            onOpenPremium = { openPremium("person_form") },
+                        )
+                    }
                     null -> tabStates.SaveableStateProvider(TAB_LAYER) {
                         AnimatedContent(
                             targetState = tab,
@@ -327,12 +355,17 @@ fun MainNavigation(
                                 )
                                 Tab.KUNDLI -> KundliScreen(
                                     onOpenPremium = { openPremium(tab.name.lowercase()) },
+                                    onEditPerson = { personId ->
+                                        personFormTarget = PersonFormTarget.Edit(personId)
+                                        overlay = Overlay.PERSON_FORM
+                                    },
                                 )
                                 Tab.MATCH -> MatchScreen(onOpenPremium = { openPremium(it) })
                                 Tab.PROFILE -> ProfileScreen(
                                     onOpenSettings = { overlay = Overlay.SETTINGS },
                                     onOpenAuth = { overlay = Overlay.AUTH },
                                     onOpenPremium = { openPremium(tab.name.lowercase()) },
+                                    onOpenPersonKundli = { personId -> switchToPerson(personId) },
                                 )
                             }
                         }

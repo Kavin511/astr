@@ -58,7 +58,18 @@ fun ProfileScreen(
     onOpenSettings: () -> Unit = {},
     onOpenAuth: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
+    onOpenPersonKundli: (String) -> Unit = {},
 ) {
+    var form by remember { mutableStateOf<PersonFormTarget?>(null) }
+    form?.let { target ->
+        PersonFormScreen(
+            target = target,
+            onDone = { form = null },
+            onOpenPremium = onOpenPremium,
+            modifier = modifier,
+        )
+        return
+    }
     // Confirmation dialog and inline success/failure banner state.
     // `deleteStatus` doubles as both the transient status line (green tick or
     // red error) and the source for the auto-dismiss LaunchedEffect below.
@@ -121,6 +132,15 @@ fun ProfileScreen(
             title = t.premiumTitle,
             trailing = if (isPremium) t.premiumActive else t.premiumUpgrade,
             onClick = onOpenPremium,
+        )
+
+        // -- My details + People -----------------------------------------
+        MyDetailsCard(onEdit = { form = PersonFormTarget.Me })
+        PeopleSection(
+            onAdd = { form = PersonFormTarget.New },
+            onEdit = { p -> form = PersonFormTarget.Edit(p.id) },
+            onOpenPerson = { p -> onOpenPersonKundli(p.id) },
+            onOpenPremium = onOpenPremium,
         )
 
         // -- Settings -----------------------------------------------------

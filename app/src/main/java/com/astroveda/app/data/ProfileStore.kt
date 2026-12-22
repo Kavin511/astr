@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.astroveda.core.Ayanamsa
 import com.astroveda.core.BirthInput
 import com.astroveda.core.ChartConfig
@@ -17,8 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-private val Context.dataStore by preferencesDataStore("astr_profile")
 
 /**
  * Persists the user's birth details to DataStore and restores them on launch.
@@ -66,7 +63,7 @@ object ProfileStore {
     fun persist(birth: BirthInput, config: ChartConfig, cityLabel: String? = null) {
         if (!::appContext.isInitialized) return
         scope.launch {
-            appContext.dataStore.edit { p ->
+            appContext.astrProfileStore.edit { p ->
                 p[K_YEAR] = birth.year
                 p[K_MONTH] = birth.month
                 p[K_DAY] = birth.day
@@ -91,7 +88,7 @@ object ProfileStore {
     fun clear() {
         if (!::appContext.isInitialized) return
         scope.launch {
-            appContext.dataStore.edit { it.clear() }
+            appContext.astrProfileStore.edit { it.clear() }
         }
     }
 
@@ -102,11 +99,11 @@ object ProfileStore {
      */
     suspend fun clearAndAwait() {
         if (!::appContext.isInitialized) return
-        appContext.dataStore.edit { it.clear() }
+        appContext.astrProfileStore.edit { it.clear() }
     }
 
     private suspend fun restore() {
-        val p = appContext.dataStore.data.first()
+        val p = appContext.astrProfileStore.data.first()
         val year = p[K_YEAR] ?: return  // nothing saved yet
         val birth = BirthInput(
             year = year,
@@ -122,7 +119,7 @@ object ProfileStore {
         )
         val config = p[K_AYANAMSA]?.let { runCatching { ChartConfig(ayanamsa = Ayanamsa.valueOf(it)) }.getOrNull() }
             ?: AstroSettings.chartConfig().also { fallback ->
-                runCatching { appContext.dataStore.edit { it[K_AYANAMSA] = fallback.ayanamsa.name } }
+                runCatching { appContext.astrProfileStore.edit { it[K_AYANAMSA] = fallback.ayanamsa.name } }
             }
         runCatching {
             val chart = Astro.engine(config).computeChart(birth)

@@ -308,8 +308,13 @@ object AuthManager {
             .onFailure { Log.w(TAG, "AskStore.reset failed", it) }
         runCatching { UserProfile.clear() }
             .onFailure { Log.w(TAG, "UserProfile.clear failed", it) }
+        runCatching { PeopleStore.clearInMemory() }
+            .onFailure { Log.w(TAG, "PeopleStore.clearInMemory failed", it) }
+        runCatching { Viewing.backToMe() }
+            .onFailure { Log.w(TAG, "Viewing.backToMe failed", it) }
         // Await the on-disk wipe so we never report deletion success while birth
-        // details could still be flushed to disk under process death.
+        // details could still be flushed to disk under process death. Also drops
+        // the shared `others` key, so no saved person outlives the wipe.
         runCatching { ProfileStore.clearAndAwait() }
             .onFailure { Log.w(TAG, "ProfileStore.clearAndAwait failed", it) }
         runCatching { PanchangSettings.setCity(null) }
