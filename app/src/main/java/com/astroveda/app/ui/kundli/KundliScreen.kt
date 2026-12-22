@@ -72,6 +72,7 @@ import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.Viewing
 import com.astroveda.app.ui.PremiumPreviewChip
+import com.astroveda.app.ui.basicsHeading
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 import com.astroveda.app.ui.chart.ChartGlyphText
@@ -187,8 +188,8 @@ fun KundliScreen(
                     onDismiss = { showPdf = false },
                 )
             }
-            BasicsCard(chart)
-            BirthTimeNote(chart, chartConfig)
+            BasicsCard(chart, Viewing.name)
+            BirthTimeNote(chart, chartConfig, Viewing.name)
             KundliTabs(chart, chartConfig.ayanamsa, onOpenReading = { topic -> openReading = topic })
         } else {
             // -- Birth-details form -----------------------------------------
@@ -219,7 +220,7 @@ fun KundliScreen(
 // -- Basics (hero) ---------------------------------------------------------
 
 @Composable
-private fun BasicsCard(chart: Chart) {
+private fun BasicsCard(chart: Chart, personName: String?) {
     val k = KundliText.current()
     val names = rememberKundliNames()
     val moon = remember(chart) { runCatching { chart.planet("Moon") }.getOrNull() }
@@ -235,7 +236,7 @@ private fun BasicsCard(chart: Chart) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(com.astroveda.app.ui.strings().yourBasics, style = scriptSafe(MaterialTheme.typography.titleMedium))
+            Text(com.astroveda.app.ui.strings().basicsHeading(personName), style = scriptSafe(MaterialTheme.typography.titleMedium))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BasicItem(k.ascendant, names.sign(asc.signIndex), Modifier.weight(1f))
                 BasicItem(k.moonSign, moon?.let { names.sign(it.signIndex) } ?: "—", Modifier.weight(1f))
@@ -707,7 +708,7 @@ private fun ErrorCard(message: String) {
 }
 
 @Composable
-private fun BirthTimeNote(chart: Chart, config: ChartConfig) {
+private fun BirthTimeNote(chart: Chart, config: ChartConfig, personName: String?) {
     val edges by produceState(emptyList<BirthTimeEdge>(), chart, config) {
         value = try {
             withContext(Dispatchers.Default) { Astro.engine(config).birthTimeEdges(chart) }
@@ -718,7 +719,7 @@ private fun BirthTimeNote(chart: Chart, config: ChartConfig) {
         }
     }
     if (edges.isEmpty()) return
-    val b = BirthTimeText.current()
+    val b = BirthTimeText.current().forPerson(personName)
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
