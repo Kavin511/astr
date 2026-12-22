@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -90,6 +91,9 @@ import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.ui.birth.BirthOnboarding
 import com.astroveda.app.ui.birth.CityPickerField
+import com.astroveda.app.ui.share.PanchangShareSheet
+import com.astroveda.app.ui.share.ShareText
+import com.astroveda.app.ui.share.panchangShareContent
 import com.astroveda.app.ui.strings
 import com.astroveda.core.Band
 import com.astroveda.core.Chart
@@ -213,7 +217,7 @@ private fun TodayContent(
             val moonSignLord = ChartInsights.signLord(chart.planet("Moon").signIndex)
             DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord, onAsk) { onOpenReading(ReadingTopic.TODAY) }
             GoodForCard(t, s.data.muhurta)
-            PanchangCard(t, s.data.panchang, city, fmt, phrases)
+            PanchangCard(t, s.data.panchang, city, locale, fmt, phrases)
             TimingsCard(t, s.data.panchang, now, fmt)
             LuckyCard(t, s.data.outlook.lucky, now, fmt, phrases, lang.code)
             ObservancesCard(t, s.data.observances, date, locale)
@@ -404,8 +408,9 @@ private fun ScoreRing(score: Int, color: Color) {
 }
 
 @Composable
-private fun PanchangCard(t: TodayStrings, p: Panchang, city: City, fmt: TimeFormat, phrases: Phrases) {
+private fun PanchangCard(t: TodayStrings, p: Panchang, city: City, locale: Locale, fmt: TimeFormat, phrases: Phrases) {
     var picking by rememberSaveable { mutableStateOf(false) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     SectionCard(t.panchangTitle) {
         AssistChip(
             onClick = { picking = !picking },
@@ -446,6 +451,14 @@ private fun PanchangCard(t: TodayStrings, p: Panchang, city: City, fmt: TimeForm
         LabelValue(t.nakshatra, t.spanLine(p.nakshatras, p.nextSunrise, phrases::nakshatra, fmt::time))
         LabelValue(t.yoga, t.spanLine(p.yogas, p.nextSunrise, { t.yogaNames[it] }, fmt::time))
         LabelValue(t.karana, t.spanLine(p.karanas, p.nextSunrise, t::karanaName, fmt::time))
+        OutlinedButton(onClick = { sharing = true }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(ShareText.current().sharePanchang)
+        }
+    }
+    if (sharing) {
+        PanchangShareSheet(panchangShareContent(t, p, city.label, locale, fmt, phrases)) { sharing = false }
     }
 }
 

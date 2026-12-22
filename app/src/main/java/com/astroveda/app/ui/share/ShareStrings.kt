@@ -19,6 +19,8 @@ data class ShareStrings(
     val shareYourKundli: String = "Share your kundli",
     val shareKundli: String = "Share kundli",
     val kundliImageText: String = "My Vedic birth chart from JeeveAstro ✨",
+    val sharePanchang: String = "Share today's Panchang",
+    val panchangImageText: String = "Daily Panchang for {date} · JeeveAstro",
 )
 
 val ShareText = Localized(
@@ -40,6 +42,8 @@ val ShareText = Localized(
             shareYourKundli = "अपनी कुंडली साझा करें",
             shareKundli = "कुंडली साझा करें",
             kundliImageText = "JeeveAstro से मेरी वैदिक जन्म कुंडली ✨",
+            sharePanchang = "आज का पंचांग साझा करें",
+            panchangImageText = "{date} का दैनिक पंचांग · JeeveAstro",
         ),
         Language.BENGALI to ShareStrings(
             forName = "নাম: {name}",
@@ -57,6 +61,8 @@ val ShareText = Localized(
             shareYourKundli = "আপনার কুণ্ডলী শেয়ার করুন",
             shareKundli = "কুণ্ডলী শেয়ার করুন",
             kundliImageText = "JeeveAstro থেকে আমার বৈদিক জন্মকুণ্ডলী ✨",
+            sharePanchang = "আজকের পঞ্জিকা শেয়ার করুন",
+            panchangImageText = "{date} তারিখের দৈনিক পঞ্জিকা · JeeveAstro",
         ),
         Language.TELUGU to ShareStrings(
             forName = "{name} కోసం",
@@ -74,6 +80,8 @@ val ShareText = Localized(
             shareYourKundli = "మీ జాతకాన్ని షేర్ చేయండి",
             shareKundli = "జాతకాన్ని షేర్ చేయండి",
             kundliImageText = "JeeveAstro నుండి నా వైదిక జన్మ జాతకం ✨",
+            sharePanchang = "నేటి పంచాంగాన్ని షేర్ చేయండి",
+            panchangImageText = "{date} దైనిక పంచాంగం · JeeveAstro",
         ),
         Language.MARATHI to ShareStrings(
             forName = "{name} यांच्यासाठी",
@@ -91,6 +99,8 @@ val ShareText = Localized(
             shareYourKundli = "तुमची कुंडली शेअर करा",
             shareKundli = "कुंडली शेअर करा",
             kundliImageText = "JeeveAstro कडून माझी वैदिक जन्मकुंडली ✨",
+            sharePanchang = "आजचे पंचांग शेअर करा",
+            panchangImageText = "{date} चे दैनिक पंचांग · JeeveAstro",
         ),
         Language.TAMIL to ShareStrings(
             forName = "பெயர்: {name}",
@@ -108,6 +118,8 @@ val ShareText = Localized(
             shareYourKundli = "உங்கள் ஜாதகத்தைப் பகிருங்கள்",
             shareKundli = "ஜாதகத்தைப் பகிர்",
             kundliImageText = "JeeveAstro-வில் என் வேத ஜாதகம் ✨",
+            sharePanchang = "இன்றைய பஞ்சாங்கத்தைப் பகிர்",
+            panchangImageText = "{date} தினசரி பஞ்சாங்கம் · JeeveAstro",
         ),
         Language.GUJARATI to ShareStrings(
             forName = "{name} માટે",
@@ -125,6 +137,8 @@ val ShareText = Localized(
             shareYourKundli = "તમારી કુંડળી શેર કરો",
             shareKundli = "કુંડળી શેર કરો",
             kundliImageText = "JeeveAstro પરથી મારી વૈદિક જન્મકુંડળી ✨",
+            sharePanchang = "આજનું પંચાંગ શેર કરો",
+            panchangImageText = "{date} નું દૈનિક પંચાંગ · JeeveAstro",
         ),
         Language.KANNADA to ShareStrings(
             forName = "ಹೆಸರು: {name}",
@@ -142,6 +156,8 @@ val ShareText = Localized(
             shareYourKundli = "ನಿಮ್ಮ ಜಾತಕ ಹಂಚಿಕೊಳ್ಳಿ",
             shareKundli = "ಜಾತಕ ಹಂಚಿಕೊಳ್ಳಿ",
             kundliImageText = "JeeveAstro ನಿಂದ ನನ್ನ ವೈದಿಕ ಜನ್ಮ ಜಾತಕ ✨",
+            sharePanchang = "ಇಂದಿನ ಪಂಚಾಂಗ ಹಂಚಿಕೊಳ್ಳಿ",
+            panchangImageText = "{date} ದೈನಿಕ ಪಂಚಾಂಗ · JeeveAstro",
         ),
         Language.MALAYALAM to ShareStrings(
             forName = "പേര്: {name}",
@@ -159,6 +175,8 @@ val ShareText = Localized(
             shareYourKundli = "നിങ്ങളുടെ ജാതകം പങ്കിടുക",
             shareKundli = "ജാതകം പങ്കിടുക",
             kundliImageText = "JeeveAstro-യിൽ നിന്നുള്ള എന്റെ വൈദിക ജനന ജാതകം ✨",
+            sharePanchang = "ഇന്നത്തെ പഞ്ചാംഗം പങ്കിടുക",
+            panchangImageText = "{date} ദൈനംദിന പഞ്ചാംഗം · JeeveAstro",
         ),
         Language.PUNJABI to ShareStrings(
             forName = "{name} ਲਈ",
@@ -176,6 +194,8 @@ val ShareText = Localized(
             shareYourKundli = "ਆਪਣੀ ਕੁੰਡਲੀ ਸਾਂਝੀ ਕਰੋ",
             shareKundli = "ਕੁੰਡਲੀ ਸਾਂਝੀ ਕਰੋ",
             kundliImageText = "JeeveAstro ਤੋਂ ਮੇਰੀ ਵੈਦਿਕ ਜਨਮ ਕੁੰਡਲੀ ✨",
+            sharePanchang = "ਅੱਜ ਦਾ ਪੰਚਾਂਗ ਸਾਂਝਾ ਕਰੋ",
+            panchangImageText = "{date} ਦਾ ਰੋਜ਼ਾਨਾ ਪੰਚਾਂਗ · JeeveAstro",
         ),
         Language.ODIA to ShareStrings(
             forName = "{name} ପାଇଁ",
@@ -193,6 +213,8 @@ val ShareText = Localized(
             shareYourKundli = "ଆପଣଙ୍କ କୁଣ୍ଡଳୀ ସେୟାର୍ କରନ୍ତୁ",
             shareKundli = "କୁଣ୍ଡଳୀ ସେୟାର୍ କରନ୍ତୁ",
             kundliImageText = "JeeveAstro ରୁ ମୋର ବୈଦିକ ଜନ୍ମ କୁଣ୍ଡଳୀ ✨",
+            sharePanchang = "ଆଜିର ପଞ୍ଜିକା ସେୟାର୍ କରନ୍ତୁ",
+            panchangImageText = "{date} ର ଦୈନିକ ପଞ୍ଜିକା · JeeveAstro",
         ),
     ),
 )
