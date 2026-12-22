@@ -281,6 +281,10 @@ private fun PickerField(
 // Date picker
 // ---------------------------------------------------------------------------
 
+/** UTC millis of the date whose month the birth-date picker opens on. */
+internal fun birthPickerMonthMillis(entered: LocalDate?): Long =
+    (entered ?: LocalDate.of(1995, 1, 1)).toEpochDay() * 86_400_000L
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthDatePickerDialog(
@@ -292,6 +296,7 @@ private fun BirthDatePickerDialog(
     val todayMillis = remember { LocalDate.now().toEpochDay() * 86_400_000L }
     val pickerState = rememberDatePickerState(
         initialSelectedDateMillis = initial?.let { it.toEpochDay() * 86_400_000L },
+        initialDisplayedMonthMillis = birthPickerMonthMillis(initial),
         yearRange = 1900..LocalDate.now().year,
         // Birth dates cannot be in the future.
         selectableDates = object : SelectableDates {
