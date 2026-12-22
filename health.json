@@ -1,26 +1,25 @@
 {
- "date": "2026-12-21",
- "time": "2026-12-21T09:28:23+00:00",
+ "date": "2026-12-22",
+ "time": "2026-12-22T02:47:12+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "ok",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "failed: Social numbers could not be read from instagram reel: HTTP 400: (#10) Application does not have permission for this action",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "ok",
+  "dev queue": "ok",
   "build check": "ok",
-  "release train": "already done today",
+  "release train": "ok",
   "setup check": "ok"
  },
  "sources_failed": {},
- "escalations": 1,
+ "escalations": 0,
  "did": [
-  "social playbook updated",
-  "scouted 6 video format(s) from YouTube Shorts",
-  "weekly strategy review"
+  "post \"Using Gulika for auspicious starts\" on bluesky, instagram and as a video on bluesky and a reel on instagram and a short on youtube",
+  "release v1.2.4 (13) uploaded at 20%"
  ]
 }
