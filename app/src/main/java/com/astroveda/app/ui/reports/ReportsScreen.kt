@@ -44,8 +44,10 @@ import com.astroveda.app.data.ReadingAccess
 import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.UserProfile
+import com.astroveda.app.data.Viewing
 import com.astroveda.app.ui.PremiumPreviewChip
 import com.astroveda.app.ui.birth.BirthOnboarding
+import com.astroveda.app.ui.kundli.ViewingChip
 
 // ---------------------------------------------------------------------------
 // Entry point
@@ -117,7 +119,8 @@ fun ReportsScreen(
                 )
             }
         } else {
-            val chart = UserProfile.chart
+            val viewingId = Viewing.personId
+            val chart = if (viewingId != null) Viewing.chart else UserProfile.chart
             Column(
                 modifier = modifier
                     .fillMaxSize()
@@ -126,6 +129,10 @@ fun ReportsScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 ReportsHeader()
+
+                if (viewingId != null) {
+                    ViewingChip(name = Viewing.name ?: "", onBackToMe = { Viewing.backToMe() })
+                }
 
                 if (chart == null) {
                     BirthOnboarding()

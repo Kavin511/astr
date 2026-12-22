@@ -9,17 +9,27 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.astroveda.app.data.FirebaseServices
+import com.astroveda.app.data.PeopleOps
+import com.astroveda.app.data.PeopleStore
+import com.astroveda.app.data.Person
 import com.astroveda.app.data.PremiumStore
+import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.planner.CriterionSection
 import com.astroveda.app.data.planner.PlannerStore
+import com.astroveda.app.data.toBirthInput
+import com.astroveda.app.data.toSavedBirth
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,16 +105,33 @@ class MatchViewModel : ViewModel() {
     }
 }
 
+/** Who a match-screen side is drawn from. */
+sealed class MatchSource {
+    object Me : MatchSource()
+    data class Saved(val personId: String) : MatchSource()
+    object Typed : MatchSource()
+}
+
 @Composable
 fun MatchScreen(
     modifier: Modifier = Modifier,
     viewModel: MatchViewModel = viewModel { MatchViewModel() },
     onOpenPremium: (String) -> Unit = {},
 ) {
-    val groomState = rememberBirthEntryState()
-    val brideState = rememberBirthEntryState()
+    val groomTyped = rememberBirthEntryState()
+    val brideTyped = rememberBirthEntryState()
     val s = com.astroveda.app.ui.strings()
     val t = MatchText.current()
+    val people by PeopleStore.people.collectAsState()
+    val isPremium by PremiumStore.isPremium.collectAsState()
+
+    // Default to Me only when the user actually has birth details; otherwise
+    // Typed, so an empty-chart user still gets a working form. Kept in plain
+    // Compose state: MatchSource is a sealed hierarchy, not Parcelable, so a
+    // process-death restore would drop it anyway.
+    val initialDefault = if (UserProfile.birth != null) MatchSource.Me else MatchSource.Typed
+    var groomSrc by remember { mutableStateOf<MatchSource>(initialDefault) }
+    var brideSrc by remember { mutableStateOf<MatchSource>(MatchSource.Typed) }
 
     Column(
         modifier = modifier
@@ -125,19 +152,28 @@ fun MatchScreen(
 
         PartnerChecklist { onOpenPremium("partner_checklist") }
 
-        // Birth details section — BirthEntry itself renders a titled Card,
-        // so we only add a section label for grouping and let the two cards
-        // stack with the parent's 16.dp arrangement.
         Text(
             s.birthDetails,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        BirthEntry(state = groomState, title = t.groom)
-        BirthEntry(state = brideState, title = t.bride)
+        SideChooser(
+            label = t.groom,
+            source = groomSrc,
+            people = people,
+            typedState = groomTyped,
+            onChange = { groomSrc = it },
+        )
+        SideChooser(
+            label = t.bride,
+            source = brideSrc,
+            people = people,
+            typedState = brideTyped,
+            onChange = { brideSrc = it },
+        )
 
-        val groom = groomState.toBirthInput()
-        val bride = brideState.toBirthInput()
+        val groom = inputFor(groomSrc, groomTyped)
+        val bride = inputFor(brideSrc, brideTyped)
         Button(
             onClick = { if (groom != null && bride != null) viewModel.match(groom, bride) },
             enabled = groom != null && bride != null,
@@ -153,6 +189,17 @@ fun MatchScreen(
                 t.checkCompatibility,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+            )
+        }
+
+        if (viewModel.result != null) {
+            SaveTypedSideRow(
+                groomTyped = groomSrc == MatchSource.Typed,
+                brideTyped = brideSrc == MatchSource.Typed,
+                groomState = groomTyped,
+                brideState = brideTyped,
+                isPremium = isPremium,
+                onOpenPremium = { onOpenPremium("match_save") },
             )
         }
 
@@ -495,4 +542,133 @@ private fun PartnerChecklist(onOpenPremium: () -> Unit) {
             Text(r.privacy, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** The "Choose: Me / saved people / Type details" chip row for one side. */
+@Composable
+private fun SideChooser(
+    label: String,
+    source: MatchSource,
+    people: List<Person>,
+    typedState: com.astroveda.app.ui.birth.BirthEntryState,
+    onChange: (MatchSource) -> Unit,
+) {
+    val pt = com.astroveda.app.ui.profile.PeopleText.current()
+    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(label, style = MaterialTheme.typography.titleMedium)
+            // Chip row: Me, each saved person, Type details.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (UserProfile.birth != null) {
+                    FilterChip(
+                        selected = source is MatchSource.Me,
+                        onClick = { onChange(MatchSource.Me) },
+                        label = { Text(pt.me) },
+                    )
+                }
+                people.forEach { p ->
+                    FilterChip(
+                        selected = source is MatchSource.Saved && source.personId == p.id,
+                        onClick = { onChange(MatchSource.Saved(p.id)) },
+                        label = { Text(p.displayNameForMatch(pt)) },
+                    )
+                }
+                FilterChip(
+                    selected = source is MatchSource.Typed,
+                    onClick = { onChange(MatchSource.Typed) },
+                    label = { Text(pt.typeDetails) },
+                )
+            }
+            if (source is MatchSource.Typed) {
+                BirthEntry(state = typedState, title = label)
+            }
+        }
+    }
+}
+
+private fun Person.displayNameForMatch(pt: com.astroveda.app.ui.profile.PeopleStrings): String =
+    birth.name.trim().takeUnless { it.isEmpty() || it == "Chart" }
+        ?: relation?.trim()?.takeIf { it.isNotBlank() }
+        ?: pt.people
+
+private fun inputFor(source: MatchSource, typed: com.astroveda.app.ui.birth.BirthEntryState): BirthInput? = when (source) {
+    is MatchSource.Me -> UserProfile.birth
+    is MatchSource.Saved -> PeopleStore.get(source.personId)?.birth?.toBirthInput()
+    is MatchSource.Typed -> typed.toBirthInput()
+}
+
+/** Prompt to save a side that was typed by hand, once a match has been produced. */
+@Composable
+private fun SaveTypedSideRow(
+    groomTyped: Boolean,
+    brideTyped: Boolean,
+    groomState: com.astroveda.app.ui.birth.BirthEntryState,
+    brideState: com.astroveda.app.ui.birth.BirthEntryState,
+    isPremium: Boolean,
+    onOpenPremium: () -> Unit,
+) {
+    val pt = com.astroveda.app.ui.profile.PeopleText.current()
+    val scope = rememberCoroutineScope()
+    val canAdd = PeopleStore.canAdd(isPremium)
+    val groomBirth = groomState.toBirthInput().takeIf { groomTyped }
+    val brideBirth = brideState.toBirthInput().takeIf { brideTyped }
+    if (groomBirth == null && brideBirth == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        groomBirth?.let { b ->
+            SaveToPeopleButton(
+                name = b.name.takeUnless { it == "Chart" } ?: "",
+                city = groomState.city?.label,
+                birth = b,
+                canAdd = canAdd,
+                onOpenPremium = onOpenPremium,
+                scope = scope,
+                pt = pt,
+            )
+        }
+        brideBirth?.let { b ->
+            SaveToPeopleButton(
+                name = b.name.takeUnless { it == "Chart" } ?: "",
+                city = brideState.city?.label,
+                birth = b,
+                canAdd = canAdd,
+                onOpenPremium = onOpenPremium,
+                scope = scope,
+                pt = pt,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SaveToPeopleButton(
+    name: String,
+    city: String?,
+    birth: BirthInput,
+    canAdd: Boolean,
+    onOpenPremium: () -> Unit,
+    scope: kotlinx.coroutines.CoroutineScope,
+    pt: com.astroveda.app.ui.profile.PeopleStrings,
+) {
+    var saved by remember { mutableStateOf(false) }
+    val label = pt.saveToPeople.replace("{name}", name.ifBlank { pt.me })
+    OutlinedButton(
+        onClick = {
+            if (!canAdd) {
+                onOpenPremium()
+                return@OutlinedButton
+            }
+            val person = Person(
+                id = PeopleOps.newId(),
+                birth = birth.toSavedBirth(),
+                ayanamsa = AstroSettings.chartConfig().ayanamsa.name,
+                cityLabel = city,
+            )
+            scope.launch { PeopleStore.add(person); saved = true }
+        },
+        enabled = !saved,
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(if (saved) "✓ $label" else label) }
 }

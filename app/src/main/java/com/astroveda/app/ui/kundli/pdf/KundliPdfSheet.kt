@@ -82,7 +82,12 @@ private val PREVIEW_SIZE = 140.dp
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun KundliPdfSheet(chart: Chart, ayanamsa: Ayanamsa, onDismiss: () -> Unit) {
+fun KundliPdfSheet(
+    chart: Chart,
+    ayanamsa: Ayanamsa,
+    onDismiss: () -> Unit,
+    cityLabel: String? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val t = KundliPdfText.current()
@@ -104,12 +109,12 @@ fun KundliPdfSheet(chart: Chart, ayanamsa: Ayanamsa, onDismiss: () -> Unit) {
             PdfChart.RASI to rasiLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false),
             PdfChart.NAVAMSA to navamsaLayer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false),
         )
-        val cityLabel = UserProfile.cityLabel.takeIf { UserProfile.chart == chart }
+        val label = cityLabel ?: UserProfile.cityLabel.takeIf { UserProfile.chart == chart }
         val locale = KundliFormat.locale(lang.code)
         val link = "https://play.google.com/store/apps/details?id=${context.packageName}"
         progress = 0f
         val uri = withContext(Dispatchers.IO) {
-            val blocks = KundliPdfContent.build(chart, cityLabel, ayanamsa, lang, Instant.now(), LocalDate.now())
+            val blocks = KundliPdfContent.build(chart, label, ayanamsa, lang, Instant.now(), LocalDate.now())
             val renderer = KundliPdfRenderer(
                 charts = charts,
                 pageLabel = { page, total ->

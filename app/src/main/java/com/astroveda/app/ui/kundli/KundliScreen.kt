@@ -70,6 +70,7 @@ import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingAccess
 import com.astroveda.app.data.ReadingGroup
 import com.astroveda.app.data.ReadingTopic
+import com.astroveda.app.data.Viewing
 import com.astroveda.app.ui.PremiumPreviewChip
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
@@ -84,12 +85,9 @@ import java.time.Instant
 import java.time.ZoneId
 
 class KundliViewModel : ViewModel() {
-    // Seed from the saved kundli so returning users see their chart on this tab
-    // without re-casting (the birth form stays available to cast a new one).
-    var chart by mutableStateOf(com.astroveda.app.data.UserProfile.chart)
-        private set
-    var chartConfig by mutableStateOf(com.astroveda.app.data.UserProfile.chartConfig)
-        private set
+    // No chart caching: the screen reads [Viewing.chart] (viewed person) or
+    // [UserProfile.chart] (me). Caching here would cross-contaminate between
+    // the two during a switch.
     var castFailed by mutableStateOf(false)
         private set
 
@@ -97,13 +95,10 @@ class KundliViewModel : ViewModel() {
         try {
             val config = com.astroveda.app.data.AstroSettings.chartConfig()
             val c = Astro.engine(config).computeChart(birth)
-            chart = c
-            chartConfig = config
-            com.astroveda.app.data.UserProfile.set(birth, c, config, cityLabel)  // ground chat + persist
+            com.astroveda.app.data.UserProfile.set(birth, c, config, cityLabel)
             castFailed = false
         } catch (e: Exception) {
             Log.e("KundliViewModel", "computeChart failed", e)
-            chart = null
             castFailed = true
         }
     }
@@ -114,15 +109,20 @@ fun KundliScreen(
     modifier: Modifier = Modifier,
     viewModel: KundliViewModel = viewModel { KundliViewModel() },
     onOpenPremium: () -> Unit = {},
+    onEditPerson: (String) -> Unit = {},
 ) {
-    // Seed the form from the saved chart so "Edit birth details" opens with the
-    // existing name/date/time/place pre-filled (blank on first run).
+    val viewingId = Viewing.personId
+    val chart = if (viewingId != null) Viewing.chart else com.astroveda.app.data.UserProfile.chart
+    val chartConfig = (if (viewingId != null) Viewing.config else com.astroveda.app.data.UserProfile.chartConfig)
+        ?: com.astroveda.app.data.UserProfile.chartConfig
+    // Seed the Edit-my-details form from "me" — a person's edit goes through
+    // Profile → Edit, not through the in-screen form (so the write never
+    // overwrites "me" with someone else's details).
     val state = rememberBirthEntryState(
         seed = com.astroveda.app.data.UserProfile.birth,
         cityLabel = com.astroveda.app.data.UserProfile.cityLabel,
     )
-    val chart = viewModel.chart
-    var showForm by remember { mutableStateOf(chart == null) }
+    var showForm by remember { mutableStateOf(chart == null && viewingId == null) }
     var openReading by rememberSaveable { mutableStateOf<ReadingTopic?>(null) }
     var showPdf by rememberSaveable { mutableStateOf(false) }
 
@@ -163,12 +163,18 @@ fun KundliScreen(
         }
 
         if (chart != null && !showForm) {
+            // -- Viewing chip (only when viewing someone else) --------------
+            if (viewingId != null) {
+                ViewingChip(name = Viewing.name ?: "", onBackToMe = { Viewing.backToMe() })
+            }
             // -- Result: basics hero + tabbed detail ------------------------
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                TextButton(onClick = { showForm = true }) {
+                TextButton(onClick = {
+                    if (viewingId != null) onEditPerson(viewingId) else showForm = true
+                }) {
                     Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(s.editBirthDetails, style = scriptSafe(MaterialTheme.typography.labelLarge))
@@ -180,11 +186,16 @@ fun KundliScreen(
                 }
             }
             if (showPdf) {
-                KundliPdfSheet(chart = chart, ayanamsa = viewModel.chartConfig.ayanamsa, onDismiss = { showPdf = false })
+                KundliPdfSheet(
+                    chart = chart,
+                    ayanamsa = chartConfig.ayanamsa,
+                    cityLabel = if (viewingId != null) Viewing.cityLabel else null,
+                    onDismiss = { showPdf = false },
+                )
             }
             BasicsCard(chart)
-            BirthTimeNote(chart, viewModel.chartConfig)
-            KundliTabs(chart, viewModel.chartConfig.ayanamsa, onOpenReading = { topic -> openReading = topic })
+            BirthTimeNote(chart, chartConfig)
+            KundliTabs(chart, chartConfig.ayanamsa, onOpenReading = { topic -> openReading = topic })
         } else {
             // -- Birth-details form -----------------------------------------
             BirthEntry(state = state, title = s.birthDetails)
@@ -395,9 +406,11 @@ private fun ChartTabCard(chart: Chart, ayanamsa: Ayanamsa) {
     val locale = rememberKundliLocale()
     var showShare by remember { mutableStateOf(false) }
     if (showShare) {
+        val personName = Viewing.name
+            ?: com.astroveda.app.data.UserProfile.birth?.name?.takeUnless { it == "Chart" }
         com.astroveda.app.ui.share.ChartShareSheet(
             chart = chart,
-            personName = com.astroveda.app.data.UserProfile.birth?.name?.takeUnless { it == "Chart" },
+            personName = personName,
             onDismiss = { showShare = false },
         )
     }
@@ -726,6 +739,29 @@ private fun BirthTimeNote(chart: Chart, config: ChartConfig) {
                 Text(line.replace("{m}", e.minutes.toString()), style = scriptSafe(MaterialTheme.typography.bodyMedium))
             }
             Text(b.footer, style = scriptSafe(MaterialTheme.typography.bodySmall), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+internal fun ViewingChip(name: String, onBackToMe: () -> Unit) {
+    val t = com.astroveda.app.ui.profile.PeopleText.current()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = RoundedCornerShape(12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                t.viewing.replace("{name}", name),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onBackToMe) { Text(t.backToMe) }
         }
     }
 }

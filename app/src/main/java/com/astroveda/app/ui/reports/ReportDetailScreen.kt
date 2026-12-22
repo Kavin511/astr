@@ -61,6 +61,8 @@ import com.astroveda.app.data.StreakStore
 import com.astroveda.app.data.TransitProvider
 import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.ValueMoments
+import com.astroveda.app.data.Viewing
+import com.astroveda.app.data.toBirthInput
 import com.astroveda.app.ui.today.TodayRepository
 import com.astroveda.app.ui.today.TodayText
 import com.astroveda.app.ui.today.overall
@@ -135,10 +137,14 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
      */
     fun fetchIfNeeded() {
         val lang = AstroSettings.language
-        val current = UserProfile.chart
+        val viewingId = Viewing.personId
+        val current = if (viewingId != null) Viewing.chart else UserProfile.chart
         // Reading today's horoscope is the streak-building event (retention hook).
-        if (topic == ReadingTopic.TODAY && current != null) StreakStore.recordVisitToday()
-        val config = UserProfile.chartConfig
+        // Only count the user's own readings — a chart they open for someone else
+        // isn't their daily habit.
+        if (topic == ReadingTopic.TODAY && current != null && viewingId == null) StreakStore.recordVisitToday()
+        val config = (if (viewingId != null) Viewing.config else UserProfile.chartConfig)
+            ?: UserProfile.chartConfig
         val next = Basis(
             lang,
             current,
@@ -161,8 +167,12 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                 val transit = if (topic.needsTransit()) {
                     runCatching { TransitProvider.current(config, now) }.getOrNull()
                 } else null
-                // Current age from the saved birth date makes readings life-stage aware.
-                val age = UserProfile.birth?.let { b ->
+                // Current age from the viewed person's (or the user's own) birth
+                // date makes readings life-stage aware.
+                val birthForAge = if (viewingId != null) {
+                    com.astroveda.app.data.PeopleStore.get(viewingId)?.birth?.toBirthInput()
+                } else UserProfile.birth
+                val age = birthForAge?.let { b ->
                     runCatching {
                         java.time.Period.between(
                             java.time.LocalDate.of(b.year, b.month, b.day),
@@ -409,7 +419,7 @@ private fun ReadingBody(
         com.astroveda.app.ui.share.ShareCardSheet(
             title = topicTitle,
             text = text,
-            personName = UserProfile.birth?.name?.takeUnless { it == "Chart" },
+            personName = Viewing.name ?: UserProfile.birth?.name?.takeUnless { it == "Chart" },
             onDismiss = { showShareSheet = false },
         )
     }
