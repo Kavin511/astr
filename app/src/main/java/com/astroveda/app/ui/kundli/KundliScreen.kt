@@ -85,9 +85,6 @@ import java.time.Instant
 import java.time.ZoneId
 
 class KundliViewModel : ViewModel() {
-    // No chart caching: the screen reads [Viewing.chart] (viewed person) or
-    // [UserProfile.chart] (me). Caching here would cross-contaminate between
-    // the two during a switch.
     var castFailed by mutableStateOf(false)
         private set
 
@@ -115,9 +112,6 @@ fun KundliScreen(
     val chart = if (viewingId != null) Viewing.chart else com.astroveda.app.data.UserProfile.chart
     val chartConfig = (if (viewingId != null) Viewing.config else com.astroveda.app.data.UserProfile.chartConfig)
         ?: com.astroveda.app.data.UserProfile.chartConfig
-    // Seed the Edit-my-details form from "me" — a person's edit goes through
-    // Profile → Edit, not through the in-screen form (so the write never
-    // overwrites "me" with someone else's details).
     val state = rememberBirthEntryState(
         seed = com.astroveda.app.data.UserProfile.birth,
         cityLabel = com.astroveda.app.data.UserProfile.cityLabel,

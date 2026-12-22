@@ -48,8 +48,7 @@ data class Person(
 )
 
 /**
- * Pure list/limit/JSON logic for the people list, kept free of Android types so
- * every rule is exercised from JVM tests.
+ * List, limit and JSON logic for the people list, free of Android types.
  */
 object PeopleOps {
 

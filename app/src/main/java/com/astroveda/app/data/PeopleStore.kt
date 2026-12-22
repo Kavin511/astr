@@ -11,12 +11,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The user's saved charts for family and friends. One JSON string under the
- * `others` key in the shared `astr_profile` DataStore — kept separate from the
- * legacy `UserProfile` keys so "me" cannot be accidentally overwritten and a
- * rollback to the pre-People app loses nothing.
+ * `others` key in the shared `astr_profile` DataStore.
  */
 object PeopleStore {
 
@@ -47,10 +46,12 @@ object PeopleStore {
 
     suspend fun update(person: Person) {
         mutate { PeopleOps.update(it, person) }
+        if (Viewing.personId == person.id) withContext(Dispatchers.Default) { Viewing.switchTo(person) }
     }
 
     suspend fun delete(id: String) {
         mutate { PeopleOps.delete(it, id) }
+        if (Viewing.personId == id) Viewing.backToMe()
     }
 
     /** Called from account deletion so the in-memory list drops along with the DataStore wipe. */
@@ -60,9 +61,8 @@ object PeopleStore {
 
     private suspend fun mutate(op: (List<Person>) -> List<Person>) {
         if (!::appContext.isInitialized) return
-        val next = op(_people.value)
-        appContext.astrProfileStore.edit { it[K_OTHERS] = PeopleOps.encode(next) }
-        _people.value = next
+        val stored = appContext.astrProfileStore.edit { it[K_OTHERS] = PeopleOps.encode(op(PeopleOps.decode(it[K_OTHERS]))) }
+        _people.value = PeopleOps.decode(stored[K_OTHERS])
     }
 
     private suspend fun restore() {

@@ -125,10 +125,6 @@ fun MatchScreen(
     val people by PeopleStore.people.collectAsState()
     val isPremium by PremiumStore.isPremium.collectAsState()
 
-    // Default to Me only when the user actually has birth details; otherwise
-    // Typed, so an empty-chart user still gets a working form. Kept in plain
-    // Compose state: MatchSource is a sealed hierarchy, not Parcelable, so a
-    // process-death restore would drop it anyway.
     val initialDefault = if (UserProfile.birth != null) MatchSource.Me else MatchSource.Typed
     var groomSrc by remember { mutableStateOf<MatchSource>(initialDefault) }
     var brideSrc by remember { mutableStateOf<MatchSource>(MatchSource.Typed) }
