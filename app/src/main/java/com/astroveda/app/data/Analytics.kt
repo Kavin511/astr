@@ -25,6 +25,7 @@ object Analytics {
         const val PURCHASE_RESULT = "purchase_result"
         const val PDF_EXPORT = "pdf_export"
         const val SHARE_CARD = "share_card"
+        const val SHARE_TODAY = "share_today"
         const val REVIEW_PROMPT = "review_prompt"
         const val FEEDBACK_OPEN = "feedback_open"
         const val ASK_OPEN = "ask_open"

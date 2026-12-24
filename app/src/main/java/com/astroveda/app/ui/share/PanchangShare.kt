@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.share
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,9 +45,11 @@ import com.astroveda.app.ui.today.TimeFormat
 import com.astroveda.app.ui.today.TodayStrings
 import com.astroveda.app.ui.today.karanaName
 import com.astroveda.app.ui.today.nakshatra
+import com.astroveda.app.ui.today.observanceName
 import com.astroveda.app.ui.today.pakshaName
 import com.astroveda.app.ui.today.spanLine
 import com.astroveda.app.ui.today.tithiName
+import com.astroveda.core.ObservanceDay
 import com.astroveda.core.Panchang
 import com.astroveda.core.Phrases
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +64,7 @@ internal data class PanchangShareContent(
     val date: String,
     val city: String,
     val rows: List<Pair<String, String>>,
+    val text: String = "",
 )
 
 internal fun panchangShareContent(
@@ -69,10 +74,23 @@ internal fun panchangShareContent(
     locale: Locale,
     fmt: TimeFormat,
     phrases: Phrases,
+    observances: List<ObservanceDay> = emptyList(),
+    footer: String = "",
 ): PanchangShareContent = PanchangShareContent(
     title = t.panchangTitle,
     date = "${t.varaNames[p.vara]} · ${DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(p.date)}",
     city = city,
+    text = TodayShareText.format(
+        date = "${t.varaNames[p.vara]} · ${DateTimeFormatter.ofPattern("d MMMM yyyy", locale).format(p.date)}",
+        details = listOf(
+            "${t.tithi} · ${t.pakshaName(p.paksha)}" to t.spanLine(p.tithis, p.nextSunrise, t::tithiName, fmt::time),
+            t.nakshatra to t.spanLine(p.nakshatras, p.nextSunrise, phrases::nakshatra, fmt::time),
+            t.sunrise to fmt.time(p.sunrise),
+            t.sunset to fmt.time(p.sunset),
+        ),
+        vrats = observances.filter { it.date == p.date }.map { t.observanceName(it) },
+        footer = footer,
+    ),
     rows = listOf(
         t.sunrise to fmt.time(p.sunrise),
         t.sunset to fmt.time(p.sunset),
@@ -166,6 +184,19 @@ internal fun PanchangShareSheet(content: PanchangShareContent, onDismiss: () -> 
                 Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(t.shareImage)
+            }
+            TextButton(
+                onClick = {
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, content.text)
+                    }
+                    context.startActivity(Intent.createChooser(intent, t.sharePanchang))
+                    Analytics.log(Analytics.Event.SHARE_TODAY)
+                    onDismiss()
+                },
+            ) {
+                Text(t.shareAsText)
             }
             Spacer(Modifier.height(12.dp))
         }

@@ -217,7 +217,7 @@ private fun TodayContent(
             val moonSignLord = ChartInsights.signLord(chart.planet("Moon").signIndex)
             DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord, onAsk) { onOpenReading(ReadingTopic.TODAY) }
             GoodForCard(t, s.data.muhurta)
-            PanchangCard(t, s.data.panchang, city, locale, fmt, phrases)
+            PanchangCard(t, s.data.panchang, city, locale, fmt, phrases, s.data.observances)
             TimingsCard(t, s.data.panchang, now, fmt)
             LuckyCard(t, s.data.outlook.lucky, now, fmt, phrases, lang.code)
             ObservancesCard(t, s.data.observances, date, locale)
@@ -408,7 +408,15 @@ private fun ScoreRing(score: Int, color: Color) {
 }
 
 @Composable
-private fun PanchangCard(t: TodayStrings, p: Panchang, city: City, locale: Locale, fmt: TimeFormat, phrases: Phrases) {
+private fun PanchangCard(
+    t: TodayStrings,
+    p: Panchang,
+    city: City,
+    locale: Locale,
+    fmt: TimeFormat,
+    phrases: Phrases,
+    observances: List<ObservanceDay>,
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
     SectionCard(t.panchangTitle) {
@@ -458,7 +466,8 @@ private fun PanchangCard(t: TodayStrings, p: Panchang, city: City, locale: Local
         }
     }
     if (sharing) {
-        PanchangShareSheet(panchangShareContent(t, p, city.label, locale, fmt, phrases)) { sharing = false }
+        val footer = ShareText.current().todayShareFooter
+        PanchangShareSheet(panchangShareContent(t, p, city.label, locale, fmt, phrases, observances, footer)) { sharing = false }
     }
 }
 
