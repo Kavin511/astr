@@ -31,5 +31,6 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           healthcheck-url: ${{ secrets.HEALTHCHECK_URL }}
           force: ${{ github.event.inputs.force }}
-          social-secrets: ${{ toJSON(secrets) }}
+          social-secrets: >-
+            {"BLUESKY_APP_PASSWORD": ${{ toJSON(secrets.BLUESKY_APP_PASSWORD) }}, "BLUESKY_HANDLE": ${{ toJSON(secrets.BLUESKY_HANDLE) }}, "GCP_SA_KEY": ${{ toJSON(secrets.GCP_SA_KEY) }}, "GOOGLE_SERVICES_JSON": ${{ toJSON(secrets.GOOGLE_SERVICES_JSON) }}, "IG_TOKEN": ${{ toJSON(secrets.IG_TOKEN) }}, "IG_USER_ID": ${{ toJSON(secrets.IG_USER_ID) }}, "KEYSTORE_B64": ${{ toJSON(secrets.KEYSTORE_B64) }}, "KEYSTORE_PROPERTIES": ${{ toJSON(secrets.KEYSTORE_PROPERTIES) }}, "YT_CLIENT_ID": ${{ toJSON(secrets.YT_CLIENT_ID) }}, "YT_CLIENT_SECRET": ${{ toJSON(secrets.YT_CLIENT_SECRET) }}, "YT_REFRESH_TOKEN": ${{ toJSON(secrets.YT_REFRESH_TOKEN) }}}
           paused: ${{ vars.COMPANY_PAUSED }}
