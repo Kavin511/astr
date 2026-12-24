@@ -1,16 +1,19 @@
 {
- "vc": 13,
- "name": "1.2.4",
- "uploaded": "2026-12-22",
- "changed": "2026-12-22",
+ "vc": 14,
+ "name": "1.2.5",
+ "uploaded": "2026-12-24",
+ "changed": "2026-12-24",
  "fraction": 0.2,
  "status": "inProgress",
- "commit": "cd206a5cbe9ce15240fd21b50352e350f1d67134",
+ "commit": "8f48a3d51a82c29f9b66a8f7fb5c6ca7a5a2e3db",
  "shipped": [
-  "#29 JeeveAstro: Add 'Ask' entry point to Kundli report PDFs",
-  "#9 JeeveAstro: Optimize ASO Metadata for High-Volume Keywords"
+  "#44 JeeveAstro: Kundli cards say 'Your' while viewing a saved person",
+  "#40 JeeveAstro: keep the Profile and language buttons reachable while scrolling",
+  "#39 JeeveAstro: show and edit my birth details from Profile",
+  "#38 JeeveAstro: birth date picker should open near a birth year, not today",
+  "#28 JeeveAstro: Enable shareable 'Daily Panchang' social images"
  ],
- "summary": "Added 'Ask' feature to Kundli PDF reports and optimized app discoverability.",
+ "summary": "Added support for saving charts of family and friends, shareable Panchang images, and general interface improvements.",
  "permissions": [
   "android.permission.ACCESS_NETWORK_STATE",
   "android.permission.INTERNET",
