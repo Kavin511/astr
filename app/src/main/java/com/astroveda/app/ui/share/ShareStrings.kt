@@ -21,6 +21,7 @@ data class ShareStrings(
     val kundliImageText: String = "My Vedic birth chart from JeeveAstro ✨",
     val sharePanchang: String = "Share today's Panchang",
     val panchangImageText: String = "Daily Panchang for {date} · JeeveAstro",
+    val todayShareFooter: String = "From JeeveAstro: {link}",
 )
 
 val ShareText = Localized(
@@ -44,6 +45,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro से मेरी वैदिक जन्म कुंडली ✨",
             sharePanchang = "आज का पंचांग साझा करें",
             panchangImageText = "{date} का दैनिक पंचांग · JeeveAstro",
+            todayShareFooter = "JeeveAstro से: {link}",
         ),
         Language.BENGALI to ShareStrings(
             forName = "নাম: {name}",
@@ -63,6 +65,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro থেকে আমার বৈদিক জন্মকুণ্ডলী ✨",
             sharePanchang = "আজকের পঞ্জিকা শেয়ার করুন",
             panchangImageText = "{date} তারিখের দৈনিক পঞ্জিকা · JeeveAstro",
+            todayShareFooter = "JeeveAstro থেকে: {link}",
         ),
         Language.TELUGU to ShareStrings(
             forName = "{name} కోసం",
@@ -82,6 +85,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro నుండి నా వైదిక జన్మ జాతకం ✨",
             sharePanchang = "నేటి పంచాంగాన్ని షేర్ చేయండి",
             panchangImageText = "{date} దైనిక పంచాంగం · JeeveAstro",
+            todayShareFooter = "JeeveAstro నుండి: {link}",
         ),
         Language.MARATHI to ShareStrings(
             forName = "{name} यांच्यासाठी",
@@ -101,6 +105,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro कडून माझी वैदिक जन्मकुंडली ✨",
             sharePanchang = "आजचे पंचांग शेअर करा",
             panchangImageText = "{date} चे दैनिक पंचांग · JeeveAstro",
+            todayShareFooter = "JeeveAstro कडून: {link}",
         ),
         Language.TAMIL to ShareStrings(
             forName = "பெயர்: {name}",
@@ -120,6 +125,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro-வில் என் வேத ஜாதகம் ✨",
             sharePanchang = "இன்றைய பஞ்சாங்கத்தைப் பகிர்",
             panchangImageText = "{date} தினசரி பஞ்சாங்கம் · JeeveAstro",
+            todayShareFooter = "JeeveAstro இலிருந்து: {link}",
         ),
         Language.GUJARATI to ShareStrings(
             forName = "{name} માટે",
@@ -139,6 +145,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro પરથી મારી વૈદિક જન્મકુંડળી ✨",
             sharePanchang = "આજનું પંચાંગ શેર કરો",
             panchangImageText = "{date} નું દૈનિક પંચાંગ · JeeveAstro",
+            todayShareFooter = "JeeveAstro તરફથી: {link}",
         ),
         Language.KANNADA to ShareStrings(
             forName = "ಹೆಸರು: {name}",
@@ -158,6 +165,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro ನಿಂದ ನನ್ನ ವೈದಿಕ ಜನ್ಮ ಜಾತಕ ✨",
             sharePanchang = "ಇಂದಿನ ಪಂಚಾಂಗ ಹಂಚಿಕೊಳ್ಳಿ",
             panchangImageText = "{date} ದೈನಿಕ ಪಂಚಾಂಗ · JeeveAstro",
+            todayShareFooter = "JeeveAstro ಇಂದ: {link}",
         ),
         Language.MALAYALAM to ShareStrings(
             forName = "പേര്: {name}",
@@ -177,6 +185,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro-യിൽ നിന്നുള്ള എന്റെ വൈദിക ജനന ജാതകം ✨",
             sharePanchang = "ഇന്നത്തെ പഞ്ചാംഗം പങ്കിടുക",
             panchangImageText = "{date} ദൈനംദിന പഞ്ചാംഗം · JeeveAstro",
+            todayShareFooter = "JeeveAstro-യിൽ നിന്ന്: {link}",
         ),
         Language.PUNJABI to ShareStrings(
             forName = "{name} ਲਈ",
@@ -196,6 +205,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro ਤੋਂ ਮੇਰੀ ਵੈਦਿਕ ਜਨਮ ਕੁੰਡਲੀ ✨",
             sharePanchang = "ਅੱਜ ਦਾ ਪੰਚਾਂਗ ਸਾਂਝਾ ਕਰੋ",
             panchangImageText = "{date} ਦਾ ਰੋਜ਼ਾਨਾ ਪੰਚਾਂਗ · JeeveAstro",
+            todayShareFooter = "JeeveAstro ਤੋਂ: {link}",
         ),
         Language.ODIA to ShareStrings(
             forName = "{name} ପାଇଁ",
@@ -215,6 +225,7 @@ val ShareText = Localized(
             kundliImageText = "JeeveAstro ରୁ ମୋର ବୈଦିକ ଜନ୍ମ କୁଣ୍ଡଳୀ ✨",
             sharePanchang = "ଆଜିର ପଞ୍ଜିକା ସେୟାର୍ କରନ୍ତୁ",
             panchangImageText = "{date} ର ଦୈନିକ ପଞ୍ଜିକା · JeeveAstro",
+            todayShareFooter = "JeeveAstro ରୁ: {link}",
         ),
     ),
 )
