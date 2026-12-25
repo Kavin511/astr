@@ -1,19 +1,15 @@
 {
- "vc": 14,
- "name": "1.2.5",
- "uploaded": "2026-12-24",
- "changed": "2026-12-24",
+ "vc": 15,
+ "name": "1.2.6",
+ "uploaded": "2026-12-25",
+ "changed": "2026-12-25",
  "fraction": 0.2,
  "status": "inProgress",
- "commit": "8f48a3d51a82c29f9b66a8f7fb5c6ca7a5a2e3db",
+ "commit": "f330216b8df993577ff66455ce627a44ad77c789",
  "shipped": [
-  "#44 JeeveAstro: Kundli cards say 'Your' while viewing a saved person",
-  "#40 JeeveAstro: keep the Profile and language buttons reachable while scrolling",
-  "#39 JeeveAstro: show and edit my birth details from Profile",
-  "#38 JeeveAstro: birth date picker should open near a birth year, not today",
-  "#28 JeeveAstro: Enable shareable 'Daily Panchang' social images"
+  "#49 JeeveAstro: Add a 'Share today' button that shares today's tithi, nakshatra and vrat as text with the Play link"
  ],
- "summary": "Added support for saving charts of family and friends, shareable Panchang images, and general interface improvements.",
+ "summary": "Added a share button for today's tithi, nakshatra, and vrat.",
  "permissions": [
   "android.permission.ACCESS_NETWORK_STATE",
   "android.permission.INTERNET",
