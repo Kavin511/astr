@@ -1,25 +1,22 @@
 {
  "date": "2026-12-25",
- "time": "2026-12-25T02:40:53+00:00",
+ "time": "2026-12-25T09:22:18+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "ok",
-  "social": "ok",
+  "tokens": "already done today",
+  "social": "already done today",
   "crash briefs": "ok",
-  "website": "ok",
-  "listing": "ok",
-  "strategy": "ok",
-  "dev queue": "ok",
+  "website": "already done today",
+  "listing": "already done today",
+  "strategy": "already done today",
+  "dev queue": "already done today",
   "build check": "ok",
-  "release train": "ok",
+  "release train": "already done today",
   "setup check": "ok"
  },
  "sources_failed": {},
  "escalations": 0,
- "did": [
-  "post \"Using sunrise and sunset for daily planning\" on bluesky, instagram and as a video on bluesky and a reel on instagram and a short on youtube",
-  "release v1.2.6 (15) uploaded at 20%"
- ]
+ "did": []
 }
