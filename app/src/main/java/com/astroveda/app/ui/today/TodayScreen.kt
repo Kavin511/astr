@@ -91,6 +91,8 @@ import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.ui.birth.BirthOnboarding
 import com.astroveda.app.ui.birth.CityPickerField
+import com.astroveda.app.ui.match.MatchText
+import com.astroveda.app.ui.match.PoruthamText
 import com.astroveda.app.ui.share.PanchangShareSheet
 import com.astroveda.app.ui.share.ShareText
 import com.astroveda.app.ui.share.panchangShareContent
@@ -216,6 +218,7 @@ private fun TodayContent(
         is TodayState.Ready -> {
             val moonSignLord = ChartInsights.signLord(chart.planet("Moon").signIndex)
             DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord, onAsk) { onOpenReading(ReadingTopic.TODAY) }
+            MatchCard(onOpenMatch)
             GoodForCard(t, s.data.muhurta)
             PanchangCard(t, s.data.panchang, city, locale, fmt, phrases, s.data.observances)
             TimingsCard(t, s.data.panchang, now, fmt)
@@ -361,6 +364,45 @@ private fun DayScoreCard(
             androidx.compose.material3.OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
                 Text(com.astroveda.app.ui.ask.AskText.current().askAboutDay)
             }
+        }
+    }
+}
+
+@Composable
+private fun MatchCard(onOpenMatch: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenMatch),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    strings().matchTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(
+                    MatchText.current().subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+                Text(
+                    PoruthamText.current().title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
         }
     }
 }
