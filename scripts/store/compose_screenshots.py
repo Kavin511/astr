@@ -13,6 +13,11 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 FONTS = os.path.join(ROOT, "app/src/main/res/font")
 KOHINOOR = "/System/Library/Fonts/Kohinoor.ttc"
+INDIC_FONTS = {
+    "ta": ("/System/Library/Fonts/Supplemental/Tamil Sangam MN.ttc", 2),
+    "te": ("/System/Library/Fonts/KohinoorTelugu.ttc", 3),
+    "bn": ("/System/Library/Fonts/KohinoorBangla.ttc", 3),
+}
 
 W, H = 1080, 1920
 NIGHT = (27, 22, 66)
@@ -20,7 +25,8 @@ AMBER = (245, 184, 0)
 CREAM = (238, 234, 248)
 
 STATUS_BAR_PX = 128
-CROP_TOP = {"en": {"match": 400}, "hi": {"match": 550}}
+CROP_TOP = {"en": {"match": 400}, "hi": {"match": 550},
+            **{lang: {"languages": 330} for lang in ("ta", "te", "mr", "bn")}}
 NAV_HANDLE_PX = 70
 
 SHOTS = ["today", "week", "profile", "panchang", "chart", "match", "languages"]
@@ -44,6 +50,38 @@ CAPTIONS = {
         "match": ("36 गुणों का मिलान", "मांगलिक दोष जाँच के साथ कुंडली मिलान"),
         "languages": ("अपनी भाषा में", "हिंदी से ओड़िया तक, 11 भारतीय भाषाएँ"),
     },
+    "ta": {
+        "today": ("நாள் தொடங்கும் முன் அறியுங்கள்", "தினசரி மதிப்பெண், அதன் காரணத்துடன்"),
+        "week": ("இலவச வார ராசிபலன்", "காதல், தொழில், ஆரோக்கியம், பணத்துக்கு மதிப்பெண்"),
+        "panchang": ("உங்கள் ஊருக்கான பஞ்சாங்கம்", "திதி, நட்சத்திரம், ராகு காலம், முகூர்த்தங்கள்"),
+        "chart": ("துல்லியமான வேத ஜாதகம்", "ஸ்விஸ் எபிமெரிஸ், லஹிரி அயனாம்சத்துடன்"),
+        "match": ("36 புள்ளி குண மிலன்", "செவ்வாய் தோஷ சோதனையுடன் ஜாதகப் பொருத்தம்"),
+        "languages": ("உங்கள் மொழியில்", "இந்தி முதல் ஒடியா வரை 11 இந்திய மொழிகள்"),
+    },
+    "te": {
+        "today": ("రోజు మొదలయ్యే ముందే తెలుసుకోండి", "ప్రతిరోజూ ఒక స్కోరు, దాని కారణంతో"),
+        "week": ("ఉచిత వారఫలాలు", "ప్రేమ, కెరీర్, ఆరోగ్యం, డబ్బు — మీకోసం స్కోరు"),
+        "panchang": ("మీ ఊరి పంచాంగం", "తిథి, నక్షత్రం, రాహు కాలం, ముహూర్తాలు"),
+        "chart": ("ఖచ్చితమైన వైదిక జాతకం", "స్విస్ ఎఫెమెరిస్, లాహిరి అయనాంశతో"),
+        "match": ("36 గుణాల మేళనం", "కుజ దోష పరిశీలనతో జాతక పొంతన"),
+        "languages": ("మీ భాషలో", "హిందీ నుంచి ఒడియా వరకు 11 భారతీయ భాషలు"),
+    },
+    "mr": {
+        "today": ("दिवस सुरू होण्याआधी जाणून घ्या", "रोजचा स्कोअर, त्यामागच्या कारणासह"),
+        "week": ("साप्ताहिक राशीभविष्य, मोफत", "प्रेम, करिअर, आरोग्य आणि पैसा यांचा स्कोअर"),
+        "panchang": ("तुमच्या शहराचे पंचांग", "तिथी, नक्षत्र, राहू काळ आणि मुहूर्त"),
+        "chart": ("अचूक वैदिक कुंडली", "स्विस एफेमेरिस आणि लाहिरी अयनांशासह"),
+        "match": ("३६ गुणांचे मिलन", "मंगळ दोष तपासणीसह कुंडली मिलन"),
+        "languages": ("तुमच्या भाषेत", "हिंदीपासून ओडियापर्यंत ११ भारतीय भाषा"),
+    },
+    "bn": {
+        "today": ("দিন শুরুর আগেই জেনে নিন", "প্রতিদিনের স্কোর, তার কারণসহ"),
+        "week": ("বিনামূল্যে সাপ্তাহিক রাশিফল", "প্রেম, কেরিয়ার, স্বাস্থ্য ও অর্থের স্কোর"),
+        "panchang": ("আপনার শহরের পঞ্জিকা", "তিথি, নক্ষত্র, রাহুকাল ও মুহূর্ত"),
+        "chart": ("নির্ভুল বৈদিক কোষ্ঠী", "সুইস এফেমেরিস ও লাহিড়ী অয়নাংশে"),
+        "match": ("৩৬ গুণের মিলন", "মঙ্গল দোষ যাচাইসহ কোষ্ঠী মিলন"),
+        "languages": ("আপনার ভাষায়", "হিন্দি থেকে ওড়িয়া, ১১টি ভারতীয় ভাষা"),
+    },
 }
 
 
@@ -51,8 +89,9 @@ def fonts(lang):
     if lang == "en":
         return (ImageFont.truetype(os.path.join(FONTS, "spectral_bold.ttf"), 84),
                 ImageFont.truetype(os.path.join(FONTS, "poppins_regular.ttf"), 40))
-    return (ImageFont.truetype(KOHINOOR, 76, index=3, layout_engine=ImageFont.Layout.RAQM),
-            ImageFont.truetype(KOHINOOR, 42, index=0, layout_engine=ImageFont.Layout.RAQM))
+    path, bold = INDIC_FONTS.get(lang, (KOHINOOR, 3))
+    return (ImageFont.truetype(path, 76, index=bold, layout_engine=ImageFont.Layout.RAQM),
+            ImageFont.truetype(path, 42, index=0, layout_engine=ImageFont.Layout.RAQM))
 
 
 def background(seed):
