@@ -2,9 +2,9 @@
  "vc": 15,
  "name": "1.2.6",
  "uploaded": "2026-12-25",
- "changed": "2026-12-25",
- "fraction": 0.2,
- "status": "inProgress",
+ "changed": "2026-12-26",
+ "fraction": 1.0,
+ "status": "completed",
  "commit": "f330216b8df993577ff66455ce627a44ad77c789",
  "shipped": [
   "#49 JeeveAstro: Add a 'Share today' button that shares today's tithi, nakshatra and vrat as text with the Play link"
