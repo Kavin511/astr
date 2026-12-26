@@ -101,7 +101,7 @@
   },
   "brand_color": "#B45309",
   "post_lang": "English for an Indian audience, with Hindi or Tamil astrology terms where natural",
-  "social": {
+  "social": {"languages": {"hi": 1, "ta": 1, "te": 1}, 
     "profiles": {
       "bluesky": "https://bsky.app/profile/jeeveastroapp.bsky.social",
       "pinterest": "https://www.pinterest.com/jeeveastroapp/",
