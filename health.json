@@ -1,24 +1,28 @@
 {
- "date": "2026-12-26",
- "time": "2026-12-26T08:56:20+00:00",
+ "date": "2026-12-27",
+ "time": "2026-12-27T02:43:03+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "ok",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "already done today",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "ok",
+  "dev queue": "ok",
   "build check": "ok",
-  "release train": "already done today",
+  "release train": "ok",
   "setup check": "ok"
  },
  "sources_failed": {},
  "escalations": 0,
  "did": [
-  "rollout of v1.2.6 moved to 100%"
+  "post \"Share today's Panchang\" on bluesky, instagram and as a video on bluesky and a reel on instagram and a short on youtube",
+  "dev queue: P1 Add shareable report summary to Marriage Matching",
+  "dev queue: P2 Trigger Play In-App Review after Kundli PDF generation",
+  "dev queue: P3 Show upcoming Dasha preview teaser on locked Timeline years",
+  "release v1.2.7 (16) uploaded at 20%"
  ]
 }

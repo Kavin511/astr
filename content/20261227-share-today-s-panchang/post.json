@@ -1,0 +1,49 @@
+{
+ "pillar": "feature in action",
+ "topic": "Share today's Panchang",
+ "hook": "Ever wanted to share the day's auspicious timing with your family?",
+ "short": "JeeveAstro update: Now share today's Tithi, Nakshatra, and Vrats directly from the app. Keep your loved ones in sync with the cosmic rhythm. Check the latest update now! #JeeveAstro #Panchang #VedicAstrology #Jyotish",
+ "long": "Ever wanted to share the day's auspicious timing with your family? We’ve updated JeeveAstro (v1.2.6) to make it easier to stay aligned. \n\nYou can now use the new 'Share' button to send today's Tithi, Nakshatra, and upcoming Vrats (like Ekadashi or Pradosh) as text to your friends and family. \n\nWhether you are planning a family event or just keeping track of the daily Panchang, you can now share these details instantly. \n\nCheck for the latest update in your app store and keep everyone in the loop with the daily Vedic timing. \n\n#JeeveAstro #Panchang #VedicAstrology #Jyotish #DailyHoroscope",
+ "headline": "Share your daily Panchang",
+ "sub": "Easily send Tithi, Nakshatra, and Vrat info to family.",
+ "screenshot": 1,
+ "alt": "A phone screen showing the JeeveAstro app with the new share button highlighted on the daily Panchang card, displaying tithi and nakshatra details.",
+ "pin_title": "Share today's auspicious timings with your family",
+ "pin_desc": "New feature update! You can now share today's Tithi, Nakshatra, and Vrat information directly from the JeeveAstro app. Keep your family updated on the day's Vedic timing with a single tap.",
+ "hashtags": [
+  "#JeeveAstro",
+  "#Panchang",
+  "#VedicAstrology",
+  "#Jyotish"
+ ],
+ "format": "own",
+ "layout": "screenshot",
+ "id": "20261227-share-today-s-panchang",
+ "published": {
+  "bluesky": {
+   "url": "https://bsky.app/profile/jeeveastroapp.bsky.social/post/3n5mlhey2wd2o",
+   "id": "at://did:plc:uz7svclcu4yc3fzz2jjklxnh/app.bsky.feed.post/3n5mlhey2wd2o"
+  },
+  "instagram": {
+   "url": "https://www.instagram.com/p/Dhb3FL1jZe2/",
+   "id": "18128711293940566"
+  }
+ },
+ "failures": [],
+ "video": {
+  "bluesky": {
+   "url": "https://bsky.app/profile/jeeveastroapp.bsky.social/post/3n5mlicc6ft2s",
+   "id": "at://did:plc:uz7svclcu4yc3fzz2jjklxnh/app.bsky.feed.post/3n5mlicc6ft2s"
+  },
+  "voice": true,
+  "instagram": {
+   "url": "https://www.instagram.com/reel/Dhb3JPqA68P/",
+   "id": "18142293256644515"
+  }
+ },
+ "youtube": {
+  "url": "https://youtube.com/shorts/4AQHXlp0zdk",
+  "id": "4AQHXlp0zdk",
+  "privacy": "public"
+ }
+}
