@@ -352,3 +352,15 @@ Downloading https://services.gradle.org/distributions/gradle-9.1.0-bin.zip
 2026-12-27,build check,ok
 2026-12-27,release train,already done today
 2026-12-27,setup check,ok
+2026-12-28,reviews,ok
+2026-12-28,rollout,ok
+2026-12-28,tokens,ok
+2026-12-28,social,ok
+2026-12-28,crash briefs,ok
+2026-12-28,website,ok
+2026-12-28,listing,ok
+2026-12-28,strategy,failed: Social numbers could not be read from instagram reel: HTTP 400: (#10) Application does not have permission for this action
+2026-12-28,dev queue,ok
+2026-12-28,build check,ok
+2026-12-28,release train,ok
+2026-12-28,setup check,ok

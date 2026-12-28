@@ -1,10 +1,10 @@
-### Growth Strategy: 'Discoverability Pivot'
+### Growth Strategy: 'Visibility First'
 
 **Audience:** Indians seeking daily Vedic guidance, specifically those searching for 'Kundli', 'Panchang', and 'Tamil Porutham'.
 
 **Positioning:** A premium, personalized 'Life Timeline' planner that turns complex Vedic dasha cycles into easy-to-understand daily advice.
 
 **Channel Bets:**
-1. **Aggressive Metadata Optimization:** Since we have no organic reach, we must move beyond the brand name in our store listing. We will treat our title and short description as a 'keyword bridge' to capture high-intent search traffic.
-2. **Content Utility:** Since we lack a budget, our social media strategy (Pinterest/Instagram) will shift from generic quotes to 'How-to' content (e.g., 'How to interpret your Dasha period using JeeveAstro') to create repeatable, search-friendly value.
-3. **Review Signals:** Leverage the developer’s active status by responding to every incoming user interaction to improve the conversion rate of whatever small traffic we do attract.
+1. **High-Intent Metadata Injection:** We will finalize the title and description update to mirror high-volume search terms. This is a binary requirement to trigger search impressions.
+2. **Feature-Led Content:** Shift all social activity (Pinterest/Instagram) to demonstrate specific, utilitarian app features. Each post will be an 'Answer' to a specific 'Search' (e.g., 'What is Rahu Kaal?').
+3. **Conversion Rate Optimization:** With limited traffic, we must ensure every visitor is captured. We will maintain 100% responsiveness on reviews to show an active, reliable developer, encouraging trust in a paid subscription.

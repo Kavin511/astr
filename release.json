@@ -2,9 +2,9 @@
  "vc": 16,
  "name": "1.2.7",
  "uploaded": "2026-12-27",
- "changed": "2026-12-27",
- "fraction": 0.2,
- "status": "inProgress",
+ "changed": "2026-12-28",
+ "fraction": 1.0,
+ "status": "completed",
  "commit": "4482649816aced30d82dd2cd17a805edf9647280",
  "shipped": [
   "#58 JeeveAstro: Add 'Marriage Matching' widget to Dashboard"
