@@ -1,17 +1,17 @@
 ## JeeveAstro Social Playbook
 
 ### Current Strategy
-Evidence remains thin due to low overall volume, but performance metrics favor targeted, single-platform utility content over broad cross-posting.
+Evidence remains thin due to low volume and zero conversion performance. Current metrics strongly suggest that broad cross-platform posting is ineffective; engagement is currently isolated to single-platform utility content.
 
 ### Winning Pillars & Topics
-- **Pillars:** 'Practical Tip' is the only consistent performer, indicating users value actionable utility (Panchang, Muhurta) over theoretical or myth-busting content.
-- **Platforms:** Bluesky outperformed cross-platform posts (Instagram + Bluesky) significantly. Focus on Bluesky-exclusive content to maximize engagement.
+- **Pillars:** 'Practical Tip' remains the only pillar with any engagement (0.3 avg). Focus on utility-driven content like Panchang, Muhurta, and scheduling.
+- **Platforms:** Bluesky demonstrates superior engagement potential compared to cross-platform (Bluesky + Instagram) posts.
 
 ### Content Formats
-- **Keep:** 'Screenshot' layouts as they show marginal engagement (0.4 avg), suggesting visual utility is better than abstract formats.
-- **Drop:** The 'own' video format has 13 posts with 0 installs. Per our 3-post failure threshold, this must be discontinued immediately.
+- **Keep:** 'Screenshot' layouts as they currently lead with a 0.4 avg score.
+- **Drop:** The 'Own' video format has failed to drive installs despite 13 attempts and must be discontinued.
 
 ### Action Plan
-- **Do More Of:** Practical, time-based utility tips that help users manage their daily schedule using Vedic astrology.
-- **Stop:** Cross-posting the same content to Instagram and Bluesky; it is currently yielding zero engagement. Cease all 'Myth vs Fact' and 'Own' video content.
-- **Experiment:** Post a 'Practical Tip' on Bluesky that includes a specific, high-intent CTA for the app store, isolated from Instagram to see if single-platform focus converts into installs.
+- **Do More Of:** Focus exclusively on 'Practical Tips' that offer immediate utility for daily planning.
+- **Stop:** Discontinue cross-posting to Instagram and Bluesky simultaneously. Halt 'Myth vs Fact' content and 'Own' video productions.
+- **Experiment:** For next week, post a 'Practical Tip' exclusively on Bluesky with a direct, high-intent CTA to the app store to test if platform-specific focus correlates with actual installs.

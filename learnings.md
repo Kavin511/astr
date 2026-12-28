@@ -4,3 +4,5 @@
 - 2026-12-21: 2026-12-21: The app has zero search impressions for non-branded keywords, confirming the current Play Store metadata is not yet indexed for core categories like 'Panchang' or 'Kundli'.
 - 2026-12-28: 2026-12-28: Zero organic search impressions across all target keywords confirms that existing metadata is invisible to the Google Play search algorithm.
 - 2026-12-28: 2026-12-28: While listing visitors have increased (from 12 to 21 over the last week), they are not yet resulting in higher install velocity, highlighting a potential disconnect between the app's value proposition and user expectations.
+- 2026-12-28: 2026-12-28: Current store metadata is not indexed for competitive high-volume keywords, resulting in zero organic search impressions.
+- 2026-12-28: 2026-12-28: Increased visitor counts (12 to 21) demonstrate that store traffic can grow through base interest, but conversion is limited by the current listing messaging.

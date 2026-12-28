@@ -2,65 +2,66 @@
  "date": "2026-12-28",
  "formats": [
   {
-   "name": "Zodiac Compatibility Battle",
-   "hook": "Introduce two signs and a specific life outcome",
-   "structure": "0s-5s: Text overlay showing two signs. 5s-15s: Side-by-side screenshots highlighting personality traits. 15s-20s: Conclusion of which sign fares better based on the theme.",
-   "length_seconds": 25,
-   "why": "Engages viewers through competition and identity validation.",
-   "examples": [
-    "https://youtube.com/shorts/U9VprGoiLvM"
-   ]
-  },
-  {
-   "name": "Actionable Ritual Walkthrough",
-   "hook": "Name a specific day of the week or timing paired with a simple task",
-   "structure": "0s-5s: Present the day and the action. 5s-15s: Step-by-step visual panels explaining the process. 15s-20s: Brief explanation of the intended outcome.",
-   "length_seconds": 20,
-   "why": "Provides practical utility that feels easy to implement immediately.",
-   "examples": [
-    "https://youtube.com/shorts/4Xf2WslNt5Q",
-    "https://youtube.com/shorts/EISg5fm5j0U"
-   ]
-  },
-  {
-   "name": "The Hidden Personality Decoder",
-   "hook": "Reveal a secret trait that most people don't know about a specific sign",
-   "structure": "0s-3s: Pose a question about a common sign trait. 3s-15s: Show text panels explaining the origin or the underlying reason for that behavior. 15s-20s: Final takeaway.",
-   "length_seconds": 20,
-   "why": "Appeals to curiosity and the desire for deeper self-understanding.",
+   "name": "The Zodiac Potential Arc",
+   "hook": "Identifying a specific personality trait or life phase for one zodiac sign.",
+   "structure": "Scene 1: Text overlay stating a specific life struggle or hidden talent for a sign. Scene 2: Series of bulleted text panels detailing why this trait exists using mythological or traditional metaphors. Scene 3: A call for the viewer to reflect on their own experiences in the comments.",
+   "length_seconds": 60,
+   "why": "It validates the viewer's identity and personal struggles through relatable character descriptions.",
    "examples": [
     "https://youtube.com/shorts/P1yEfvhxrPM",
     "https://youtube.com/shorts/Mnbi8rE3Woo"
    ]
   },
   {
-   "name": "The Planetary Utility Guide",
-   "hook": "Connect an astrological event to a daily life category (career, money, health)",
-   "structure": "0s-5s: State the event and the affected area of life. 5s-15s: Text slides showing potential shifts. 15s-20s: Actionable mindset advice.",
-   "length_seconds": 20,
-   "why": "Connects complex astrological concepts to tangible, everyday concerns.",
+   "name": "Remedy Logic Flow",
+   "hook": "Linking a common life frustration to a simple, traditional ritual action.",
+   "structure": "Scene 1: Stating a common hardship (e.g., recurring delay). Scene 2: Visual panel showing the traditional object used for a remedy. Scene 3: Step-by-step instructions presented as text on screen while using stock imagery of relevant symbols. Scene 4: Explanation of the symbolic meaning behind the action.",
+   "length_seconds": 45,
+   "why": "It provides a low-barrier, actionable task that gives the viewer a sense of agency over their circumstances.",
    "examples": [
-    "https://youtube.com/shorts/0OChAjRJi4U"
+    "https://youtube.com/shorts/4Xf2WslNt5Q",
+    "https://youtube.com/shorts/EISg5fm5j0U"
    ]
   },
   {
-   "name": "Trait-Based Love & Social Profile",
-   "hook": "Describe three key behaviors of a specific sign in relationships",
-   "structure": "0s-3s: State the sign and the topic. 3s-15s: Three distinct text panels listing unique characteristics. 15s-20s: A summary closing statement.",
-   "length_seconds": 20,
-   "why": "People love reading about themselves or their partners in social contexts.",
+   "name": "Deity Alignment Guide",
+   "hook": "The direct question: Which source of guidance is matched to your birth profile?",
+   "structure": "Scene 1: Title card posing the question. Scene 2: Rapid-fire text panels grouping zodiac signs into categories of patron figures. Scene 3: Closing screen asking viewers to confirm if their sign aligns with the stated category.",
+   "length_seconds": 35,
+   "why": "It taps into spiritual curiosity and encourages high-engagement comments as viewers identify their personal icons.",
    "examples": [
-    "https://youtube.com/shorts/0bMjVmOBN-U"
+    "https://youtube.com/shorts/EgbLqkOhaY8"
    ]
   },
   {
-   "name": "The Remedy Categorization",
-   "hook": "State a common problem and ask if it matches the viewer's experience",
-   "structure": "0s-5s: Present a common life struggle (e.g., delays). 5s-15s: Present two potential remedies as choices on screen. 15s-20s: Closing advice on selecting the right path.",
-   "length_seconds": 20,
-   "why": "Encourages interaction through relatability and structured options.",
+   "name": "The Planetary Transition Alert",
+   "hook": "Setting a timeline for a major shift in a specific area of life.",
+   "structure": "Scene 1: Defining the specific movement of a celestial body. Scene 2: Text panels listing three distinct impacts (e.g., career, health, family). Scene 3: A final advisory panel on what to observe or document during this window.",
+   "length_seconds": 50,
+   "why": "It creates a sense of focused observation, making the viewer feel more prepared for upcoming periods of change.",
    "examples": [
-    "https://youtube.com/shorts/4tAn80KTlgU"
+    "https://youtube.com/shorts/0OChAjRJi4U",
+    "https://youtube.com/shorts/_YMJ2ASE2BU"
+   ]
+  },
+  {
+   "name": "The Historical Lesson Extract",
+   "hook": "A brief summary of an ancient narrative linked to a modern behavioral trait.",
+   "structure": "Scene 1: Introduce a character from tradition or a folklore figure. Scene 2: Three text panels summarizing a key moment in their story. Scene 3: The 'moral' of the story applied to how one should navigate modern decision-making.",
+   "length_seconds": 65,
+   "why": "It uses storytelling to provide context for behavior, making the content feel educational and timeless rather than fleeting.",
+   "examples": [
+    "https://youtube.com/shorts/ec3KkpA0sEs"
+   ]
+  },
+  {
+   "name": "Categorical Compatibility Matrix",
+   "hook": "Directly identifying the 'friendly' and 'challenging' relationships for a specific sign.",
+   "structure": "Scene 1: Displaying the sign. Scene 2: Divided screen showing categories for 'supportive' vs 'testing' influences. Scene 3: Text list of signs that fall into these categories, inviting the viewer to check their close relationships.",
+   "length_seconds": 55,
+   "why": "It solves a common curiosity regarding social dynamics and relationships, which drives high repeat watchability.",
+   "examples": [
+    "https://youtube.com/shorts/7plg-_ikDXA"
    ]
   }
  ],
@@ -69,15 +70,31 @@
    "title": "2027 में इन राशि वालों की बदलेगी किस्मत | Astrology Prediction 2027 | 2027 की 2 भाग्यशाली राशि",
    "description": "PART 01: वर्ष 2027 की 3 सबसे भाग्यशाली राशियां, जिनकी किस्मत बदलने वाली है | 2027 Rashifal\n\nवृषभ राशि 2027 सारी अकड़ निकलने वाली है! 5 बड़ी भविष्यवाणी जो सच होकर रहेगी | Vrishabh Rashi\n\nHealth Prediction 2027: साल 2027 में कैसा रहेगा आपकी सेहत का हाल ? मेष से मीन राशि तक । SJ | Astro Tak\n\nइन राशियों",
    "duration": "PT29S",
-   "views": 895532,
-   "times_usual": 214.1,
+   "views": 899445,
+   "times_usual": 215.3,
    "url": "https://youtube.com/shorts/W2UtnitvWNA"
+  },
+  {
+   "title": "🦁☀️2026 mein bina galti ke log chhod gaye? 2027 mein Singh Rashi walon ka aane wala hai bada waqt!",
+   "description": "​2026 mein Singh Rashi (Leo) walon ne apnon ki taraf se kaafi misunderstandings, ignore hona aur bina wajah dooriyan jheli hain. Rahu-Ketu ke asar ne cheezon ko mushkil banaya.\n​Lekin 2027 aapki zindagi mein bada badlaav le kar aa raha hai!\n✨ Property: Apna ghar ya property banne ke strong yog.\n💍 Lo",
+   "duration": "PT1M51S",
+   "views": 385324,
+   "times_usual": 180.7,
+   "url": "https://youtube.com/shorts/n2_ot3R_wtg"
+  },
+  {
+   "title": "कर्क राशि वालों के लिए 2027 वार्षिक राशिफल कैसा रहेगा? Cancer Sign Prediction 2027 Horoscope",
+   "description": "अपने जीवन को सही दिशा देने के लिए आज ही गुरु देव जी से अपनी कुंडली का विश्लेषण करवाए | If You want to Change Your Life Click on this Link for Book Appointment With Aacharya Ji by Call | आचार्य जी से फ़ोन पर बात करें https://vedicastrologer.online/product/Appointment-With-Aacharya-Ji-by-Call/527\n\nFoll",
+   "duration": "PT2M5S",
+   "views": 431782,
+   "times_usual": 154.7,
+   "url": "https://youtube.com/shorts/BO0tIcw8Z8Y"
   },
   {
    "title": "આદ્રા નક્ષત્ર 2026",
    "description": "#આદ્રાનક્ષત્ર #aadranakshatra \n#harharmahadev #શિવપુરાણ #AmitgiriBapu",
    "duration": "PT22S",
-   "views": 760560,
+   "views": 760576,
    "times_usual": 154.4,
    "url": "https://youtube.com/shorts/O4ouJoGM0gI"
   },
@@ -85,23 +102,23 @@
    "title": "Leo Horoscope 2027 : किस्मत लेगी ऐसी करवट! #shorts #singhrashi",
    "description": "#singhrashi #singhrashifal #leohoroscope #rashifal #astrology2027  #astrology #jyotish #zodiaco #zodiacsigns #leo2027 #leohoroscopetoday #ytshorts",
    "duration": "PT1M51S",
-   "views": 561967,
-   "times_usual": 150.7,
+   "views": 563586,
+   "times_usual": 151.3,
    "url": "https://youtube.com/shorts/DcLZRrhLRXI"
   },
   {
    "title": "Shaniwar Ko Kali Chappal Daan Karne Ka Upay 🙏  #shorts #astrology #youtubeshorts",
    "description": "Shaniwar Ko Kali Chappal Daan Karne Ka Upay 🙏\n#ShaniwarUpay, #KaliChappalDaan, #ShaniDev, #ShaniDosh, #SadeSati, #DaanUpay, #JyotishUpay, #AstrologyHindi, #Shaniwar, #RemediesInHindi\n\n\nVinay Hari Podcast – Unlocking the Truth of Astrology | Lal Kitab & Vedic Wisdom\nWelcome to the Vinay Hari Podcast ",
    "duration": "PT36S",
-   "views": 298115,
-   "times_usual": 122.7,
+   "views": 300583,
+   "times_usual": 123.4,
    "url": "https://youtube.com/shorts/4Xf2WslNt5Q"
   },
   {
    "title": "कुंडली में बेकार ग्रहों का करें दान बदलेंगी किस्मत vishleshan #astro #jyotish #shorts",
    "description": "कुंडली में बेकार ग्रहों का करें दान बदलेंगी किस्मत vishleshan #astro #jyotish #shorts\n\nडली के अशुभ ग्रहों का करें दान, बदल सकती है आपकी किस्मत! जानें ज्योतिषीय रहस्य 🔱\n📝 \nक्या आपकी कुंडली में ग्रह अशुभ फल दे रहे हैं? वैदिक ज्योतिष के अनुसार ग्रहों से संबंधित दान का क्या महत्व है? जानिए किस ग्रह से ज",
    "duration": "PT33S",
-   "views": 399388,
+   "views": 402337,
    "times_usual": 109.5,
    "url": "https://youtube.com/shorts/4tAn80KTlgU"
   },
@@ -109,81 +126,65 @@
    "title": "2027 में सबसे अमीर बनने वाली राशि..  #astrology #motivation #rashifal #rashi #shorts #vastuastrology",
    "description": "#JyotishSphere #Rashifal2026 #Astrology #Horoscope #CareerGrowth #BusinessSuccess #DhanYog #Bhagya #ZodiacSigns #ViralShorts #Shorts#JyotishSphere #Rashifal2026 #Astrology #Horoscope #CareerGrowth #BusinessSuccess #DhanYog #Bhagya #ZodiacSigns #ViralShorts #Shorts",
    "duration": "PT28S",
-   "views": 406111,
-   "times_usual": 97.7,
+   "views": 406147,
+   "times_usual": 97.5,
    "url": "https://youtube.com/shorts/xPyzeHc1J4Q"
-  },
-  {
-   "title": "\"Kya aapki rashi Vrishabh (Taurus) hai? To jan lijiye apne jeevan ki wo badi sachchai,",
-   "description": "Namaskar dosto! Aaj ke is video mein humne Vrishabh Rashi (Taurus) ke logon ke bare mein puri jankari di hai. Jiska swami grah Shukra hai aur naam ke akshar I, U, E, O, Va, Vi, Vu, Ve, Vo se shuru hote hain.\n​Is video mein aap janenge:\n​Vrishabh rashi walon ki pahchan, meethi boli aur til ka raaz\n​H",
-   "duration": "PT1M17S",
-   "views": 137007,
-   "times_usual": 70.1,
-   "url": "https://youtube.com/shorts/LGcJJKjduaA"
   },
   {
    "title": "मिथुन राशि 2027 में होगा भाग्योदय! किस क्षेत्र में चमकेगी किस्मत? ♊",
    "description": "📢Disclaimer- \nये चैनल सिर्फ जानकारी देने का एक माध्यम है। किसी की भावनाओं को आहत करने का कोई उद्देश्य नहीं है।इस चेैनल पर आने वाले सभी मेहमानों के विचार उनके अपने निजि विचार  हैं। उनके विचारों के लिए चैनल किसी तरह से जिम्मेदार  नहीं है।\n\n2027 में मिथुन राशि वालों के जीवन में कौन-से बड़े बदलाव आने वा",
    "duration": "PT2M57S",
-   "views": 631962,
-   "times_usual": 52.7,
+   "views": 634274,
+   "times_usual": 52.8,
    "url": "https://youtube.com/shorts/VQei0F9Swik"
   },
   {
    "title": "Pisces (Meen Rashi) | Rahu Ketu Transit 2027 | राहु केतु गोचर 2027 मीन राशि",
    "description": "मीन राशि के जातकों के लिए राहु-केतु गोचर 2027 क्या संकेत दे रहा है? जानिए इस गोचर का आपके करियर, धन, रिश्तों, स्वास्थ्य और जीवन के महत्वपूर्ण क्षेत्रों पर संभावित प्रभाव। मीन राशि के लिए राहु-केतु गोचर का ज्योतिषीय विश्लेषण और महत्वपूर्ण संकेत समझें।\n\nConnect With Asttrolok\n🌐 Official Website: https",
    "duration": "PT1M15S",
-   "views": 369055,
-   "times_usual": 49.9,
+   "views": 369690,
+   "times_usual": 50.0,
    "url": "https://youtube.com/shorts/0OChAjRJi4U"
   },
   {
    "title": "♑ मकर राशि का वो सच, जो कोई नहीं जानता! #vedicastrology #makarrashi",
    "description": "आखिर मकर राशि वाले बोलते कम हैं, लेकिन रिश्ते निभाने में सबसे आगे क्यों रहते हैं? इनके स्वभाव का रहस्य एक प्राचीन पौराणिक कथा में छिपा है।\n\nश्रवण कुमार की कथा के माध्यम से समझिए मकर राशि के जातकों का वास्तविक व्यक्तित्व, उनकी भावनाएं और जिम्मेदारियों के प्रति उनका समर्पण।\n\nज्योतिषीय मान्यताओं के अनु",
    "duration": "PT1M5S",
-   "views": 476480,
-   "times_usual": 49.2,
+   "views": 482249,
+   "times_usual": 49.6,
    "url": "https://youtube.com/shorts/P1yEfvhxrPM"
   },
   {
    "title": "#astrology #astrologyremedies #spirituality #vedicastrology #astrotips",
    "description": "स्त्री वशीकरण,स्त्री वशीकरण के टोटके,वशीकरण,तीव्र स्त्री वशीकरण टोटके,वशीकरण मंत्र,असली स्त्री वशीकरण,स्त्री वशीकरण उपाय,स्त्री वशीकरण मंत्र,स्त्री वशीकरण के उपाय,वशीकरण टोटका,अचूक स्त्री वशीकरण टोटके,सिद्ध स्त्री वशीकरण मंत्र,कारगर स्त्री वशीकरण टोटके,vashikaran mantra,stri vashikaran mantra,stri v",
    "duration": "PT56S",
-   "views": 807265,
-   "times_usual": 40.0,
+   "views": 807485,
+   "times_usual": 40.1,
    "url": "https://youtube.com/shorts/enf6H4WS7W8"
   },
   {
    "title": "मिथुन राशि वालों को आखिर इतना गलत क्यों समझा जाता है? ♊",
    "description": "क्या मिथुन राशि का दोहरा स्वभाव उनकी कमजोरी है या उनकी सबसे बड़ी ताकत?\n\nबद्रीनाथ धाम की नर-नारायण की पौराणिक कथा से लेकर माँ सरस्वती के वाहन हंस के उदाहरण तक, एस्ट्रो लाइफ कोच गिरीश पारीक बता रहे हैं मिथुन राशि के व्यक्तित्व से जुड़े अनोखे रहस्य।\n\nपरिस्थितियों के अनुसार खुद को ढालना, बुद्धिमत्ता से ",
    "duration": "PT1M8S",
-   "views": 383263,
-   "times_usual": 39.6,
+   "views": 384518,
+   "times_usual": 39.5,
    "url": "https://youtube.com/shorts/Mnbi8rE3Woo"
   },
   {
    "title": "Kumbh Rashi Wale Savdhan! ⚠️ #KumbhRashi",
    "description": "♒ Aquarius (Kumbh Rashi) people, BE ALERT! ⚠️ Big changes may be coming your way! Be careful about your career, finances, relationships, and health. Know what the stars indicate and what you should avoid in the coming days! 🔮\n\n#KumbhRashi #Aquarius #Horoscope #Astrology #Rashifal #FuturePredictions ",
    "duration": "PT58S",
-   "views": 737335,
-   "times_usual": 31.1,
+   "views": 739514,
+   "times_usual": 31.2,
    "url": "https://youtube.com/shorts/_YMJ2ASE2BU"
   },
   {
-   "title": "सिंह राशि मित्र और शत्रु कौन है | Singh rashi Friends and Enemy | Leo Zodiac | सिंह राशि |",
-   "description": "सिंह राशि मित्र और शत्रु \nसिंह राशि दोस्त और दुश्मन\nsingh rashi Friends and Enemy \nsingh rashi dushman aur dost \nsingh zodiac upay \nलियो zodiac\nleo zodiac  \n\n#singhrashi  #singh #leohoroscope #horoscope #zodiac #leo #singhrashifal #rashifal #leozodiac #amitbehorey #astrologeramitbehorey #wealth #ame",
-   "duration": "PT2M51S",
-   "views": 314355,
-   "times_usual": 29.1,
-   "url": "https://youtube.com/shorts/7plg-_ikDXA"
-  },
-  {
-   "title": "बधाई हो! 🦁 सिंह राशि का स्वर्णिम युग शुरू! 12 साल बाद मिला गुरु का महावरदान! ✨",
-   "description": "🦁 सिंह राशि वालों, बधाई हो! अब शुरू होने जा रहा है आपका स्वर्णिम युग! ✨\n\n12 साल के लंबे इंतजार के बाद देवगुरु बृहस्पति का ऐसा महावरदान मिलने जा रहा है, जो सिंह राशि के जातकों के जीवन में बड़े बदलावों के संकेत दे रहा है। 🌟\n\nइस वीडियो में जानिए सिंह राशि वालों के लिए गुरु का यह गोचर क्यों इतना खास रहन",
-   "duration": "PT1M43S",
-   "views": 390477,
-   "times_usual": 27.5,
-   "url": "https://youtube.com/shorts/b8hZYvc8Yyc"
+   "title": "आपकी राशि के इष्ट देव कौन? #shorts #astrology #rasi palan #bhakti #kundali #panchang #vastu #hindi",
+   "description": "आपकी राशि के इष्ट देव कौन हैं? 🙏\nइस वीडियो में मेष से मीन तक, 12 राशियों के आराध्य देव जानिए।\nहनुमान जी, श्री कृष्ण, गणेश जी, महादेव, शनि देव: आपके देव कौन हैं?\n\n👇 अपनी राशि कमेंट करें\n🔔 चैनल सब्सक्राइब करें\n\n#इष्टदेव #राशि #भक्ति #astrology #vastu #vastu tips #nakshatra #grah #planets #navagrah #te",
+   "duration": "PT1M12S",
+   "views": 863599,
+   "times_usual": 30.9,
+   "url": "https://youtube.com/shorts/EgbLqkOhaY8"
   }
  ]
 }
