@@ -102,6 +102,13 @@ internal fun TodayStrings.tip(score: DayScore, phrases: Phrases): String {
     return "$advice ${phrases.transitHouse[score.moonHouse - 1]}"
 }
 
+/** Nanda, Bhadra, Jaya, Rikta and Purna tithis at 0..4; Amavasya at 5. */
+private fun tithiGroup(tithi: Int): Int = if (tithi == 29) 5 else tithi % 15 % 5
+
+internal fun TodayStrings.dayDo(tithi: Int): String = doLine.fill("tip" to dayDos[tithiGroup(tithi)])
+
+internal fun TodayStrings.dayDont(tithi: Int): String = dontLine.fill("tip" to dayDonts[tithiGroup(tithi)])
+
 internal fun TodayStrings.remedy(varaLord: String, phrases: Phrases): String =
     remedyLine.fill("remedy" to phrases.remedy.getValue(varaLord))
 

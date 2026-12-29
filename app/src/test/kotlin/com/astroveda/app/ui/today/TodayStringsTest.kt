@@ -47,6 +47,8 @@ class TodayStringsTest {
             assertEquals(lang.code, 11, t.karanaNames.size)
             assertEquals(lang.code, 9, t.taraNames.size)
             assertEquals(lang.code, 12, t.sankrantiNames.size)
+            assertEquals(lang.code, 6, t.dayDos.size)
+            assertEquals(lang.code, 6, t.dayDonts.size)
             assertEquals(lang.code, Observance.entries.toSet() - Observance.SANKRANTI, t.observanceNames.keys)
         }
     }
@@ -68,6 +70,17 @@ class TodayStringsTest {
         assertEquals("Shakuni", en.karanaName(57))
         assertEquals("Chatushpada", en.karanaName(58))
         assertEquals("Naga", en.karanaName(59))
+    }
+
+    @Test
+    fun dosAndDontsFollowTheTithiGroup() {
+        val groups = mapOf(0 to 0, 6 to 1, 12 to 2, 3 to 3, 23 to 3, 14 to 4, 24 to 4, 15 to 0, 29 to 5)
+        for ((tithi, group) in groups) {
+            assertEquals("tithi $tithi", "Do: ${en.dayDos[group]}", en.dayDo(tithi))
+            assertEquals("tithi $tithi", "Don't: ${en.dayDonts[group]}", en.dayDont(tithi))
+        }
+        assertEquals("Don't: start anything new or make big commitments.", en.dayDont(18))
+        assertEquals("न करें: नए उपक्रम की शुरुआत।", hi.dayDont(29))
     }
 
     @Test

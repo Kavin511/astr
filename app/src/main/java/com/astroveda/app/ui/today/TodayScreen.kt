@@ -217,7 +217,9 @@ private fun TodayContent(
         TodayState.Failed -> ErrorCard(t.loadError) { attempt++ }
         is TodayState.Ready -> {
             val moonSignLord = ChartInsights.signLord(chart.planet("Moon").signIndex)
-            DayScoreCard(t, s.data.outlook, now, fmt, phrases, moonSignLord, onAsk) { onOpenReading(ReadingTopic.TODAY) }
+            DayScoreCard(t, s.data.outlook, s.data.panchang.tithis.first().index, now, fmt, phrases, moonSignLord, onAsk, onOpenPremium) {
+                onOpenReading(ReadingTopic.TODAY)
+            }
             MatchCard(onOpenMatch)
             GoodForCard(t, s.data.muhurta)
             PanchangCard(t, s.data.panchang, city, locale, fmt, phrases, s.data.observances)
@@ -310,13 +312,16 @@ private fun bandColor(band: Band): Color = when (band) {
 private fun DayScoreCard(
     t: TodayStrings,
     outlook: DayOutlook,
+    tithi: Int,
     now: Instant,
     fmt: TimeFormat,
     phrases: Phrases,
     moonSignLord: String,
     onAsk: (() -> Unit)?,
+    onOpenPremium: () -> Unit,
     onRead: () -> Unit,
 ) {
+    val isPremium by PremiumStore.isPremium.collectAsState()
     val current = outlook.at(now)
     val shift = outlook.nextShift(now)
     val color = bandColor(current.band)
@@ -344,6 +349,11 @@ private fun DayScoreCard(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        Text(t.dayDo(tithi), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        Text(t.dayDont(tithi), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        if (!isPremium) {
+            TextButton(onClick = onOpenPremium) { Text("${t.premiumTile} · ${t.premiumTileHint}") }
+        }
         if (shift != null) {
             val up = shift.score > current.score
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
