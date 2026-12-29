@@ -6,6 +6,12 @@ def first_run(ui):
     ui.d.find_element('-android uiautomator',
                       'new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text("Agree & continue"))')
     ui.tap('Agree & continue')
+    ui.see('Life timeline')
+    ui.tap('Next')
+    ui.see('Marriage matching')
+    ui.tap('Next')
+    ui.see('Start with your birth details')
+    ui.tap('Get started')
     ui.see('Your birth details')
 
 
