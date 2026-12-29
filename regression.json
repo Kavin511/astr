@@ -1,17 +1,17 @@
 {
  "date": "2026-12-29",
- "sha": "d5d0113e5d446371c728a9145b51656fe92540ed",
+ "sha": "34ec7bc30bf8844d6af55fcf5de2e113236128fc",
  "room": "JeeveAstro",
  "cases": [
   {
    "name": "test_smoke::test_birth_details_give_known_chart",
-   "outcome": "failed",
-   "message": "selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception"
+   "outcome": "passed",
+   "message": ""
   },
   {
    "name": "test_smoke::test_kundli_tab_matches_profile",
-   "outcome": "failed",
-   "message": "AssertionError: \"Your day\" did not appear within 15s"
+   "outcome": "passed",
+   "message": ""
   },
   {
    "name": "test_smoke::test_free_reading_opens",
@@ -20,12 +20,13 @@
   },
   {
    "name": "test_smoke::test_match_tab_opens",
-   "outcome": "flaky",
-   "message": "selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#nosuchelementexception"
+   "outcome": "passed",
+   "message": ""
   }
  ],
  "suite": "app",
- "result": "fail",
- "summary": "2 of 4 case(s) failed twice: test_smoke::test_birth_details_give_known_chart: selenium.common.exceptions.NoSuchElementException: Message: An element could not be located on the page using the given search parameters.; For documentation on; test_smoke::test_kundli_tab_matches_profile: AssertionError: \"Your day\" did not appear within 15s",
- "tries": 2
+ "result": "pass",
+ "footage": 4,
+ "summary": "4 case(s) passed",
+ "tries": 3
 }
