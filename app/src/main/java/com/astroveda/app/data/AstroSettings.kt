@@ -47,12 +47,15 @@ object AstroSettings {
     private const val KEY_LANGUAGE = "language"
     private const val KEY_LANG_CHOSEN = "language_chosen"
 
+    private const val KEY_WALKTHROUGH_PENDING = "walkthrough_pending"
+
     private var prefs: SharedPreferences? = null
 
     private var ayanamsaState by mutableStateOf(Ayanamsa.LAHIRI)
     private var chartStyleState by mutableStateOf(ChartStyle.NORTH)
     private var languageState by mutableStateOf(Language.ENGLISH)
     private var languageChosenState by mutableStateOf(false)
+    private var walkthroughPendingState by mutableStateOf(false)
 
     /** Ayanamsa (sidereal zero-point). Changing it re-casts with a new config. */
     var ayanamsa: Ayanamsa
@@ -83,7 +86,19 @@ object AstroSettings {
 
     fun markLanguageChosen() {
         languageChosenState = true
-        prefs?.edit()?.putBoolean(KEY_LANG_CHOSEN, true)?.apply()
+        walkthroughPendingState = true
+        prefs?.edit()
+            ?.putBoolean(KEY_LANG_CHOSEN, true)
+            ?.putBoolean(KEY_WALKTHROUGH_PENDING, true)
+            ?.apply()
+    }
+
+    /** True from a new user's language choice until they finish or skip the walkthrough. */
+    val walkthroughPending: Boolean get() = walkthroughPendingState
+
+    fun markWalkthroughSeen() {
+        walkthroughPendingState = false
+        prefs?.edit()?.putBoolean(KEY_WALKTHROUGH_PENDING, false)?.apply()
     }
 
     /**
@@ -105,6 +120,7 @@ object AstroSettings {
         p.getString(KEY_STYLE, null)?.let { runCatching { chartStyleState = ChartStyle.valueOf(it) } }
         p.getString(KEY_LANGUAGE, null)?.let { runCatching { languageState = Language.valueOf(it) } }
         languageChosenState = p.getBoolean(KEY_LANG_CHOSEN, false)
+        walkthroughPendingState = p.getBoolean(KEY_WALKTHROUGH_PENDING, false)
     }
 
     /** Calculation config derived from the current settings. */

@@ -76,6 +76,7 @@ import com.astroveda.app.ui.consent.ConsentScreen
 import com.astroveda.app.ui.ask.AskScreen
 import com.astroveda.app.ui.language.LanguageSwitchButton
 import com.astroveda.app.ui.onboarding.OnboardingLanguageScreen
+import com.astroveda.app.ui.onboarding.OnboardingWalkthroughScreen
 import com.astroveda.app.ui.planner.PlannerScreen
 import com.astroveda.app.ui.kundli.KundliScreen
 import com.astroveda.app.ui.match.MatchScreen
@@ -140,6 +141,10 @@ fun MainNavigation(
     // Then the privacy-consent gate (DPDP / Play). Both flags are observable.
     if (!ConsentStore.hasConsented) {
         ConsentScreen(onAgree = {})
+        return
+    }
+    if (AstroSettings.walkthroughPending) {
+        OnboardingWalkthroughScreen(onDone = { AstroSettings.markWalkthroughSeen() })
         return
     }
 
