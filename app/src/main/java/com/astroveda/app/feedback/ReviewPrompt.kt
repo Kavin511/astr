@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.astroveda.app.data.Analytics
@@ -16,14 +18,33 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** When the Play in-app review may be requested. */
 internal object ReviewEligibility {
     const val MIN_STREAK_DAYS = 3
     const val MIN_DAYS_BETWEEN_ASKS = 90L
+    const val MIN_DAYS_BETWEEN_PDF_ASKS = 30L
     const val NEVER = Long.MIN_VALUE
+
+    /**
+     * Right after a Kundli PDF is saved or shared, at most once per
+     * [MIN_DAYS_BETWEEN_PDF_ASKS] days since the last ask of any kind, and never
+     * in a session where the paywall was dismissed or an error shown.
+     */
+    fun isEligibleAfterPdf(
+        lastAskedAtMillis: Long,
+        nowMillis: Long,
+        paywallDismissedThisSession: Boolean,
+        errorThisSession: Boolean,
+    ): Boolean =
+        !paywallDismissedThisSession &&
+            !errorThisSession &&
+            (lastAskedAtMillis == NEVER ||
+                nowMillis - lastAskedAtMillis >= TimeUnit.DAYS.toMillis(MIN_DAYS_BETWEEN_PDF_ASKS))
 
     /**
      * Right after a full (not preview) reading, for a user on a streak of at
@@ -49,7 +70,7 @@ internal object ReviewEligibility {
                 nowMillis - lastAskedAtMillis >= TimeUnit.DAYS.toMillis(MIN_DAYS_BETWEEN_ASKS))
 }
 
-/** Asks Google Play for its in-app review sheet at a [ValueMoments] reading view. */
+/** Asks Google Play for its in-app review sheet at a [ValueMoments] reading view or Kundli PDF. */
 object ReviewPrompt : ValueMoments.Listener {
     private const val TAG = "ReviewPrompt"
     private const val PREFS = "review_prompt"
@@ -88,15 +109,52 @@ object ReviewPrompt : ValueMoments.Listener {
             errorThisSession = errorShown,
         )
         if (!eligible) return
-        val manager = ReviewManagerFactory.create(activity)
+        request = owner.lifecycleScope.launch { ask(activity, p, now) }
+    }
+
+    override fun onKundliPdfDelivered(activity: Activity, shared: Boolean) {
+        val p = prefs ?: return
+        val owner = activity as? LifecycleOwner ?: return
+        if (request?.isActive == true) return
+        val now = System.currentTimeMillis()
+        val eligible = ReviewEligibility.isEligibleAfterPdf(
+            lastAskedAtMillis = p.getLong(KEY_LAST_ASKED, ReviewEligibility.NEVER),
+            nowMillis = now,
+            paywallDismissedThisSession = paywallDismissed,
+            errorThisSession = errorShown,
+        )
+        if (!eligible) return
         request = owner.lifecycleScope.launch {
-            runCatching {
-                val info = manager.requestReview()
-                p.edit().putLong(KEY_LAST_ASKED, now).apply()
-                Analytics.log(Analytics.Event.REVIEW_PROMPT)
-                manager.launchReview(activity, info)
-            }.onFailure { Log.w(TAG, "in-app review unavailable", it) }
+            if (shared) owner.lifecycle.awaitPauseAndResume()
+            ask(activity, p, now)
         }
+    }
+
+    private suspend fun ask(activity: Activity, p: SharedPreferences, now: Long) {
+        runCatching {
+            val manager = ReviewManagerFactory.create(activity)
+            val info = manager.requestReview()
+            p.edit().putLong(KEY_LAST_ASKED, now).apply()
+            Analytics.log(Analytics.Event.REVIEW_PROMPT)
+            manager.launchReview(activity, info)
+        }.onFailure { Log.w(TAG, "in-app review unavailable", it) }
+    }
+
+    /** Suspends until the user has left for another screen, such as the share sheet, and come back. */
+    private suspend fun Lifecycle.awaitPauseAndResume() = suspendCancellableCoroutine<Unit> { continuation ->
+        var paused = false
+        val observer = object : LifecycleEventObserver {
+            override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+                if (event == Lifecycle.Event.ON_PAUSE) {
+                    paused = true
+                } else if (event == Lifecycle.Event.ON_RESUME && paused) {
+                    removeObserver(this)
+                    continuation.resume(Unit)
+                }
+            }
+        }
+        addObserver(observer)
+        continuation.invokeOnCancellation { removeObserver(observer) }
     }
 
     override fun onPaywallDismissed() {
