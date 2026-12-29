@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.match
 
+import android.content.Intent
 import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -19,6 +21,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.PeopleOps
 import com.astroveda.app.data.PeopleStore
@@ -77,6 +81,8 @@ import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 import com.astroveda.app.ui.l10n.AppFormat
+import com.astroveda.app.ui.share.MatchShareText
+import com.astroveda.app.ui.share.ShareText
 
 class MatchViewModel : ViewModel() {
     var result by mutableStateOf<MatchResult?>(null)
@@ -217,6 +223,47 @@ fun MatchScreen(
 
         viewModel.result?.let { ResultCard(it, t) }
         viewModel.porutham?.let { PoruthamCard(it) { onOpenPremium("porutham") } }
+        viewModel.result?.let { ShareResultButton(it, viewModel.porutham, t, isPremium) }
+    }
+}
+
+@Composable
+private fun ShareResultButton(m: MatchResult, porutham: PoruthamResult?, t: MatchStrings, isPremium: Boolean) {
+    val context = LocalContext.current
+    val st = ShareText.current()
+    val p = PoruthamText.current()
+    val s = com.astroveda.app.ui.strings()
+    val poruthamLocked = FirebaseServices.poruthamPremium() && !isPremium
+    Button(
+        onClick = {
+            val poruthamLine = porutham?.takeUnless { poruthamLocked }?.let { r ->
+                MatchShareText.poruthamLine(p, r.matches, r.partials)
+            }
+            val text = MatchShareText.format(
+                title = s.matchTitle,
+                lines = listOfNotNull(
+                    t.outOf.replace("{max}", AppFormat.decimal(m.maximum, 0)).let {
+                        "${AppFormat.decimal(m.total, 1)} $it · ${t.bands.getValue(m.band)}"
+                    },
+                    "${t.mangalDosha}: ${MatchDisplay.mangalVerdict(m.mangal, t)}",
+                    poruthamLine,
+                ),
+                footer = st.todayShareFooter,
+            )
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, text)
+            }
+            context.startActivity(Intent.createChooser(intent, st.shareResult))
+            Analytics.log(Analytics.Event.SHARE_CARD, mapOf("kind" to "match_text"))
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(st.shareResult, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     }
 }
 
