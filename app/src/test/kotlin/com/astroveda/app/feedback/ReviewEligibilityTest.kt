@@ -71,4 +71,25 @@ class ReviewEligibilityTest {
     fun aClockThatMovedBackwardsDoesNotAsk() {
         assertFalse(eligible(lastAskedAtMillis = now + day))
     }
+
+    private fun eligibleAfterPdf(
+        lastAskedAtMillis: Long = ReviewEligibility.NEVER,
+        paywallDismissed: Boolean = false,
+        error: Boolean = false,
+    ) = ReviewEligibility.isEligibleAfterPdf(lastAskedAtMillis, now, paywallDismissed, error)
+
+    @Test
+    fun aDeliveredPdfAsksAtMostOncePerThirtyDays() {
+        assertTrue(eligibleAfterPdf())
+        assertFalse(eligibleAfterPdf(lastAskedAtMillis = now))
+        assertFalse(eligibleAfterPdf(lastAskedAtMillis = now - 30 * day + 1))
+        assertTrue(eligibleAfterPdf(lastAskedAtMillis = now - 30 * day))
+        assertFalse(eligibleAfterPdf(lastAskedAtMillis = now + day))
+    }
+
+    @Test
+    fun aDeliveredPdfNeverAsksAfterADismissedPaywallOrAnError() {
+        assertFalse(eligibleAfterPdf(paywallDismissed = true))
+        assertFalse(eligibleAfterPdf(error = true))
+    }
 }

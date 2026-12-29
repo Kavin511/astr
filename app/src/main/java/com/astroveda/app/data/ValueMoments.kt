@@ -14,6 +14,7 @@ object ValueMoments {
     interface Listener {
         fun onReadingViewed(activity: Activity, topicId: String) {}
         fun onRevealCompleted(activity: Activity) {}
+        fun onKundliPdfDelivered(activity: Activity, shared: Boolean) {}
         fun onPaywallDismissed() {}
         fun onErrorShown() {}
     }
@@ -36,6 +37,11 @@ object ValueMoments {
     /** The cosmic-profile reveal was completed. */
     fun revealCompleted(activity: Activity) {
         listeners.forEach { it.onRevealCompleted(activity) }
+    }
+
+    /** The Kundli PDF was saved, or handed to the share sheet when [shared]. */
+    fun kundliPdfDelivered(activity: Activity, shared: Boolean) {
+        listeners.forEach { it.onKundliPdfDelivered(activity, shared) }
     }
 
     /** The paywall closed while the user is still not premium. */

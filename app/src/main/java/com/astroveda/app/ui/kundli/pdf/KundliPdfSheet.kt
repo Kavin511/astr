@@ -1,5 +1,8 @@
 package com.astroveda.app.ui.kundli.pdf
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
@@ -53,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.UserProfile
+import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.ui.chart.VedicChart
 import com.astroveda.app.ui.kundli.KundliFormat
 import com.astroveda.app.ui.kundli.fill
@@ -74,6 +78,12 @@ private const val TAG = "KundliPdf"
 private const val PDF_MIME = "application/pdf"
 private val CAPTURE_SIZE = 320.dp
 private val PREVIEW_SIZE = 140.dp
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
 
 /**
  * Bottom sheet that renders [chart] as the A4 Kundli PDF, in the app language
@@ -139,11 +149,13 @@ fun KundliPdfSheet(
             try {
                 status = deliver(pdf())
                 Analytics.log(Analytics.Event.PDF_EXPORT, mapOf("action" to action))
+                context.findActivity()?.let { ValueMoments.kundliPdfDelivered(it, shared = action == "share") }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "PDF $action failed", e)
                 status = t.failed
+                ValueMoments.errorShown()
             } finally {
                 busy = false
                 exporting.unlock()
