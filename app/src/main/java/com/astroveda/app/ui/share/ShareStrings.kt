@@ -22,6 +22,7 @@ data class ShareStrings(
     val sharePanchang: String = "Share today's Panchang",
     val panchangImageText: String = "Daily Panchang for {date} · JeeveAstro",
     val todayShareFooter: String = "From JeeveAstro: {link}",
+    val shareResult: String = "Share Result",
 )
 
 val ShareText = Localized(
@@ -46,6 +47,7 @@ val ShareText = Localized(
             sharePanchang = "आज का पंचांग साझा करें",
             panchangImageText = "{date} का दैनिक पंचांग · JeeveAstro",
             todayShareFooter = "JeeveAstro से: {link}",
+            shareResult = "नतीजा साझा करें",
         ),
         Language.BENGALI to ShareStrings(
             forName = "নাম: {name}",
@@ -66,6 +68,7 @@ val ShareText = Localized(
             sharePanchang = "আজকের পঞ্জিকা শেয়ার করুন",
             panchangImageText = "{date} তারিখের দৈনিক পঞ্জিকা · JeeveAstro",
             todayShareFooter = "JeeveAstro থেকে: {link}",
+            shareResult = "ফলাফল শেয়ার করুন",
         ),
         Language.TELUGU to ShareStrings(
             forName = "{name} కోసం",
@@ -86,6 +89,7 @@ val ShareText = Localized(
             sharePanchang = "నేటి పంచాంగాన్ని షేర్ చేయండి",
             panchangImageText = "{date} దైనిక పంచాంగం · JeeveAstro",
             todayShareFooter = "JeeveAstro నుండి: {link}",
+            shareResult = "ఫలితాన్ని షేర్ చేయండి",
         ),
         Language.MARATHI to ShareStrings(
             forName = "{name} यांच्यासाठी",
@@ -106,6 +110,7 @@ val ShareText = Localized(
             sharePanchang = "आजचे पंचांग शेअर करा",
             panchangImageText = "{date} चे दैनिक पंचांग · JeeveAstro",
             todayShareFooter = "JeeveAstro कडून: {link}",
+            shareResult = "निकाल शेअर करा",
         ),
         Language.TAMIL to ShareStrings(
             forName = "பெயர்: {name}",
@@ -126,6 +131,7 @@ val ShareText = Localized(
             sharePanchang = "இன்றைய பஞ்சாங்கத்தைப் பகிர்",
             panchangImageText = "{date} தினசரி பஞ்சாங்கம் · JeeveAstro",
             todayShareFooter = "JeeveAstro இலிருந்து: {link}",
+            shareResult = "முடிவைப் பகிர்",
         ),
         Language.GUJARATI to ShareStrings(
             forName = "{name} માટે",
@@ -146,6 +152,7 @@ val ShareText = Localized(
             sharePanchang = "આજનું પંચાંગ શેર કરો",
             panchangImageText = "{date} નું દૈનિક પંચાંગ · JeeveAstro",
             todayShareFooter = "JeeveAstro તરફથી: {link}",
+            shareResult = "પરિણામ શેર કરો",
         ),
         Language.KANNADA to ShareStrings(
             forName = "ಹೆಸರು: {name}",
@@ -166,6 +173,7 @@ val ShareText = Localized(
             sharePanchang = "ಇಂದಿನ ಪಂಚಾಂಗ ಹಂಚಿಕೊಳ್ಳಿ",
             panchangImageText = "{date} ದೈನಿಕ ಪಂಚಾಂಗ · JeeveAstro",
             todayShareFooter = "JeeveAstro ಇಂದ: {link}",
+            shareResult = "ಫಲಿತಾಂಶ ಹಂಚಿಕೊಳ್ಳಿ",
         ),
         Language.MALAYALAM to ShareStrings(
             forName = "പേര്: {name}",
@@ -186,6 +194,7 @@ val ShareText = Localized(
             sharePanchang = "ഇന്നത്തെ പഞ്ചാംഗം പങ്കിടുക",
             panchangImageText = "{date} ദൈനംദിന പഞ്ചാംഗം · JeeveAstro",
             todayShareFooter = "JeeveAstro-യിൽ നിന്ന്: {link}",
+            shareResult = "ഫലം പങ്കിടുക",
         ),
         Language.PUNJABI to ShareStrings(
             forName = "{name} ਲਈ",
@@ -206,6 +215,7 @@ val ShareText = Localized(
             sharePanchang = "ਅੱਜ ਦਾ ਪੰਚਾਂਗ ਸਾਂਝਾ ਕਰੋ",
             panchangImageText = "{date} ਦਾ ਰੋਜ਼ਾਨਾ ਪੰਚਾਂਗ · JeeveAstro",
             todayShareFooter = "JeeveAstro ਤੋਂ: {link}",
+            shareResult = "ਨਤੀਜਾ ਸਾਂਝਾ ਕਰੋ",
         ),
         Language.ODIA to ShareStrings(
             forName = "{name} ପାଇଁ",
@@ -226,6 +236,7 @@ val ShareText = Localized(
             sharePanchang = "ଆଜିର ପଞ୍ଜିକା ସେୟାର୍ କରନ୍ତୁ",
             panchangImageText = "{date} ର ଦୈନିକ ପଞ୍ଜିକା · JeeveAstro",
             todayShareFooter = "JeeveAstro ରୁ: {link}",
+            shareResult = "ଫଳାଫଳ ସେୟାର୍ କରନ୍ତୁ",
         ),
     ),
 )
