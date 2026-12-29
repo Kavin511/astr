@@ -46,6 +46,9 @@ def test_kundli_tab_matches_profile(ui):
     first_run(ui)
     enter_birth(ui)
     ui.tap('Continue')
+    ui.see('Your day')
+    ui.d.find_element('-android uiautomator',
+                      'new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text("Chennai, Tamil Nadu"))')
     ui.see('Panchang')
     ui.see('Chennai, Tamil Nadu')
     ui.tap('Kundli')
