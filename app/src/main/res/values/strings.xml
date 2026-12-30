@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">JeeveAstro</string>
+    <string name="widget_description">Today\'s Tithi and Nakshatra</string>
 </resources>
