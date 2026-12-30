@@ -7,6 +7,7 @@ import com.astroveda.app.ui.l10n.Localized
 data class PremiumStrings(
     val title: String = "JeeveAstro Premium",
     val subtitle: String = "See every year of your life, month by month.",
+    val forYear: String = "Unlock {year} and every other year of your life.",
     val features: List<String> = listOf(
         "Life timeline: every year of your life, month by month",
         "What each dasha and sub-period brings for career, money, love and health",
@@ -71,6 +72,7 @@ data class PremiumStrings(
 
 private val HI = PremiumStrings(
     subtitle = "अपने जीवन का हर वर्ष, महीने-दर-महीने देखें।",
+    forYear = "{year} और अपने जीवन के हर दूसरे वर्ष को खोलें।",
     features = listOf(
         "जीवन समयरेखा: आपके जीवन का हर वर्ष, महीने-दर-महीने",
         "हर दशा और अंतर्दशा करियर, धन, प्रेम और स्वास्थ्य में क्या लाती है",
@@ -135,6 +137,7 @@ private val HI = PremiumStrings(
 
 private val BN = PremiumStrings(
     subtitle = "আপনার জীবনের প্রতিটি বছর, মাস ধরে ধরে দেখুন।",
+    forYear = "{year} এবং আপনার জীবনের প্রতিটি বছর আনলক করুন।",
     features = listOf(
         "জীবন সময়রেখা: আপনার জীবনের প্রতিটি বছর, মাস ধরে ধরে",
         "প্রতিটি দশা ও অন্তর্দশা কেরিয়ার, অর্থ, প্রেম ও স্বাস্থ্যে কী আনে",
@@ -199,6 +202,7 @@ private val BN = PremiumStrings(
 
 private val TE = PremiumStrings(
     subtitle = "మీ జీవితంలోని ప్రతి సంవత్సరాన్ని, నెలనెలా చూడండి.",
+    forYear = "{year} మరియు మీ జీవితంలోని ప్రతి సంవత్సరాన్ని అన్‌లాక్ చేయండి.",
     features = listOf(
         "జీవిత కాలరేఖ: మీ జీవితంలోని ప్రతి సంవత్సరం, నెలనెలా",
         "ప్రతి దశ, అంతర్దశ ఉద్యోగం, ధనం, ప్రేమ, ఆరోగ్యంలో ఏమి తెస్తుందో",
@@ -263,6 +267,7 @@ private val TE = PremiumStrings(
 
 private val MR = PremiumStrings(
     subtitle = "तुमच्या आयुष्यातील प्रत्येक वर्ष, महिन्यागणिक पाहा.",
+    forYear = "{year} आणि तुमच्या आयुष्यातील प्रत्येक वर्ष अनलॉक करा.",
     features = listOf(
         "जीवन कालरेषा: तुमच्या आयुष्यातील प्रत्येक वर्ष, महिन्यागणिक",
         "प्रत्येक दशा आणि अंतर्दशा करिअर, धन, प्रेम आणि आरोग्यात काय आणते",
@@ -327,6 +332,7 @@ private val MR = PremiumStrings(
 
 private val TA = PremiumStrings(
     subtitle = "உங்கள் வாழ்க்கையின் ஒவ்வொரு ஆண்டையும் மாதவாரியாகப் பாருங்கள்.",
+    forYear = "{year} மற்றும் உங்கள் வாழ்க்கையின் ஒவ்வொரு ஆண்டையும் திறக்கவும்.",
     features = listOf(
         "வாழ்க்கைக் காலவரிசை: உங்கள் வாழ்க்கையின் ஒவ்வொரு ஆண்டும், மாதவாரியாக",
         "ஒவ்வொரு தசையும் புத்தியும் தொழில், பணம், காதல், ஆரோக்கியத்தில் என்ன தரும்",
@@ -391,6 +397,7 @@ private val TA = PremiumStrings(
 
 private val GU = PremiumStrings(
     subtitle = "તમારા જીવનનું દરેક વર્ષ, મહિને-મહિને જુઓ.",
+    forYear = "{year} અને તમારા જીવનના દરેક વર્ષને અનલૉક કરો.",
     features = listOf(
         "જીવન સમયરેખા: તમારા જીવનનું દરેક વર્ષ, મહિને-મહિને",
         "દરેક દશા અને અંતર્દશા કારકિર્દી, ધન, પ્રેમ અને સ્વાસ્થ્યમાં શું લાવે છે",
@@ -455,6 +462,7 @@ private val GU = PremiumStrings(
 
 private val KN = PremiumStrings(
     subtitle = "ನಿಮ್ಮ ಜೀವನದ ಪ್ರತಿ ವರ್ಷವನ್ನು ತಿಂಗಳು ತಿಂಗಳಾಗಿ ನೋಡಿ.",
+    forYear = "{year} ಮತ್ತು ನಿಮ್ಮ ಜೀವನದ ಪ್ರತಿ ವರ್ಷವನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ.",
     features = listOf(
         "ಜೀವನ ಕಾಲರೇಖೆ: ನಿಮ್ಮ ಜೀವನದ ಪ್ರತಿ ವರ್ಷ, ತಿಂಗಳು ತಿಂಗಳಾಗಿ",
         "ಪ್ರತಿ ದಶೆ ಮತ್ತು ಅಂತರ್ದಶೆ ವೃತ್ತಿ, ಹಣ, ಪ್ರೀತಿ ಮತ್ತು ಆರೋಗ್ಯಕ್ಕೆ ಏನು ತರುತ್ತದೆ",
@@ -519,6 +527,7 @@ private val KN = PremiumStrings(
 
 private val ML = PremiumStrings(
     subtitle = "നിങ്ങളുടെ ജീവിതത്തിലെ ഓരോ വർഷവും മാസം തോറും കാണൂ.",
+    forYear = "{year}, കൂടാതെ നിങ്ങളുടെ ജീവിതത്തിലെ ഓരോ വർഷവും അൺലോക്ക് ചെയ്യൂ.",
     features = listOf(
         "ജീവിത സമയരേഖ: നിങ്ങളുടെ ജീവിതത്തിലെ ഓരോ വർഷവും, മാസം തോറും",
         "ഓരോ ദശയും അപഹാരവും തൊഴിൽ, ധനം, പ്രണയം, ആരോഗ്യം എന്നിവയിൽ എന്ത് കൊണ്ടുവരുന്നു",
@@ -583,6 +592,7 @@ private val ML = PremiumStrings(
 
 private val PA = PremiumStrings(
     subtitle = "ਆਪਣੀ ਜ਼ਿੰਦਗੀ ਦਾ ਹਰ ਸਾਲ, ਮਹੀਨਾ-ਦਰ-ਮਹੀਨਾ ਵੇਖੋ।",
+    forYear = "{year} ਅਤੇ ਆਪਣੀ ਜ਼ਿੰਦਗੀ ਦੇ ਹਰ ਸਾਲ ਨੂੰ ਅਨਲੌਕ ਕਰੋ।",
     features = listOf(
         "ਜੀਵਨ ਸਮਾਂ-ਰੇਖਾ: ਤੁਹਾਡੀ ਜ਼ਿੰਦਗੀ ਦਾ ਹਰ ਸਾਲ, ਮਹੀਨਾ-ਦਰ-ਮਹੀਨਾ",
         "ਹਰ ਦਸ਼ਾ ਅਤੇ ਅੰਤਰਦਸ਼ਾ ਕਰੀਅਰ, ਧਨ, ਪਿਆਰ ਅਤੇ ਸਿਹਤ ਵਿੱਚ ਕੀ ਲਿਆਉਂਦੀ ਹੈ",
@@ -647,6 +657,7 @@ private val PA = PremiumStrings(
 
 private val OR = PremiumStrings(
     subtitle = "ଆପଣଙ୍କ ଜୀବନର ପ୍ରତ୍ୟେକ ବର୍ଷ, ମାସ ମାସ କରି ଦେଖନ୍ତୁ।",
+    forYear = "{year} ଏବଂ ଆପଣଙ୍କ ଜୀବନର ପ୍ରତ୍ୟେକ ବର୍ଷକୁ ଅନଲକ୍ କରନ୍ତୁ।",
     features = listOf(
         "ଜୀବନ ସମୟରେଖା: ଆପଣଙ୍କ ଜୀବନର ପ୍ରତ୍ୟେକ ବର୍ଷ, ମାସ ମାସ କରି",
         "ପ୍ରତ୍ୟେକ ଦଶା ଓ ଅନ୍ତର୍ଦଶା କ୍ୟାରିୟର, ଧନ, ପ୍ରେମ ଓ ସ୍ୱାସ୍ଥ୍ୟରେ କ'ଣ ଆଣେ",

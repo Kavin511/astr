@@ -63,6 +63,7 @@ import com.astroveda.core.SaturnPhase
 import com.astroveda.core.TimeWindow
 import com.astroveda.core.TimelineArea
 import com.astroveda.core.TimelineEvent
+import com.astroveda.core.YearView
 import com.astroveda.core.phrasesFor
 import kotlinx.coroutines.CancellationException
 import java.time.Instant
@@ -75,7 +76,7 @@ import java.util.Locale
 private const val LIFESPAN_YEARS = 80
 
 @Composable
-fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String) -> Unit) {
+fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String, Int?) -> Unit) {
     val t = TimelineText.current()
     val chart = UserProfile.chart
     val config = UserProfile.chartConfig
@@ -100,8 +101,9 @@ fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String) -> Unit) {
         val place = Place(city.lat, city.lon, city.tz)
         val isPremium by PremiumStore.isPremium.collectAsState()
         val gated = FirebaseServices.timelinePremium() && !isPremium
-        val unlock = { onOpenPremium("timeline") }
-        if (tree) DashaTree(t, chart, config, place, gated, unlock) else Calendar(t, chart, config, place, gated, unlock)
+        val unlock = { onOpenPremium("timeline", null) }
+        val unlockYear = { year: Int -> onOpenPremium("timeline", year) }
+        if (tree) DashaTree(t, chart, config, place, gated, unlock) else Calendar(t, chart, config, place, gated, unlockYear)
     }
 }
 
@@ -120,7 +122,7 @@ private fun rememberFmt(place: Place): Fmt {
 }
 
 @Composable
-private fun Calendar(t: TimelineStrings, chart: Chart, config: ChartConfig, place: Place, gated: Boolean, onUnlock: () -> Unit) {
+private fun Calendar(t: TimelineStrings, chart: Chart, config: ChartConfig, place: Place, gated: Boolean, onUnlock: (Int) -> Unit) {
     val zone = ZoneId.of(place.tz)
     val birthYear = chart.input.year
     val thisYear = LocalDate.now(zone).year
@@ -131,8 +133,8 @@ private fun Calendar(t: TimelineStrings, chart: Chart, config: ChartConfig, plac
     val fmt = rememberFmt(place)
     LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items(years, key = { it }) { year ->
-            val locked = gated && year != thisYear
-            YearCard(t, phrases, fmt, chart, config, place, year, year - birthYear, year == thisYear, year in open, locked, onUnlock) {
+            val locked = isYearLocked(gated, year, thisYear)
+            YearCard(t, phrases, fmt, chart, config, place, year, year - birthYear, year == thisYear, year in open, locked, { onUnlock(year) }) {
                 open = if (year in open) open - year else open + year
             }
         }
@@ -156,8 +158,8 @@ private fun YearCard(
     onUnlock: () -> Unit,
     onToggle: () -> Unit,
 ) {
-    val view by produceState(TimelineRepository.cachedYear(chart, config, year, place), chart, config, year) {
-        if (value == null && !locked) value = runCatching { TimelineRepository.year(chart, config, year, place) }
+    val view by produceState(TimelineRepository.cachedYear(chart, config, year, place), chart, config, year, locked && !expanded) {
+        if (value == null && !(locked && !expanded)) value = runCatching { TimelineRepository.year(chart, config, year, place) }
             .getOrElse { if (it is CancellationException) throw it else null }
     }
     Card(
@@ -184,11 +186,18 @@ private fun YearCard(
                     }
                 }
                 if (locked) Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
-                view?.let { ToneDots(it.tones) }
+                if (!locked) view?.let { ToneDots(it.tones) }
                 Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
             }
             if (!expanded) return@Column
             if (locked) {
+                view?.let { v ->
+                    val lines = lockedPreview(t, p, v)
+                    Text(lines[0], style = MaterialTheme.typography.bodyMedium)
+                    lines.getOrNull(1)?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 OutlinedButton(onClick = onUnlock, modifier = Modifier.fillMaxWidth()) { Text(t.unlock) }
                 return@Column
             }
@@ -399,6 +408,16 @@ internal fun antarLines(t: TimelineStrings, p: Phrases, f: AntarFacts): List<Str
 }
 
 private fun planet(p: Phrases, name: String) = p.planetName[name] ?: name
+
+internal fun isYearLocked(gated: Boolean, year: Int, thisYear: Int): Boolean = gated && year != thisYear
+
+internal fun lockedPreview(t: TimelineStrings, p: Phrases, v: YearView): List<String> {
+    val out = mutableListOf(t.preview.replace("{periods}", v.antars.joinToString(", ") { (m, a) -> "${planet(p, m)}–${planet(p, a)}" }))
+    v.months.firstOrNull()?.let { m ->
+        out += t.transits.replace("{j}", p.ordHouse[m.jupiterHouse - 1]).replace("{s}", p.ordHouse[m.saturnHouse - 1])
+    }
+    return out
+}
 
 private fun toneColor(tone: Int): Color = when (tone) {
     2 -> Color(0xFF2E7D32)

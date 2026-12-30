@@ -156,8 +156,10 @@ fun MainNavigation(
     var pendingReadingTopic by remember { mutableStateOf<ReadingTopic?>(null) }
     // Where the paywall was opened from, for its analytics source.
     var premiumSource by rememberSaveable { mutableStateOf("") }
+    var premiumYear by rememberSaveable { mutableStateOf<Int?>(null) }
     val openPremium = { source: String ->
         premiumSource = source
+        premiumYear = null
         overlay = Overlay.PREMIUM
     }
     // Ask opens on this topic when reached from Today or a reading.
@@ -294,7 +296,7 @@ fun MainNavigation(
                         SettingsScreen(onBack = { overlay = null })
                     }
                     Overlay.PREMIUM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
-                        PremiumScreen(source = premiumSource.ifEmpty { tab.name.lowercase() }, onBack = { overlay = null })
+                        PremiumScreen(source = premiumSource.ifEmpty { tab.name.lowercase() }, onBack = { overlay = null }, year = premiumYear)
                     }
                     Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, closeReveal) {
                         RevealScreen(onDone = closeReveal)
@@ -303,7 +305,10 @@ fun MainNavigation(
                         PlannerScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })
                     }
                     Overlay.TIMELINE -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
-                        com.astroveda.app.ui.timeline.TimelineScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })
+                        com.astroveda.app.ui.timeline.TimelineScreen(onBack = { overlay = null }, onOpenPremium = { source, year ->
+                            openPremium(source)
+                            premiumYear = year
+                        })
                     }
                     Overlay.PERSON_FORM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
                         PersonFormScreen(

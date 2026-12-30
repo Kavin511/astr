@@ -90,6 +90,7 @@ fun PremiumScreen(
     source: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    year: Int? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -135,6 +136,15 @@ fun PremiumScreen(
                 com.astroveda.app.ui.BackButton(onBack = onBack)
 
                 Hero(t)
+                if (year != null && !isPremium) {
+                    Text(
+                        t.forYear.replace("{year}", year.toString()),
+                        style = MaterialTheme.typography.titleSmall.script(),
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 FeatureList(t)
 
                 if (isPremium) {
