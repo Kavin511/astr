@@ -91,8 +91,10 @@ import com.astroveda.app.data.UserProfile
 import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.ui.birth.BirthOnboarding
 import com.astroveda.app.ui.birth.CityPickerField
+import com.astroveda.app.ui.chart.VedicChart
 import com.astroveda.app.ui.match.MatchText
 import com.astroveda.app.ui.match.PoruthamText
+import com.astroveda.app.ui.reveal.RevealText
 import com.astroveda.app.ui.share.PanchangShareSheet
 import com.astroveda.app.ui.share.ShareText
 import com.astroveda.app.ui.share.panchangShareContent
@@ -212,6 +214,7 @@ private fun TodayContent(
     val fmt = remember(locale, zone, is24Hour, date) { TimeFormat(locale, zone, is24Hour, date) }
 
     Greeting(t, date, locale)
+    KundliSnapshotCard(t, chart, phrases, onOpenKundli)
     when (val s = state) {
         TodayState.Loading -> Skeleton()
         TodayState.Failed -> ErrorCard(t.loadError) { attempt++ }
@@ -284,6 +287,30 @@ private fun Greeting(t: TodayStrings, date: LocalDate, locale: Locale) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun KundliSnapshotCard(t: TodayStrings, chart: Chart, phrases: Phrases, onOpenKundli: () -> Unit) {
+    val moon = chart.planet("Moon")
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenKundli),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            VedicChart(chart, AstroSettings.chartStyle, Modifier.size(88.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(strings().navKundli, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                LabelValue(RevealText.current().moonSign, phrases.signName[moon.signIndex])
+                LabelValue(t.nakshatra, phrases.nakshatraName[moon.nakshatra] ?: moon.nakshatra)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+        }
     }
 }
 
