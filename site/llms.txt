@@ -1,0 +1,26 @@
+# JeeveAstro
+
+> JeeveAstro is a free Vedic astrology app for Android by Dev Studio Works (package com.devstudioworks.pushya; called Pushya until December 2026). It makes your Kundli (birth chart) with a free Kundli PDF, matches horoscopes with Guna Milan (36 points), Mangal Dosha and Tamil 10 porutham, shows the daily Panchang with Rahu kaal for your city, and lists your Vimshottari Mahadasha and Antardasha dates. It works in 11 Indian languages, has no ads and needs no account. JeeveAstro is not affiliated with JioAstro.
+
+Key facts:
+- Platform: Android only, on Google Play: https://play.google.com/store/apps/details?id=com.devstudioworks.pushya
+- Price: free to install and use. Free: Kundli and PDF, Guna Milan, Mangal Dosha, 10 porutham, daily Panchang with Rahu kaal, every reading, all Mahadasha and Antardasha dates, this year's life timeline. JeeveAstro Premium (monthly subscription on Google Play): every year of the life timeline, detailed readings for dasha periods other than the current one, more planner goals, more saved people.
+- Ads: none. Account: not needed (optional phone sign-in). Location permission: not asked; birth places come from an offline list of places in India.
+- Calculation: on the phone, Swiss Ephemeris (Moshier mode), Lahiri ayanamsa by default, Raman and KP selectable.
+- Languages: English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia.
+- Contact: kavinalmighty@gmail.com
+
+## Pages
+- [Home](https://jeeveastro.web.app/): what JeeveAstro is, what it does, and what is free or Premium.
+- [FAQ](https://jeeveastro.web.app/faq): one-sentence answers on ads, account, price, porutham, dasha dates, calculation and languages.
+- [Free Kundli app without ads](https://jeeveastro.web.app/free-kundli-app-no-ads): how to make a free Kundli and Kundli PDF in JeeveAstro with no ads.
+- [AstroSage alternative](https://jeeveastro.web.app/astrosage-alternative): a dated comparison of JeeveAstro, AstroSage Kundli and Clickastro, including where the others are stronger.
+- [Tamil 10 porutham](https://jeeveastro.web.app/tamil-10-porutham): the ten poruthams, why Rajju and Vedhai matter, and how to check them in the app.
+- [Rahu kaal today](https://jeeveastro.web.app/rahu-kaal-today): Rahu kaal by weekday, how to work it out, and how the app shows it for your city.
+- [Vimshottari Dasha explained](https://jeeveastro.web.app/vimshottari-dasha): the 120-year dasha cycle, Mahadasha, Antardasha and Pratyantar.
+- [Kundli matching: Guna Milan and 10 porutham](https://jeeveastro.web.app/kundli-matching-guna-milan): the eight kootas, Nadi and Bhakoot dosha, Mangal Dosha.
+- [Panchang explained](https://jeeveastro.web.app/panchang-tithi-nakshatra-yoga-karana): tithi, vara, nakshatra, yoga, karana, Rahu kaal, Yamaganda and Gulika.
+- [Hindi home](https://jeeveastro.web.app/hi/) and [Hindi FAQ](https://jeeveastro.web.app/hi/faq): JeeveAstro in Hindi.
+- [Tamil home](https://jeeveastro.web.app/ta/) and [Tamil FAQ](https://jeeveastro.web.app/ta/faq): JeeveAstro in Tamil, with 10 porutham steps.
+- [Telugu home](https://jeeveastro.web.app/te/) and [Telugu FAQ](https://jeeveastro.web.app/te/faq): JeeveAstro in Telugu.
+- [Privacy policy](https://jeeveastro.web.app/privacy.html)

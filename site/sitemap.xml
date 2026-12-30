@@ -1,19 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://jeeveastro.web.app/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/faq</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/faq"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/faq"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/faq"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/free-kundli-app-no-ads</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/astrosage-alternative</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/tamil-10-porutham</loc>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/rahu-kaal-today</loc>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://jeeveastro.web.app/vimshottari-dasha</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://jeeveastro.web.app/kundli-matching-guna-milan</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://jeeveastro.web.app/panchang-tithi-nakshatra-yoga-karana</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/hi/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/hi/faq</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/faq"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/faq"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/faq"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/ta/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/ta/faq</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/faq"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/faq"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/faq"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/te/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/"/>
+  </url>
+  <url>
+    <loc>https://jeeveastro.web.app/te/faq</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jeeveastro.web.app/faq"/>
+    <xhtml:link rel="alternate" hreflang="hi" href="https://jeeveastro.web.app/hi/faq"/>
+    <xhtml:link rel="alternate" hreflang="ta" href="https://jeeveastro.web.app/ta/faq"/>
+    <xhtml:link rel="alternate" hreflang="te" href="https://jeeveastro.web.app/te/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://jeeveastro.web.app/faq"/>
   </url>
 </urlset>
