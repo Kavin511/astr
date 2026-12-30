@@ -1,15 +1,22 @@
 {
- "vc": 16,
- "name": "1.2.7",
- "uploaded": "2026-12-27",
- "changed": "2026-12-28",
- "fraction": 1.0,
- "status": "completed",
- "commit": "4482649816aced30d82dd2cd17a805edf9647280",
+ "vc": 17,
+ "name": "1.2.8",
+ "uploaded": "2026-12-30",
+ "changed": "2026-12-30",
+ "fraction": 0.2,
+ "status": "inProgress",
+ "commit": "1731c6da97c2d74c46b7ef9f4217f71e138b5c7e",
  "shipped": [
-  "#58 JeeveAstro: Add 'Marriage Matching' widget to Dashboard"
+  "#83 Device regression failed on d5d0113e (2026-12-29)",
+  "#79 JeeveAstro: Implement 'Onboarding Value Proposition' carousel",
+  "#77 JeeveAstro: Add 'Panchang Today' social image generator",
+  "#69 JeeveAstro: Add 'Ask Jeeve' AI chat widget to Today dashboard",
+  "#63 JeeveAstro: Trigger Play In-App Review after Kundli PDF generation",
+  "#62 JeeveAstro: Add shareable report summary to Marriage Matching",
+  "#57 JeeveAstro: Add 'Share' functionality to Kundli reports",
+  "#30 JeeveAstro: Improve 'Today' card engagement via localized tips"
  ],
- "summary": "Added a Marriage Matching widget to the dashboard for easier access.",
+ "summary": "Added onboarding guide, shareable Marriage Matching summaries, PDF sharing for Kundli, and improved daily insights.",
  "permissions": [
   "android.permission.ACCESS_NETWORK_STATE",
   "android.permission.INTERNET",
