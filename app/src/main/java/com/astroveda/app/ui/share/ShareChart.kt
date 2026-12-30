@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.chart.VedicChart
+import com.astroveda.app.ui.reveal.PLAY_LINK
 import com.astroveda.core.Chart
 import com.astroveda.core.phrasesFor
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,9 @@ fun ChartShareCard(
     val scheme = MaterialTheme.colorScheme
     val t = ShareText.current()
     val phrases = phrasesFor(AstroSettings.language.code)
-    val moonSign = chart.planets.firstOrNull { it.name == "Moon" }?.let { phrases.signName[it.signIndex] }
+    val moon = chart.planets.firstOrNull { it.name == "Moon" }
+    val moonSign = moon?.let { phrases.signName[it.signIndex] }
+    val moonNakshatra = moon?.let { phrases.nakshatraName[it.nakshatra] ?: it.nakshatra }
     Column(
         modifier = modifier
             .width(360.dp)
@@ -99,6 +102,7 @@ fun ChartShareCard(
             buildString {
                 append("${t.lagna} ${phrases.signName[chart.ascendant.signIndex]}")
                 if (moonSign != null) append("  ·  ${phrases.planetName["Moon"] ?: "Moon"} $moonSign")
+                if (moonNakshatra != null) append("  ·  $moonNakshatra")
             },
             style = MaterialTheme.typography.titleSmall,
             color = scheme.onSurface,
@@ -158,7 +162,7 @@ fun ChartShareSheet(
                             val uri = withContext(Dispatchers.IO) {
                                 saveBitmapToCache(context, bitmap, "pushya_kundli.png")
                             }
-                            shareImage(context, uri, t.shareKundli, t.kundliImageText)
+                            shareImage(context, uri, t.shareKundli, "${t.kundliImageText} $PLAY_LINK")
                             Analytics.log(Analytics.Event.SHARE_CARD, mapOf("kind" to "kundli_image"))
                         }
                         sharing = false
