@@ -98,13 +98,12 @@ object ConsentStore {
      * Record that the user has agreed to the current version of the privacy
      * policy. Persists immediately so the consent survives process death.
      * Called by [com.astroveda.app.ui.consent.ConsentScreen] when the user
-     * taps "Agree & continue".
+     * taps "Agree & continue" ([analytics] = true) or the option to continue
+     * with usage and crash reports off ([analytics] = false).
      */
-    fun grant() {
+    fun grant(analytics: Boolean) {
         consentState = true
-        // First-run consent opts the user into telemetry by default; the
-        // Settings switch is the opt-out.
-        if (prefs?.contains(KEY_ANALYTICS) != true) analyticsState = true
+        analyticsState = analytics
         prefs?.edit()
             ?.putBoolean(KEY_GRANTED, true)
             ?.putInt(KEY_VERSION, CONSENT_VERSION)

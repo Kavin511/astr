@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -104,12 +105,22 @@ fun ConsentScreen(
         // ── Primary action ────────────────────────────────────────────────────
         Button(
             onClick = {
-                ConsentStore.grant()
+                ConsentStore.grant(analytics = true)
                 onAgree()
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(t.agree)
+        }
+
+        OutlinedButton(
+            onClick = {
+                ConsentStore.grant(analytics = false)
+                onAgree()
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(t.decline)
         }
 
         Text(
