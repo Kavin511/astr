@@ -22,7 +22,7 @@ android {
         applicationId = "com.devstudioworks.pushya"
         minSdk = 30
         targetSdk = 36
-        versionCode = 100_000 + phoneVersionCode
+        versionCode = 1_000_000 + phoneVersionCode
         versionName = phoneVersionName
     }
 
