@@ -1,22 +1,29 @@
 {
- "date": "2026-12-30",
- "time": "2026-12-30T09:44:52+00:00",
+ "date": "2026-12-31",
+ "time": "2026-12-31T02:40:36+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "already done today",
-  "social": "already done today",
+  "tokens": "ok",
+  "social": "ok",
   "crash briefs": "ok",
-  "website": "already done today",
-  "listing": "already done today",
-  "strategy": "already done today",
-  "dev queue": "already done today",
+  "website": "ok",
+  "listing": "ok",
+  "strategy": "ok",
+  "dev queue": "ok",
   "build check": "ok",
-  "release train": "already done today",
+  "release train": "ok",
   "setup check": "ok"
  },
  "sources_failed": {},
  "escalations": 0,
- "did": []
+ "did": [
+  "rollout of v1.2.8 moved to 100%",
+  "post \"App update and new sharing features\" on bluesky, instagram and as a video on bluesky and a reel on instagram and a short on youtube",
+  "dev queue: P1 Add 'Share my Chart' social image generator",
+  "dev queue: P2 Implement 'Offline Access' for daily Panchang",
+  "dev queue: P3 Add 'Muhurta' selection to Planner input",
+  "release v1.2.9 (18) uploaded at 20%"
+ ]
 }
