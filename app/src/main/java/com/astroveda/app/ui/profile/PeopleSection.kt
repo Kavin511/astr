@@ -68,8 +68,16 @@ fun MyDetailsCard(onEdit: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                val name = birth.givenName() ?: s.nameOptional
-                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                val name = birth.givenName()
+                if (name != null) {
+                    Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                } else {
+                    Text(
+                        s.addYourName,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 val date = AppFormat.date(
                     LocalDate.of(birth.year, birth.month, birth.day),
                     AstroSettings.language,
