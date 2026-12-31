@@ -88,7 +88,7 @@ object ChartEvents {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    fun apply(context: Context) {
+    fun apply(context: Context, keepExisting: Boolean = false) {
         val wm = WorkManager.getInstance(context)
         if (!ReminderSettings.enabled) {
             wm.cancelUniqueWork(WORK_NAME)
@@ -102,7 +102,12 @@ object ChartEvents {
         val request = PeriodicWorkRequestBuilder<ChartEventsWorker>(7, TimeUnit.DAYS)
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .build()
-        wm.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
+        val policy = if (keepExisting) {
+            ExistingPeriodicWorkPolicy.KEEP
+        } else {
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE
+        }
+        wm.enqueueUniquePeriodicWork(WORK_NAME, policy, request)
     }
 
     /** Post the week's alert if one is due. Public so verification can trigger it on demand. */

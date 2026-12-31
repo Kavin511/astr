@@ -69,7 +69,7 @@ class AstrApp : Application() {
         applyPremiumGrant()
         DailyReminder.createChannel(this) // daily-horoscope reminder channel + job
         DailyReminder.renameChannelOnLanguageChange(this)
-        DailyReminder.apply(this)         // schedule/cancel per ReminderSettings
+        DailyReminder.apply(this, keepExisting = true) // schedule/cancel per ReminderSettings
     }
 
     /**
