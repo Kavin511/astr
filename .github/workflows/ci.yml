@@ -28,11 +28,14 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Unit tests (engine + app)
-        run: ./gradlew :astrocore:test :app:testDebugUnitTest --stacktrace
+      - name: Unit tests (engine + app + watch)
+        run: ./gradlew :astrocore:test :app:testDebugUnitTest :wearlink:test :wear:testDebugUnitTest --stacktrace
 
       - name: Release build (R8 shrink + lint vital)
         run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Watch app release build (R8 shrink + lint vital)
+        run: ./gradlew :wear:assembleRelease --stacktrace
 
       - name: Upload test reports
         if: always()
@@ -42,4 +45,6 @@ jobs:
           path: |
             astrocore/build/reports/tests/
             app/build/reports/tests/
+            wearlink/build/reports/tests/
+            wear/build/reports/tests/
           if-no-files-found: ignore

@@ -21,6 +21,7 @@ import com.astroveda.app.data.ask.AskAllowance
 import com.astroveda.app.data.ask.AskStore
 import com.astroveda.app.feedback.ReviewPrompt
 import com.astroveda.app.notif.DailyReminder
+import com.astroveda.app.wear.WatchSync
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.AppCheckProviderFactory
@@ -70,6 +71,7 @@ class AstrApp : Application() {
         DailyReminder.createChannel(this) // daily-horoscope reminder channel + job
         DailyReminder.renameChannelOnLanguageChange(this)
         DailyReminder.apply(this, keepExisting = true) // schedule/cancel per ReminderSettings
+        WatchSync.start(this)
     }
 
     /**

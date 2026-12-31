@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name" translatable="false">JeeveAstro</string>
+    <string name="open_on_phone">Open JeeveAstro on your phone</string>
+    <string name="tile_description">Your day, tithi, nakshatra and Rahu kaal</string>
+</resources>
