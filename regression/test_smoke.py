@@ -66,6 +66,16 @@ def test_free_reading_opens(ui):
     ui.see('out of 100', exact=False)
 
 
+def test_profile_without_name_shows_prompt_not_form_hint(ui):
+    first_run(ui)
+    enter_birth(ui)
+    ui.tap('Continue')
+    ui.tap('Profile')
+    ui.see('My details')
+    ui.see('Add your name')
+    ui.gone('Name (optional)')
+
+
 def test_match_tab_opens(ui):
     first_run(ui)
     enter_birth(ui)
