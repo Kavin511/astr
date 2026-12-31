@@ -21,3 +21,5 @@ plugins {
 rootProject.name = "Astr"
 include(":app")
 include(":astrocore")
+include(":wearlink")
+include(":wear")

@@ -102,6 +102,9 @@ ksp {
 dependencies {
   // On-device astrology engine (kundli + Guna Milan)
   implementation(project(":astrocore"))
+  // Today's day score and Panchang for the JeeveAstro watch app (wear/), sent over the Wear OS Data Layer.
+  implementation(project(":wearlink"))
+  implementation(libs.play.services.wearable)
   coreLibraryDesugaring(libs.desugar.jdk.libs)
 
   // AI "intelligence" via Firebase AI Logic (Gemini) — no server needed for v1.
