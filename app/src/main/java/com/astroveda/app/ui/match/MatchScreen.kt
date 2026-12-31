@@ -81,6 +81,7 @@ import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.birth.BirthEntry
 import com.astroveda.app.ui.birth.rememberBirthEntryState
 import com.astroveda.app.ui.l10n.AppFormat
+import com.astroveda.app.ui.share.MatchShareSheet
 import com.astroveda.app.ui.share.MatchShareText
 import com.astroveda.app.ui.share.ShareText
 
@@ -264,6 +265,21 @@ private fun ShareResultButton(m: MatchResult, porutham: PoruthamResult?, t: Matc
         Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(st.shareResult, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+    var showCard by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { showCard = true },
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp),
+    ) {
+        Text(st.shareImage, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    }
+    if (showCard) {
+        MatchShareSheet(
+            content = MatchShareText.card(s.matchTitle, t, p, m, porutham?.takeUnless { poruthamLocked }),
+            onDismiss = { showCard = false },
+        )
     }
 }
 
