@@ -33,8 +33,8 @@ android {
         applicationId = "com.devstudioworks.pushya"
         minSdk = 24
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.2.8"
+        versionCode = 18
+        versionName = "1.2.9"
     }
 
     signingConfigs {
