@@ -1,0 +1,38 @@
+name: Wear bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wear:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+    - name: Write signing files
+      env:
+        KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
+        GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      run: |
+        printf '%s' "$KEYSTORE_B64" | base64 --decode > astroveda-release.jks
+        printf '%s\n' "$KEYSTORE_PROPERTIES" > keystore.properties
+        printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+    - name: Build the signed watch bundle
+      run: chmod +x gradlew && ./gradlew :wear:bundleRelease --no-daemon
+    - name: Remove signing files
+      if: always()
+      run: rm -f astroveda-release.jks keystore.properties app/google-services.json
+    - uses: actions/upload-artifact@v4
+      with:
+        name: wear-bundle
+        path: wear/build/outputs/bundle/release/*.aab
+        retention-days: 7
