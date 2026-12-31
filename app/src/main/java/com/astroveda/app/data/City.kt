@@ -35,6 +35,8 @@ object Cities {
     private const val ASSET = "cities_in.db"
     private const val DB_FILE = "cities_in_v3.db" // bump when the atlas data changes
 
+    private const val MAX_ABROAD = 10
+
     @Volatile private var db: SQLiteDatabase? = null
 
     /** Metros usable synchronously before the atlas loads (and as a safety net). */
@@ -83,8 +85,9 @@ object Cities {
         // can't break the MATCH syntax, and gives clean per-word prefix tokens.
         val tokens = folded.split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
         val d = db
+        val abroad = if (folded.length < 2) emptyList() else WorldCities.search(tokens).take(MAX_ABROAD)
         if (folded.length < 2 || tokens.isEmpty() || d == null) {
-            return FALLBACK.filter { fold(it.name).startsWith(folded) }.take(8)
+            return (FALLBACK.filter { fold(it.name).startsWith(folded) } + abroad).take(8)
         }
         val match = tokens.joinToString(" ") { "$it*" } // AND of word-prefixes
         val results = ArrayList<City>(30)
@@ -92,7 +95,7 @@ object Cities {
             d.rawQuery(
                 "SELECT place.name,state.name,place.lat,place.lon FROM place JOIN state ON state.id = place.state " +
                     "WHERE place MATCH ? " +
-                    "ORDER BY CAST(place.rank AS INTEGER) DESC LIMIT 30",
+                    "ORDER BY CAST(place.rank AS INTEGER) DESC LIMIT ${30 - abroad.size}",
                 arrayOf(match),
             ).use { c ->
                 while (c.moveToNext()) {
@@ -107,7 +110,8 @@ object Cities {
                 }
             }
         }
-        return results
+        results.addAll(abroad)
+        return results.take(30)
     }
 
     /** Lowercase + strip diacritics so "varanasi" matches "Vārānasi". */
