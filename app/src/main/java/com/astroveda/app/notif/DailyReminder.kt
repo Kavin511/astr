@@ -75,20 +75,22 @@ object DailyReminder {
      * Bring the schedule in line with [ReminderSettings]: schedule (or reschedule
      * to the new time) when enabled, cancel when disabled. Call after any change.
      */
-    fun apply(context: Context) {
-        if (ReminderSettings.enabled) schedule(context) else cancel(context)
-        ChartEvents.apply(context)
+    fun apply(context: Context, keepExisting: Boolean = false) {
+        if (ReminderSettings.enabled) schedule(context, keepExisting) else cancel(context)
+        ChartEvents.apply(context, keepExisting)
     }
 
     /** (Re)schedule the once-a-day reminder at the configured local time. */
-    private fun schedule(context: Context) {
+    private fun schedule(context: Context, keepExisting: Boolean) {
         val request = PeriodicWorkRequestBuilder<DailyHoroscopeWorker>(1, TimeUnit.DAYS)
             .setInitialDelay(initialDelayMillis(), TimeUnit.MILLISECONDS)
             .build()
-        // CANCEL_AND_REENQUEUE so the next run is the next occurrence of the configured time.
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            WORK_NAME, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request,
-        )
+        val policy = if (keepExisting) {
+            ExistingPeriodicWorkPolicy.KEEP
+        } else {
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE
+        }
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, policy, request)
     }
 
     private fun cancel(context: Context) {
