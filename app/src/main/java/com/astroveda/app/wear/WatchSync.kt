@@ -11,6 +11,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.PanchangSettings
 import com.astroveda.app.data.ProfileStore
@@ -35,6 +36,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /** Keeps the JeeveAstro watch app's copy of today and the next days current through the Wear OS Data Layer. */
 object WatchSync {
@@ -54,10 +56,13 @@ object WatchSync {
         }
     }
 
-    fun syncSoon(context: Context) {
+    fun syncSoon(context: Context, force: Boolean = false) {
         WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
             NOW, ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<WatchSyncWorker>().setInitialDelay(3, TimeUnit.SECONDS).build(),
+            OneTimeWorkRequestBuilder<WatchSyncWorker>()
+                .setInitialDelay(3, TimeUnit.SECONDS)
+                .setInputData(workDataOf(WatchSyncWorker.FORCE to force))
+                .build(),
         )
     }
 }
@@ -65,13 +70,15 @@ object WatchSync {
 class WatchSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        withTimeoutOrNull(5_000) { ProfileStore.restored.first { it } }
+        withTimeoutOrNull(30_000) { ProfileStore.restored.first { it } } ?: return Result.retry()
         val chart = UserProfile.chart
         val city = PanchangSettings.city
+        val sent = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         try {
             val data = Wearable.getDataClient(applicationContext)
             if (chart == null || city == null) {
                 await(data.deleteDataItems(Uri.Builder().scheme(PutDataRequest.WEAR_URI_SCHEME).authority("*").path(WearLink.DATA_PATH).build()))
+                sent.edit().remove(KEY_SENT).apply()
                 return Result.success()
             }
             val watches = await(
@@ -80,22 +87,34 @@ class WatchSyncWorker(context: Context, params: WorkerParameters) : CoroutineWor
             ).nodes
             if (watches.isEmpty()) return Result.success()
             val today = Instant.now().atZone(ZoneId.of(city.tz)).toLocalDate()
+            val is24Hour = DateFormat.is24HourFormat(applicationContext)
+            val key = listOf(today, UserProfile.birth, UserProfile.chartConfig, city, AstroSettings.language, is24Hour).toString().hashCode()
+            if (!inputData.getBoolean(FORCE, false) && sent.getInt(KEY_SENT, 0) == key) return Result.success()
             val payload = watchToday(
                 AstroSettings.language,
-                DateFormat.is24HourFormat(applicationContext),
+                is24Hour,
                 city,
                 chart,
-                computeDays(chart, UserProfile.chartConfig, city, today),
+                computeDays(chart, UserProfile.chartConfig, city, today.minusDays(1)),
             )
             val request = PutDataMapRequest.create(WearLink.DATA_PATH).apply {
                 dataMap.putByteArray(WearLink.KEY_PAYLOAD, WearLink.encode(payload))
-            }.asPutDataRequest()
+            }.asPutDataRequest().setUrgent()
             await(data.putDataItem(request))
+            sent.edit().putInt(KEY_SENT, key).apply()
         } catch (e: ExecutionException) {
             if (e.cause is ApiException) return Result.success()
             throw e
+        } catch (e: TimeoutException) {
+            return Result.retry()
         }
         return Result.success()
+    }
+
+    companion object {
+        const val FORCE = "force"
+        private const val PREFS = "watch_sync"
+        private const val KEY_SENT = "sent_key"
     }
 
     private fun <T> await(task: Task<T>): T = Tasks.await(task, 30, TimeUnit.SECONDS)
@@ -104,6 +123,6 @@ class WatchSyncWorker(context: Context, params: WorkerParameters) : CoroutineWor
 /** Answers the watch app's request for data when it has none for today. */
 class WatchRequestService : WearableListenerService() {
     override fun onMessageReceived(event: MessageEvent) {
-        if (event.path == WearLink.REQUEST_PATH) WatchSync.syncSoon(this)
+        if (event.path == WearLink.REQUEST_PATH) WatchSync.syncSoon(this, force = true)
     }
 }

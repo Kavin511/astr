@@ -28,10 +28,10 @@ class WatchContentTest {
     private val start = LocalDate.of(2026, 12, 31)
     private val days = computeDays(chart, ChartConfig(), city, start)
 
-    @Test fun coversTodayAndTheNextSevenDays() {
+    @Test fun coversYesterdayTodayAndTheNextSevenDays() {
         val w = watchToday(Language.ENGLISH, true, city, chart, days)
         assertEquals(WearLink.DAYS, w.days.size)
-        assertEquals((0L until 8L).map { start.plusDays(it).toString() }, w.days.map { it.date })
+        assertEquals((0L until 9L).map { start.plusDays(it).toString() }, w.days.map { it.date })
         assertEquals("Asia/Kolkata", w.zone)
         assertEquals("Chennai", w.city)
     }
@@ -77,5 +77,8 @@ class WatchContentTest {
         assertEquals(w, WearLink.decode(WearLink.encode(w)))
         assertTrue(WearLink.encode(w).size < 100_000)
         assertEquals(w.days[0], w.dayAt(Instant.parse("2026-12-31T06:30:00Z")))
+        val beforeSunrise = days[1].first.sunrise.minusSeconds(60)
+        val inForce = days.flatMap { it.first.tithis }.first { !beforeSunrise.isBefore(it.start) && beforeSunrise.isBefore(it.end) }
+        assertEquals(inForce.end.toEpochMilli(), w.tithiAt(beforeSunrise)?.end)
     }
 }

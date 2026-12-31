@@ -24,6 +24,8 @@ object WatchStore {
             ?.let(WearLink::decode)
 
     fun write(context: Context, bytes: ByteArray?) {
+        val stored = prefs(context).getString(KEY, null)
+        if (stored == bytes?.let { Base64.encodeToString(it, Base64.NO_WRAP) }) return
         prefs(context).edit().apply {
             if (bytes == null) remove(KEY) else putString(KEY, Base64.encodeToString(bytes, Base64.NO_WRAP))
         }.apply()
@@ -46,10 +48,10 @@ object WatchStore {
     suspend fun askPhone(context: Context, nowMs: Long = System.currentTimeMillis()) {
         val p = prefs(context)
         if (nowMs - p.getLong(KEY_ASKED, 0L) in 0 until ASK_EVERY_MS) return
-        p.edit().putLong(KEY_ASKED, nowMs).apply()
         val nodes = runCatching { Wearable.getNodeClient(context).connectedNodes.await() }.getOrNull() ?: return
         val messages = Wearable.getMessageClient(context)
-        nodes.forEach { node -> runCatching { messages.sendMessage(node.id, WearLink.REQUEST_PATH, null).await() } }
+        val sent = nodes.count { node -> runCatching { messages.sendMessage(node.id, WearLink.REQUEST_PATH, null).await() }.isSuccess }
+        if (sent > 0) p.edit().putLong(KEY_ASKED, nowMs).apply()
     }
 
     private fun prefs(context: Context) = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

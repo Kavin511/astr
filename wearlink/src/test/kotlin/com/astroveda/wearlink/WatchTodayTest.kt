@@ -22,8 +22,8 @@ class WatchTodayTest {
             WatchScore(ms(d, 7), 60, "MIXED", "Mixed", "why A"),
             WatchScore(ms(d, 15), 80, "FAVOURABLE", "Favourable", "why B"),
         ),
-        tithis = listOf(WatchTerm("Dashami", ms(d, 11), "upto 11:00"), WatchTerm("Ekadashi", ms(d + 1, 9), "")),
-        nakshatras = listOf(WatchTerm("Rohini", ms(d + 1, 8), "")),
+        tithis = listOf(WatchTerm("Dashami $d", ms(d, 11), "upto 11:00", ms(d - 1, 9)), WatchTerm("Ekadashi $d", ms(d + 1, 9), "", ms(d, 11))),
+        nakshatras = listOf(WatchTerm("Rohini $d", ms(d + 1, 8), "", ms(d, 8))),
         rahuKaal = "13:30 – 15:00",
         rahuStart = ms(d, 13, 30),
         rahuEnd = ms(d, 15),
@@ -63,9 +63,17 @@ class WatchTodayTest {
 
     @Test fun termsDropThoseAlreadyOver() {
         val d = today.days[1]
-        assertEquals(listOf("Dashami upto 11:00", "Ekadashi"), d.tithisFrom(at(31, 10)).map { it.line })
-        assertEquals(listOf("Ekadashi"), d.tithisFrom(at(31, 11)).map { it.line })
-        assertEquals(listOf("Ekadashi"), d.tithisFrom(ZonedDateTime.of(2027, 1, 1, 10, 0, 0, 0, zone).toInstant()).map { it.line })
+        assertEquals(listOf("Dashami 31 upto 11:00", "Ekadashi 31"), d.tithisFrom(at(31, 10)).map { it.line })
+        assertEquals(listOf("Ekadashi 31"), d.tithisFrom(at(31, 11)).map { it.line })
+        assertEquals(listOf("Ekadashi 31"), d.tithisFrom(ZonedDateTime.of(2027, 1, 1, 10, 0, 0, 0, zone).toInstant()).map { it.line })
+    }
+
+    @Test fun termInForceComesFromWhicheverDayListsIt() {
+        assertEquals("Ekadashi 30", today.tithiAt(at(31, 5))?.name)
+        assertEquals("Dashami 31", today.tithiAt(at(31, 10))?.name)
+        assertEquals("Rohini 30", today.nakshatraAt(at(31, 7))?.name)
+        assertEquals("Rohini 31", today.nakshatraAt(at(31, 9))?.name)
+        assertNull(today.tithiAt(at(28, 12)))
     }
 
     @Test fun rahuKaalWindowIsHalfOpen() {

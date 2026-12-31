@@ -91,11 +91,11 @@ internal fun layout(context: Context, device: DeviceParameters, view: TodayView?
                 .addContent(text(view.bandName, body + 1, band, 1, bold = true))
                 .build(),
         )
-            .addContent(text(view.why, body, WHITE, 2))
-            .addContent(gap(4f))
+        if (context.resources.configuration.fontScale <= 1.1f) column.addContent(text(view.why, body, WHITE, 2))
+        column.addContent(gap(4f))
             .addContent(text("${view.rahuKaalLabel} ${view.rahuKaal}", body, rahu, 3, bold = view.rahuKaalNow))
-            .addContent(text(view.tithi, body, WHITE, 1))
-            .addContent(text(view.nakshatra, body, WHITE, 1))
+            .addContent(text(view.tithi, body, WHITE, 2))
+            .addContent(text(view.nakshatra, body, WHITE, 2))
     }
     val open = ModifiersBuilders.Clickable.Builder()
         .setId("open")

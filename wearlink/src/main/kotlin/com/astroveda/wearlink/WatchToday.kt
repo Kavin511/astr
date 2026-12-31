@@ -12,7 +12,7 @@ object WearLink {
     const val REQUEST_PATH = "/jeeveastro/request"
     const val WATCH_CAPABILITY = "jeeveastro_watch_app"
     const val KEY_PAYLOAD = "payload"
-    const val DAYS = 8
+    const val DAYS = 9
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -23,7 +23,7 @@ object WearLink {
 }
 
 /**
- * What the phone sends the watch: today and the following days for the
+ * What the phone sends the watch: yesterday, today and the following days for the
  * Panchang [city] in [zone], already worded in the app language the user
  * chose on the phone. Times are epoch milliseconds.
  */
@@ -38,6 +38,16 @@ data class WatchToday(
     fun dayAt(now: Instant): WatchDay? {
         val date = now.atZone(ZoneId.of(zone)).toLocalDate().toString()
         return days.firstOrNull { it.date == date }
+    }
+
+    /** The tithi in force at [now], from whichever day lists it; null when no sent day covers [now]. */
+    fun tithiAt(now: Instant): WatchTerm? = days.flatMap { it.tithis }.termAt(now)
+
+    fun nakshatraAt(now: Instant): WatchTerm? = days.flatMap { it.nakshatras }.termAt(now)
+
+    private fun List<WatchTerm>.termAt(now: Instant): WatchTerm? {
+        val ms = now.toEpochMilli()
+        return firstOrNull { ms >= it.start && ms < it.end }
     }
 
     /** When what [dayAt] shows next changes: a score segment, a term ending, Rahu kaal starting or ending, or midnight. */
@@ -104,12 +114,13 @@ data class WatchScore(
     val why: String,
 )
 
-/** A tithi or nakshatra in force until [end]; [upto] is "upto 18:17", or empty when it runs past the next sunrise. */
+/** A tithi or nakshatra in force from [start] until [end]; [upto] is "upto 18:17", or empty when it runs past the next sunrise. */
 @Serializable
 data class WatchTerm(
     val name: String,
     val end: Long,
     val upto: String,
+    val start: Long = 0,
 ) {
     val line: String get() = if (upto.isEmpty()) name else "$name $upto"
 }

@@ -66,6 +66,7 @@ internal fun watchToday(
                 name = name,
                 end = span.end.toEpochMilli(),
                 upto = if (span.end.isBefore(p.nextSunrise)) t.upto.fill("time" to fmt.time(span.end)) else "",
+                start = span.start.toEpochMilli(),
             )
             WatchDay(
                 date = p.date.toString(),
