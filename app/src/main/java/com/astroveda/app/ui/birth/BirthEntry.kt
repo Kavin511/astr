@@ -4,6 +4,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
+import android.content.res.Configuration
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,9 +39,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +68,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.TextStyle
+import java.util.Locale
 
 /**
  * Hoisted state for a [BirthEntry] form.
@@ -324,6 +328,10 @@ private fun PickerField(
 internal fun birthPickerMonthMillis(entered: LocalDate?): Long =
     (entered ?: LocalDate.of(1995, 1, 1)).toEpochDay() * 86_400_000L
 
+/** [system] with 0-9 digits, which is what the number keyboard types into the date field. */
+internal fun birthPickerLocale(system: Locale): Locale =
+    Locale.Builder().setLocale(system).setUnicodeLocaleKeyword("nu", "latn").build()
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthDatePickerDialog(
@@ -333,16 +341,21 @@ private fun BirthDatePickerDialog(
 ) {
     val s = com.astroveda.app.ui.strings()
     val todayMillis = remember { LocalDate.now().toEpochDay() * 86_400_000L }
-    val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initial?.let { it.toEpochDay() * 86_400_000L },
-        initialDisplayedMonthMillis = birthPickerMonthMillis(initial),
-        yearRange = 1900..LocalDate.now().year,
-        // Birth dates cannot be in the future.
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMillis
-            override fun isSelectableYear(year: Int) = year <= LocalDate.now().year
-        },
-    )
+    val configuration = LocalConfiguration.current
+    val pickerLocale = birthPickerLocale(configuration.locales[0])
+    val pickerState = remember {
+        DatePickerState(
+            locale = pickerLocale,
+            initialSelectedDateMillis = initial?.let { it.toEpochDay() * 86_400_000L },
+            initialDisplayedMonthMillis = birthPickerMonthMillis(initial),
+            yearRange = 1900..LocalDate.now().year,
+            // Birth dates cannot be in the future.
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis <= todayMillis
+                override fun isSelectableYear(year: Int) = year <= LocalDate.now().year
+            },
+        )
+    }
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -359,7 +372,11 @@ private fun BirthDatePickerDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(s.cancel) } },
     ) {
-        DatePicker(state = pickerState, colors = DatePickerDefaults.colors())
+        CompositionLocalProvider(
+            LocalConfiguration provides Configuration(configuration).apply { setLocale(pickerLocale) },
+        ) {
+            DatePicker(state = pickerState, colors = DatePickerDefaults.colors())
+        }
     }
 }
 
