@@ -56,7 +56,6 @@ import com.astroveda.app.theme.Saffron40
 import com.astroveda.core.AreaScore
 import com.astroveda.core.Band
 import com.astroveda.core.LifeArea
-import com.astroveda.core.Lucky
 import com.astroveda.core.LuckyRules
 import com.astroveda.core.Section
 import java.text.DateFormatSymbols
@@ -189,9 +188,9 @@ private fun AreaTile(score: AreaScore, t: ReadingStrings, f: ReadingFormat, modi
     }
 }
 
-/** Natal lucky colour (with swatch), number and weekday. */
+/** Lucky colour (with swatch), number and, for the lifelong ones, weekday. */
 @Composable
-internal fun LuckyRow(lucky: Lucky, t: ReadingStrings, f: ReadingFormat, langCode: String) {
+internal fun LuckyRow(lucky: LuckyElements, t: ReadingStrings, f: ReadingFormat, langCode: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -200,7 +199,7 @@ internal fun LuckyRow(lucky: Lucky, t: ReadingStrings, f: ReadingFormat, langCod
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = t.luckyTitle,
+                text = lucky.title,
                 style = MaterialTheme.typography.titleSmall.native(),
                 fontWeight = FontWeight.SemiBold,
             )
@@ -215,7 +214,7 @@ internal fun LuckyRow(lucky: Lucky, t: ReadingStrings, f: ReadingFormat, langCod
                     )
                 }
                 LuckyItem(t.luckyNumber, f.number(lucky.number), Modifier.weight(1f))
-                LuckyItem(t.luckyDay, f.weekday(lucky.weekday), Modifier.weight(1f))
+                lucky.weekday?.let { LuckyItem(t.luckyDay, f.weekday(it), Modifier.weight(1f)) }
             }
         }
     }

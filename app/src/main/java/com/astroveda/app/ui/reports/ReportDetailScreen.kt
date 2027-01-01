@@ -70,6 +70,7 @@ import com.astroveda.core.AreaScore
 import com.astroveda.core.Chart
 import com.astroveda.core.ChartConfig
 import com.astroveda.core.ChartInsights
+import com.astroveda.core.DailyLucky
 import com.astroveda.core.Reading
 import com.astroveda.core.VedicInterpreter
 import com.astroveda.core.phrasesFor
@@ -87,7 +88,8 @@ import java.time.ZoneId
 /** UI state for a single reading topic fetch. */
 sealed class ReadingState {
     object Loading : ReadingState()
-    data class Ready(val reading: Reading) : ReadingState()
+    /** [dayLucky] is set for Today only: the Today home's lucky elements of the day. */
+    data class Ready(val reading: Reading, val dayLucky: DailyLucky? = null) : ReadingState()
     /** [missingChart] when there are no birth details yet, else the interpreter failed. */
     data class Error(val missingChart: Boolean) : ReadingState()
 }
@@ -161,7 +163,8 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
         state = ReadingState.Loading
         job = viewModelScope.launch {
             val now = Instant.now()
-            val dayScore = if (topic == ReadingTopic.TODAY) todayScore(chart, config, now, lang) else null
+            val today = if (topic == ReadingTopic.TODAY) todayOutlook(chart, config, now, lang) else null
+            val dayScore = today?.first
             if (dayScore != null && basis == next) basis = next.copy(segment = todaySegment(chart, config, now))
             state = runCatching {
                 val transit = if (topic.needsTransit()) {
@@ -182,7 +185,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                 }
                 VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now, dayScore)
             }.fold(
-                onSuccess = { ReadingState.Ready(it) },
+                onSuccess = { ReadingState.Ready(it, today?.second) },
                 onFailure = {
                     Log.e("ReportDetail", "interpret() failed for ${topic.id}", it)
                     ValueMoments.errorShown()
@@ -211,8 +214,13 @@ private fun todaySegment(chart: Chart, config: ChartConfig, now: Instant): Insta
     return TodayRepository.cached(date, city, chart, config)?.outlook?.at(now)?.from
 }
 
-/** The Today home's day score at [now] for the Panchang city, or null when it can't be computed. */
-private suspend fun todayScore(chart: Chart, config: ChartConfig, now: Instant, lang: AstroSettings.Language): AreaScore? {
+/** The Today home's day score at [now] and lucky elements for the Panchang city, or null when they can't be computed. */
+private suspend fun todayOutlook(
+    chart: Chart,
+    config: ChartConfig,
+    now: Instant,
+    lang: AstroSettings.Language,
+): Pair<AreaScore, DailyLucky>? {
     val city = PanchangSettings.city ?: return null
     return try {
         val outlook = TodayRepository.load(now.atZone(ZoneId.of(city.tz)).toLocalDate(), city, chart, config).outlook
@@ -220,7 +228,7 @@ private suspend fun todayScore(chart: Chart, config: ChartConfig, now: Instant, 
             outlook.at(now),
             phrasesFor(lang.code),
             ChartInsights.signLord(chart.planet("Moon").signIndex),
-        )
+        ) to outlook.lucky
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -321,6 +329,7 @@ fun ReportDetailScreen(
             is ReadingState.Loading -> ReadingLoadingCard()
             is ReadingState.Ready -> ReadingBody(
                 reading = state.reading,
+                dayLucky = state.dayLucky,
                 freeCount = freeCount,
                 tts = tts,
                 t = t,
@@ -400,6 +409,7 @@ private fun ReadingLoadingCard() {
 @Composable
 private fun ReadingBody(
     reading: Reading,
+    dayLucky: DailyLucky?,
     freeCount: Int?,
     tts: TtsReader,
     t: ReadingStrings,
@@ -459,7 +469,8 @@ private fun ReadingBody(
         }
 
         if (reading.scores.isNotEmpty()) ScoreHeader(reading.scores, t, format)
-        reading.lucky?.let { LuckyRow(it, t, format, langCode) }
+        LuckyElements.of(reading.lucky, dayLucky, t.luckyTitle, TodayText.current().luckyTitle)
+            ?.let { LuckyRow(it, t, format, langCode) }
 
         ReadingPreview.freeSections(reading, freeCount).forEach { section ->
             SectionCard(section, t, format, showScore = section.area != null && section.area != headerArea)
