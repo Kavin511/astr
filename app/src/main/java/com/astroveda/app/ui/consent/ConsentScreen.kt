@@ -4,10 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -59,77 +57,86 @@ fun ConsentScreen(
         modifier = modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .navigationBarsPadding(),
     ) {
-        // ── Title ──────────────────────────────────────────────────────────────
-        Text(
-            text = t.title,
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Text(
-            text = t.intro,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        // ── AI companions disclosure ───────────────────────────────────────────
-        DisclosureCard(title = t.howTitle, body = t.howBody)
-
-        // ── Data collected ────────────────────────────────────────────────────
-        DisclosureCard(title = t.collectTitle, body = t.collectBody)
-
-        // ── Where data goes ───────────────────────────────────────────────────
-        DisclosureCard(title = t.whereTitle, body = t.whereBody)
-
-        // ── Place lookups ─────────────────────────────────────────────────────
-        DisclosureCard(title = t.placesTitle, body = t.placesBody)
-
-        // ── Privacy policy link ───────────────────────────────────────────────
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Text(
-            text = t.policyNote,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TextButton(
-            onClick = {
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
-                context.startActivity(intent)
-            },
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(t.readPolicy)
-        }
+            // ── Title ──────────────────────────────────────────────────────────────
+            Text(
+                text = t.title,
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Text(
+                text = t.intro,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
-        Spacer(modifier = Modifier.height(8.dp))
+            // ── AI companions disclosure ───────────────────────────────────────────
+            DisclosureCard(title = t.howTitle, body = t.howBody)
+
+            // ── Data collected ────────────────────────────────────────────────────
+            DisclosureCard(title = t.collectTitle, body = t.collectBody)
+
+            // ── Where data goes ───────────────────────────────────────────────────
+            DisclosureCard(title = t.whereTitle, body = t.whereBody)
+
+            // ── Place lookups ─────────────────────────────────────────────────────
+            DisclosureCard(title = t.placesTitle, body = t.placesBody)
+
+            // ── Privacy policy link ───────────────────────────────────────────────
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = t.policyNote,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(
+                onClick = {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
+                    context.startActivity(intent)
+                },
+            ) {
+                Text(t.readPolicy)
+            }
+
+            Text(
+                text = t.turnOffHint.replace(
+                    "{path}",
+                    "${strings().settings} → ${SettingsText.current().shareUsageTitle}",
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         // ── Primary action ────────────────────────────────────────────────────
-        Button(
-            onClick = {
-                ConsentStore.grant()
-                onAgree()
-            },
-            modifier = Modifier.fillMaxWidth(),
+        Column(
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(t.agree)
+            Button(
+                onClick = {
+                    ConsentStore.grant()
+                    onAgree()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(t.agree)
+            }
+
+            Text(
+                text = t.ageNote,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-
-        Text(
-            text = t.ageNote,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        Text(
-            text = t.turnOffHint.replace(
-                "{path}",
-                "${strings().settings} → ${SettingsText.current().shareUsageTitle}",
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
