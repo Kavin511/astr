@@ -55,6 +55,7 @@ import com.astroveda.app.theme.MyApplicationTheme
 fun NorthIndianChart(
     chart: Chart,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val lineColor = if (dark) ChartLineDark else ChartLineLight
@@ -179,7 +180,7 @@ fun NorthIndianChart(
             // small container, the text will still be legible.
             val rashiTextStyle = TextStyle(
                 color = accentColor,
-                fontSize = 13.sp,
+                fontSize = if (compact) (side * COMPACT_LABEL_SHARE).toSp() else 13.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             val planetTextStyle = TextStyle(
@@ -196,7 +197,7 @@ fun NorthIndianChart(
             for ((house, centroidUnit) in houseCentroids) {
                 val centroid = px(centroidUnit)
                 val rashiNumber = ((ascSignIndex + (house - 1)) % 12) + 1
-                val planets = planetsByHouse[house].orEmpty()
+                val planets = if (compact) emptyList() else planetsByHouse[house].orEmpty()
 
                 drawHouseContent(
                     textMeasurer = textMeasurer,
@@ -205,7 +206,7 @@ fun NorthIndianChart(
                     planets = planets,
                     rashiStyle = rashiTextStyle,
                     planetStyle = planetTextStyle,
-                    isLagna = (house == 1),
+                    isLagna = (house == 1 && !compact),
                     lagnaStyle = lagnaLabelStyle,
                     glyphs = glyphs,
                 )

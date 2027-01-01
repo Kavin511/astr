@@ -303,7 +303,7 @@ private fun KundliSnapshotCard(t: TodayStrings, chart: Chart, phrases: Phrases, 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            VedicChart(chart, AstroSettings.chartStyle, Modifier.size(88.dp))
+            VedicChart(chart, AstroSettings.chartStyle, Modifier.size(88.dp), compact = true)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(strings().navKundli, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 LabelValue(RevealText.current().moonSign, phrases.signName[moon.signIndex])

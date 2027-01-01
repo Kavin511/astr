@@ -23,8 +23,12 @@ fun VedicChart(
     chart: Chart,
     style: AstroSettings.ChartStyle,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) = when (style) {
-    AstroSettings.ChartStyle.NORTH -> NorthIndianChart(chart, modifier)
-    AstroSettings.ChartStyle.SOUTH -> SouthIndianChart(chart, modifier)
-    AstroSettings.ChartStyle.EAST  -> EastIndianChart(chart, modifier)
+    AstroSettings.ChartStyle.NORTH -> NorthIndianChart(chart, modifier, compact)
+    AstroSettings.ChartStyle.SOUTH -> SouthIndianChart(chart, modifier, compact)
+    AstroSettings.ChartStyle.EAST  -> EastIndianChart(chart, modifier, compact)
 }
+
+/** Sign-number text size in a compact chart, as a share of the chart's side. */
+internal const val COMPACT_LABEL_SHARE = 0.09f

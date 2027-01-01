@@ -96,6 +96,7 @@ import com.astroveda.app.theme.MyApplicationTheme
 fun EastIndianChart(
     chart: Chart,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val lineColor = if (dark) ChartLineDark else ChartLineLight
@@ -235,7 +236,7 @@ fun EastIndianChart(
             // Text styles.
             val rashiStyle = TextStyle(
                 color = accentColor,
-                fontSize = 11.sp,
+                fontSize = if (compact) (side * COMPACT_LABEL_SHARE).toSp() else 11.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             val planetStyle = TextStyle(
@@ -252,13 +253,13 @@ fun EastIndianChart(
             // Draw content for each cell.
             for (cell in cells) {
                 val rashi = ((ascSignIndex + (cell.house - 1)) % 12) + 1
-                val planets = planetsByHouse[cell.house].orEmpty()
+                val planets = if (compact) emptyList() else planetsByHouse[cell.house].orEmpty()
                 drawEastCellContent(
                     textMeasurer = textMeasurer,
                     center = Offset(cell.cx, cell.cy),
                     rashi = rashi,
                     planets = planets,
-                    isLagna = (cell.house == 1),
+                    isLagna = (cell.house == 1 && !compact),
                     rashiStyle = rashiStyle,
                     planetStyle = planetStyle,
                     lagnaStyle = lagnaStyle,
