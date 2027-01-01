@@ -17,8 +17,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
@@ -79,7 +79,8 @@ import com.astroveda.core.phrasesFor
 import com.astroveda.app.data.Astro
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.ui.birth.BirthEntry
-import com.astroveda.app.ui.birth.rememberBirthEntryState
+import com.astroveda.app.ui.birth.BirthEntryState
+import com.astroveda.app.ui.birth.BirthEntryStateSaver
 import com.astroveda.app.ui.l10n.AppFormat
 import com.astroveda.app.ui.share.MatchShareSheet
 import com.astroveda.app.ui.share.MatchShareText
@@ -119,22 +120,48 @@ sealed class MatchSource {
     object Typed : MatchSource()
 }
 
+internal fun MatchSource.toChoice(): String = when (this) {
+    is MatchSource.Me -> "me"
+    is MatchSource.Saved -> "saved:$personId"
+    is MatchSource.Typed -> "typed"
+}
+
+internal fun resolveMatchSource(
+    choice: String?,
+    default: MatchSource,
+    hasMe: Boolean,
+    peopleIds: List<String>,
+): MatchSource = when {
+    choice == null -> default
+    choice == "me" && hasMe -> MatchSource.Me
+    choice.startsWith("saved:") && choice.removePrefix("saved:") in peopleIds ->
+        MatchSource.Saved(choice.removePrefix("saved:"))
+    else -> MatchSource.Typed
+}
+
 @Composable
 fun MatchScreen(
     modifier: Modifier = Modifier,
     viewModel: MatchViewModel = viewModel { MatchViewModel() },
     onOpenPremium: (String) -> Unit = {},
 ) {
-    val groomTyped = rememberBirthEntryState()
-    val brideTyped = rememberBirthEntryState()
+    val groomTyped = rememberSaveable(saver = BirthEntryStateSaver) { BirthEntryState() }
+    val brideTyped = rememberSaveable(saver = BirthEntryStateSaver) { BirthEntryState() }
     val s = com.astroveda.app.ui.strings()
     val t = MatchText.current()
     val people by PeopleStore.people.collectAsState()
     val isPremium by PremiumStore.isPremium.collectAsState()
 
-    val initialDefault = if (UserProfile.birth != null) MatchSource.Me else MatchSource.Typed
-    var groomSrc by remember { mutableStateOf<MatchSource>(initialDefault) }
-    var brideSrc by remember { mutableStateOf<MatchSource>(MatchSource.Typed) }
+    var groomChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    var brideChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    val hasMe = UserProfile.birth != null
+    val peopleIds = people.map { it.id }
+    val groomDefault = if (hasMe && groomTyped.isBlank) MatchSource.Me else MatchSource.Typed
+    val groomSrc = resolveMatchSource(groomChoice, groomDefault, hasMe, peopleIds)
+    val brideSrc = resolveMatchSource(brideChoice, MatchSource.Typed, hasMe, peopleIds)
+    LaunchedEffect(groomTyped.isBlank) {
+        if (groomChoice == null && !groomTyped.isBlank) groomChoice = MatchSource.Typed.toChoice()
+    }
 
     Column(
         modifier = modifier
@@ -165,14 +192,14 @@ fun MatchScreen(
             source = groomSrc,
             people = people,
             typedState = groomTyped,
-            onChange = { groomSrc = it },
+            onChange = { groomChoice = it.toChoice() },
         )
         SideChooser(
             label = t.bride,
             source = brideSrc,
             people = people,
             typedState = brideTyped,
-            onChange = { brideSrc = it },
+            onChange = { brideChoice = it.toChoice() },
         )
 
         val groom = inputFor(groomSrc, groomTyped)
@@ -711,7 +738,8 @@ private fun SaveToPeopleButton(
     scope: kotlinx.coroutines.CoroutineScope,
     pt: com.astroveda.app.ui.profile.PeopleStrings,
 ) {
-    var saved by remember { mutableStateOf(false) }
+    val people by PeopleStore.people.collectAsState()
+    val saved = people.any { it.birth == birth.toSavedBirth() }
     val label = pt.saveToPeople.replace("{name}", name.ifBlank { pt.me })
     OutlinedButton(
         onClick = {
@@ -725,7 +753,7 @@ private fun SaveToPeopleButton(
                 ayanamsa = AstroSettings.chartConfig().ayanamsa.name,
                 cityLabel = city,
             )
-            scope.launch { PeopleStore.add(person); saved = true }
+            scope.launch { PeopleStore.add(person) }
         },
         enabled = !saved,
         modifier = Modifier.fillMaxWidth(),

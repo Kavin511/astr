@@ -59,6 +59,7 @@ fun ProfileScreen(
     onOpenAuth: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     onOpenPersonKundli: (String) -> Unit = {},
+    onAccountDeleted: () -> Unit = {},
 ) {
     var form by remember { mutableStateOf<PersonFormTarget?>(null) }
     form?.let { target ->
@@ -104,7 +105,10 @@ fun ProfileScreen(
             deleting = false
             showDeleteDialog = false
             result.fold(
-                onSuccess = { deleteStatus = DeleteStatus.DELETED },
+                onSuccess = {
+                    onAccountDeleted()
+                    deleteStatus = DeleteStatus.DELETED
+                },
                 onFailure = { e ->
                     if (e is ReauthRequired) {
                         reauthState = ReauthDialogState(phoneNumber = e.phoneNumber)

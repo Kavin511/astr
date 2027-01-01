@@ -44,6 +44,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,6 +84,9 @@ class BirthEntryState {
     var timeUnknown by mutableStateOf(false)
     var city by mutableStateOf<City?>(null)
 
+    val isBlank: Boolean
+        get() = name.isEmpty() && date == null && time == null && !timeUnknown && city == null
+
     /** True when every field required to cast a chart is present. */
     val isComplete: Boolean
         get() = date != null && city != null && (timeUnknown || time != null)
@@ -116,11 +121,44 @@ fun BirthEntryState.seedFrom(birth: BirthInput, cityLabel: String?) {
     )
 }
 
+internal val BirthEntryStateSaver: Saver<BirthEntryState, Any> = listSaver<BirthEntryState, Any?>(
+    save = { state ->
+        val c = state.city
+        listOf(
+            state.name,
+            state.date?.toEpochDay(),
+            state.time?.toSecondOfDay(),
+            state.timeUnknown,
+            c?.name,
+            c?.lat,
+            c?.lon,
+            c?.tz,
+            c?.state,
+        )
+    },
+    restore = { v ->
+        BirthEntryState().apply {
+            name = v[0] as String
+            date = (v[1] as Long?)?.let { LocalDate.ofEpochDay(it) }
+            time = (v[2] as Int?)?.let { LocalTime.ofSecondOfDay(it.toLong()) }
+            timeUnknown = v[3] as Boolean
+            city = (v[4] as String?)?.let {
+                City(
+                    name = it,
+                    lat = v[5] as Double,
+                    lon = v[6] as Double,
+                    tz = v[7] as String,
+                    state = v[8] as String,
+                )
+            }
+        }
+    },
+)
+
 /**
  * Remembers a [BirthEntryState], optionally pre-filled from [seed] (the edit
  * flow). [seed] is read once; callers that need to re-seed on a changing value
- * should key the surrounding composition. Match's blank groom/bride forms pass
- * no seed.
+ * should key the surrounding composition.
  */
 @Composable
 fun rememberBirthEntryState(
