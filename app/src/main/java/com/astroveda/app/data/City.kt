@@ -77,9 +77,12 @@ object Cities {
      * name + alternate/old names (Bombay→Mumbai, Madras→Chennai), any word in
      * any order with per-token prefix ("nagar" finds "Gandhi Nagar"), and folds
      * diacritics. Ranked by population + admin-seat boost, max 30 results.
+     * Major cities typed in an Indian script come from [NativeCityNames].
      * Needs ≥2 characters; falls back to metros until the atlas is ready.
      */
     fun search(query: String): List<City> {
+        val native = NativeCityNames.search(query)
+        if (native.isNotEmpty()) return native
         val folded = fold(query.trim())
         // Split on non-alphanumerics: strips FTS operators/quotes so user input
         // can't break the MATCH syntax, and gives clean per-word prefix tokens.
