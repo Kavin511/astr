@@ -1,5 +1,7 @@
 package com.astroveda.app.ui.birth
 
+import androidx.compose.runtime.saveable.SaverScope
+import com.astroveda.app.data.City
 import com.astroveda.core.BirthInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -75,6 +77,35 @@ class BirthEntryStateTest {
             LocalDate.of(2000, 11, 5).toEpochDay() * 86_400_000L,
             birthPickerMonthMillis(LocalDate.of(2000, 11, 5)),
         )
+    }
+
+    private fun saveAndRestore(state: BirthEntryState): BirthEntryState {
+        val saved = with(BirthEntryStateSaver) { SaverScope { true }.save(state) }!!
+        return BirthEntryStateSaver.restore(saved)!!
+    }
+
+    @Test
+    fun filledFormSurvivesSaveAndRestore() {
+        val state = BirthEntryState().apply {
+            name = "Priya"
+            date = LocalDate.of(1995, 1, 11)
+            timeUnknown = true
+            city = City("Chennai", 13.08, 80.27, "Asia/Kolkata", "Tamil Nadu")
+        }
+        val out = saveAndRestore(state)
+        assertEquals("Priya", out.name)
+        assertEquals(LocalDate.of(1995, 1, 11), out.date)
+        assertNull(out.time)
+        assertTrue(out.timeUnknown)
+        assertEquals(state.city, out.city)
+    }
+
+    @Test
+    fun partlyFilledFormKeepsEnteredTimeAndEmptyFields() {
+        val out = saveAndRestore(BirthEntryState().apply { time = LocalTime.of(23, 45) })
+        assertEquals(LocalTime.of(23, 45), out.time)
+        assertNull(out.date)
+        assertNull(out.city)
     }
 
     @Test

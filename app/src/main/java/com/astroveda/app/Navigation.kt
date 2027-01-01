@@ -184,6 +184,7 @@ fun MainNavigation(
     // Saves the tab layer's state (an open reading, scroll positions) while an
     // overlay covers it; leaving the overlay for another tab drops it.
     val tabStates = rememberSaveableStateHolder()
+    val matchState = rememberSaveableStateHolder()
     val switchTab = { t: Tab ->
         if (overlay != null && t != tab) tabStates.removeState(TAB_LAYER)
         tab = t
@@ -383,12 +384,15 @@ fun MainNavigation(
                                         overlay = Overlay.PERSON_FORM
                                     },
                                 )
-                                Tab.MATCH -> MatchScreen(onOpenPremium = { openPremium(it) })
+                                Tab.MATCH -> matchState.SaveableStateProvider(Tab.MATCH.name) {
+                                    MatchScreen(onOpenPremium = { openPremium(it) })
+                                }
                                 Tab.PROFILE -> ProfileScreen(
                                     onOpenSettings = { overlay = Overlay.SETTINGS },
                                     onOpenAuth = { overlay = Overlay.AUTH },
                                     onOpenPremium = { openPremium(tab.name.lowercase()) },
                                     onOpenPersonKundli = { personId -> switchToPerson(personId) },
+                                    onAccountDeleted = { matchState.removeState(Tab.MATCH.name) },
                                 )
                             }
                         }
