@@ -84,11 +84,11 @@ private fun bandColor(band: Band): Color = when (band) {
 
 private fun TextStyle.native(): TextStyle = copy(fontFamily = FontFamily.Default)
 
-private fun describe(t: ReadingStrings, f: ReadingFormat, area: LifeArea, score: Int): String =
+private fun describe(t: ReadingStrings, f: ReadingFormat, area: LifeArea, score: Int, band: Band = Band.of(score)): String =
     t.scoreDescription
         .replace("{area}", t.areaNames.getValue(area))
         .replace("{score}", f.number(score))
-        .replace("{band}", t.bandNames.getValue(Band.of(score)))
+        .replace("{band}", t.bandNames.getValue(band))
 
 /**
  * The reading's headline score: the first [AreaScore] with its band and why
@@ -106,7 +106,7 @@ internal fun ScoreHeader(scores: List<AreaScore>, t: ReadingStrings, f: ReadingF
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = describe(t, f, main.area, main.score)
+                    contentDescription = describe(t, f, main.area, main.score, main.band)
                 },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -131,6 +131,11 @@ internal fun ScoreHeader(scores: List<AreaScore>, t: ReadingStrings, f: ReadingF
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (scores.size > 1) {
+                Text(
+                    text = t.overallNote,
+                    style = MaterialTheme.typography.bodySmall.native(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     scores.drop(1).forEach { AreaTile(it, t, f, Modifier.weight(1f)) }
                 }

@@ -71,6 +71,23 @@ class ReadingScoresTest {
     }
 
     @Test
+    fun overallIsNotFavourableWhenNoAreaIs() {
+        val bandLines = scorePhrasesFor("en").bandLine.getValue(LifeArea.OVERALL)
+        val day = AreaScore(LifeArea.OVERALL, 88, why = "Moon transits your 11th — gains and friends")
+        val seen = mutableSetOf<Band>()
+        for (moon in 0..11) {
+            val tc = transit.copy(moonSignIndex = moon)
+            val r = VedicInterpreter.interpret(chart, "today", tc, 36, "en", now, day)
+            val expected = if (r.scores.drop(1).any { it.band == Band.FAVOURABLE }) Band.FAVOURABLE else Band.MIXED
+            assertEquals(88, r.scores.first().score)
+            assertEquals(expected, r.scores.first().band)
+            assertTrue(r.sections.first().paragraphs.contains(bandLines.getValue(expected)))
+            seen += expected
+        }
+        assertEquals(setOf(Band.FAVOURABLE, Band.MIXED), seen)
+    }
+
+    @Test
     fun onlyTodayTakesTheDayScore() {
         val day = AreaScore(LifeArea.OVERALL, 88, why = "Moon transits your 11th — gains and friends")
         for (t in allTopics - "today") {
