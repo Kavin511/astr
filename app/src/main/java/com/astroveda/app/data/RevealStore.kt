@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object RevealStore {
     private const val PREFS = "reveal"
     private const val KEY_SHOWN = "shown"
+    private const val KEY_OFFER_SHOWN = "offer_shown"
 
     private var prefs: SharedPreferences? = null
 
@@ -24,10 +25,20 @@ object RevealStore {
     private val _pending = MutableStateFlow(false)
     val pending: StateFlow<Boolean> = _pending.asStateFlow()
 
+    /** Whether the one-time Premium offer after the first reveal was already shown. */
+    var offerShown: Boolean = false
+        private set
+
     fun init(context: Context) {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
         _shown.value = p.getBoolean(KEY_SHOWN, false)
+        offerShown = p.getBoolean(KEY_OFFER_SHOWN, false)
+    }
+
+    fun markOfferShown() {
+        offerShown = true
+        prefs?.edit()?.putBoolean(KEY_OFFER_SHOWN, true)?.apply()
     }
 
     /** Called by [UserProfile.set]: queue the reveal unless it was already shown. */
