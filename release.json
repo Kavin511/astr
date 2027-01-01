@@ -1,18 +1,19 @@
 {
- "vc": 18,
- "name": "1.2.9",
- "uploaded": "2026-12-31",
- "changed": "2026-12-31",
+ "vc": 1000019,
+ "name": "1.2.10",
+ "uploaded": "2027-01-01",
+ "changed": "2027-01-01",
  "fraction": 0.2,
  "status": "inProgress",
- "commit": "e9222ca1853ee07801812db2d22807898e83b47e",
+ "commit": "2c22923284433d2a5a5e3d1f1d64e76310e19bee",
  "shipped": [
-  "#89 JeeveAstro: Add 'Share my Kundli' social card generator",
-  "#88 JeeveAstro: Introduce 'Kundli Snapshot' preview on the app launch screen",
-  "#71 JeeveAstro: Add 'Panchang Today' widget for home screen",
-  "#64 JeeveAstro: Show upcoming Dasha preview teaser on locked Timeline years"
+  "#117 Share the porutham result as an image in the chosen language",
+  "#115 Let people pick a birth place outside India",
+  "#108 Profile shows 'Name (optional)' as the user's name when no name was entered",
+  "#106 Privacy screen title sits under the status-bar clock and its last lines under the nav bar on every phone",
+  "#105 Daily horoscope reminder never arrives unless the app is already running (cancelled on every cold start)"
  ],
- "summary": "Added Kundli snapshots, social sharing, Panchang widgets, and Dasha previews.",
+ "summary": "Added support for international birth places, image sharing for porutham, and improved daily horoscope notifications.",
  "permissions": [
   "android.permission.ACCESS_NETWORK_STATE",
   "android.permission.INTERNET",
