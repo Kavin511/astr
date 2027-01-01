@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -747,15 +749,16 @@ private fun QuickTiles(
 private fun Tile(label: String, subtitle: String?, icon: ImageVector, onClick: () -> Unit, modifier: Modifier) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(if (subtitle == null) 56.dp else 64.dp),
+        modifier = modifier.heightIn(min = if (subtitle == null) 56.dp else 64.dp),
         shape = RoundedCornerShape(14.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
