@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -433,6 +434,7 @@ fun CityPickerField(
     var searching by remember { mutableStateOf(false) }
     val t = BirthText.current()
     val resultsView = remember { BringIntoViewRequester() }
+    val focusManager = LocalFocusManager.current
     LaunchedEffect(selected) { selected?.let { query = it.label } }
 
     // Debounce: only hit the atlas after the user pauses typing, and never while
@@ -501,6 +503,7 @@ fun CityPickerField(
                                 .clickable {
                                     onSelect(c)
                                     query = c.label
+                                    focusManager.clearFocus()
                                 }
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         ) {
