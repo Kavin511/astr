@@ -122,8 +122,8 @@ private fun RevealShareCard(content: RevealContent, t: RevealStrings, modifier: 
                 }
             }
         }
+        Text(t.luckyTitle, style = typography.labelMedium.forScript(), color = scheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(t.luckyTitle, style = typography.labelMedium.forScript(), color = scheme.onSurfaceVariant)
             ColourSwatch(content.luckyColourKey, Modifier.size(14.dp))
             Text(
                 "${content.luckyColour} · ${content.luckyNumber} · ${content.luckyDay}",
