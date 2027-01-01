@@ -62,6 +62,7 @@ import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.FirebaseServices
 import com.astroveda.app.data.ConsentStore
 import com.astroveda.app.data.PeopleStore
+import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ReadingTopic
 import com.astroveda.app.data.RevealStore
 import com.astroveda.app.data.Viewing
@@ -80,6 +81,7 @@ import com.astroveda.app.ui.onboarding.OnboardingWalkthroughScreen
 import com.astroveda.app.ui.planner.PlannerScreen
 import com.astroveda.app.ui.kundli.KundliScreen
 import com.astroveda.app.ui.match.MatchScreen
+import com.astroveda.app.ui.premium.PremiumOfferPolicy
 import com.astroveda.app.ui.premium.PremiumScreen
 import com.astroveda.app.ui.profile.ProfileScreen
 import com.astroveda.app.ui.reports.ReportsScreen
@@ -157,9 +159,11 @@ fun MainNavigation(
     // Where the paywall was opened from, for its analytics source.
     var premiumSource by rememberSaveable { mutableStateOf("") }
     var premiumYear by rememberSaveable { mutableStateOf<Int?>(null) }
+    var premiumFirstOffer by rememberSaveable { mutableStateOf(false) }
     val openPremium = { source: String ->
         premiumSource = source
         premiumYear = null
+        premiumFirstOffer = false
         overlay = Overlay.PREMIUM
     }
     // Ask opens on this topic when reached from Today or a reading.
@@ -203,10 +207,23 @@ fun MainNavigation(
     LaunchedEffect(revealPending) {
         if (revealPending) overlay = Overlay.REVEAL
     }
-    val closeReveal = {
+    val closeReveal = { notificationStepDone: Boolean ->
+        val firstReveal = !RevealStore.shown.value
         RevealStore.markShown()
         overlay = null
         if (pendingReadingTopic == null) switchTab(Tab.TODAY)
+        if (PremiumOfferPolicy.shouldShow(
+                revealSeen = firstReveal,
+                notificationStepDone = notificationStepDone,
+                alreadyShown = RevealStore.offerShown,
+                premiumActive = PremiumStore.isPremium.value,
+                plansKnown = PremiumStore.plans.value.isNotEmpty(),
+            )
+        ) {
+            RevealStore.markOfferShown()
+            openPremium("first_reveal")
+            premiumFirstOffer = true
+        }
     }
 
     // System back off the start tab returns to the start tab. Overlays and
@@ -296,10 +313,15 @@ fun MainNavigation(
                         SettingsScreen(onBack = { overlay = null })
                     }
                     Overlay.PREMIUM -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
-                        PremiumScreen(source = premiumSource.ifEmpty { tab.name.lowercase() }, onBack = { overlay = null }, year = premiumYear)
+                        PremiumScreen(
+                            source = premiumSource.ifEmpty { tab.name.lowercase() },
+                            onBack = { overlay = null },
+                            year = premiumYear,
+                            onNotNow = if (premiumFirstOffer) ({ overlay = null }) else null,
+                        )
                     }
-                    Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, closeReveal) {
-                        RevealScreen(onDone = closeReveal)
+                    Overlay.REVEAL -> PredictiveBackContainer(overlay == ov, { closeReveal(false) }) {
+                        RevealScreen(onDone = { closeReveal(true) })
                     }
                     Overlay.PLANNER -> PredictiveBackContainer(overlay == ov, { overlay = null }) {
                         PlannerScreen(onBack = { overlay = null }, onOpenPremium = { openPremium(it) })

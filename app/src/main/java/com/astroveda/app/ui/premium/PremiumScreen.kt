@@ -91,6 +91,7 @@ fun PremiumScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     year: Int? = null,
+    onNotNow: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -234,6 +235,14 @@ fun PremiumScreen(
                                 fontWeight = FontWeight.SemiBold,
                             )
                         }
+                    }
+
+                    onNotNow?.let { notNow ->
+                        TextButton(
+                            onClick = notNow,
+                            enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) { Text(t.notNow, style = MaterialTheme.typography.labelLarge.script()) }
                     }
 
                     OutlinedButton(
