@@ -76,6 +76,18 @@ def test_profile_without_name_shows_prompt_not_form_hint(ui):
     ui.gone('Name (optional)')
 
 
+def test_profile_settings_title_stays_on_one_line(ui):
+    first_run(ui)
+    enter_birth(ui)
+    ui.tap('Continue')
+    ui.tap('Profile')
+    ui.scroll_to('Help & feedback')
+    hint_height = ui.scroll_to('Language, reminder, chart style').size['height']
+    title = ui.scroll_to('Settings')
+    assert title.text == 'Settings'
+    assert title.size['height'] < 2 * hint_height
+
+
 def test_match_tab_opens(ui):
     first_run(ui)
     enter_birth(ui)
