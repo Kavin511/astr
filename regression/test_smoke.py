@@ -96,3 +96,23 @@ def test_match_tab_opens(ui):
     ui.see('Kundli Matching')
     ui.see('Groom')
     ui.see('Bride')
+
+
+def test_match_shows_score_without_scrolling(ui):
+    first_run(ui)
+    enter_birth(ui)
+    ui.tap('Continue')
+    ui.tap('Match')
+    ui.scroll_to('Select date').click()
+    ui.see('January 1995')
+    ui.tap('Sunday, January 15, 1995')
+    ui.tap('OK')
+    ui.scroll_to('Select time').click()
+    ui.see('Select hour')
+    ui.tap('OK')
+    ui.scroll_to('Place of birth').click()
+    ui.type('Madurai')
+    ui.tap('Tamil Nadu')
+    ui.scroll_to('Check Compatibility').click()
+    ui.see('28.0')
+    ui.see('/ 36 gunas')

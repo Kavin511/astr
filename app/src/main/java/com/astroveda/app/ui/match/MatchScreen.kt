@@ -5,6 +5,11 @@ import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalFocusManager
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
@@ -204,8 +209,23 @@ fun MatchScreen(
 
         val groom = inputFor(groomSrc, groomTyped)
         val bride = inputFor(brideSrc, brideTyped)
+        val focusManager = LocalFocusManager.current
+        val resultView = remember { BringIntoViewRequester() }
+        var resultRequest by remember { mutableStateOf(0) }
+        LaunchedEffect(resultRequest) {
+            if (resultRequest > 0) {
+                delay(300)
+                resultView.bringIntoView()
+            }
+        }
         Button(
-            onClick = { if (groom != null && bride != null) viewModel.match(groom, bride) },
+            onClick = {
+                if (groom != null && bride != null) {
+                    focusManager.clearFocus()
+                    viewModel.match(groom, bride)
+                    resultRequest++
+                }
+            },
             enabled = groom != null && bride != null,
             modifier = Modifier
                 .fillMaxWidth()
@@ -249,7 +269,9 @@ fun MatchScreen(
             }
         }
 
-        viewModel.result?.let { ResultCard(it, t) }
+        viewModel.result?.let {
+            Box(Modifier.bringIntoViewRequester(resultView)) { ResultCard(it, t) }
+        }
         viewModel.porutham?.let { PoruthamCard(it) { onOpenPremium("porutham") } }
         viewModel.result?.let { ShareResultButton(it, viewModel.porutham, t, isPremium) }
     }
