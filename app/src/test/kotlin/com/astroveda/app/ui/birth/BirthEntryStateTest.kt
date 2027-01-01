@@ -1,14 +1,20 @@
 package com.astroveda.app.ui.birth
 
 import androidx.compose.runtime.saveable.SaverScope
+import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.City
 import com.astroveda.core.BirthInput
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.time.format.DecimalStyle
+import java.util.Locale
 
 /**
  * The birth form's state <-> [BirthInput] conversions — the edit-repopulation
@@ -77,6 +83,20 @@ class BirthEntryStateTest {
             LocalDate.of(2000, 11, 5).toEpochDay() * 86_400_000L,
             birthPickerMonthMillis(LocalDate.of(2000, 11, 5)),
         )
+    }
+
+    @Test
+    fun datePickerReadsTypedAsciiDigitsInEveryLanguage() {
+        val systems = AstroSettings.Language.entries.flatMap {
+            listOf("${it.code}-IN", "${it.code}-IN-u-nu-deva")
+        } + "bn-BD-u-nu-beng"
+        for (tag in systems) {
+            val locale = birthPickerLocale(Locale.forLanguageTag(tag))
+            val format = DateTimeFormatter.ofPattern("ddMMyyyy", locale)
+                .withDecimalStyle(DecimalStyle.of(locale))
+            assertEquals(tag, LocalDate.of(1962, 8, 14), LocalDate.parse("14081962", format))
+            assertThrows(tag, DateTimeParseException::class.java) { LocalDate.parse("32131962", format) }
+        }
     }
 
     private fun saveAndRestore(state: BirthEntryState): BirthEntryState {
