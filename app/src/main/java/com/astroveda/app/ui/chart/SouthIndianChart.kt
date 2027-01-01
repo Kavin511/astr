@@ -62,6 +62,7 @@ import com.astroveda.app.theme.MyApplicationTheme
 fun SouthIndianChart(
     chart: Chart,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val lineColor = if (dark) ChartLineDark else ChartLineLight
@@ -126,7 +127,7 @@ fun SouthIndianChart(
 
             val rashiStyle = TextStyle(
                 color = accentColor,
-                fontSize = 11.sp,
+                fontSize = if (compact) (side * COMPACT_LABEL_SHARE).toSp() else 11.sp,
                 fontWeight = FontWeight.SemiBold,
             )
             val planetStyle = TextStyle(
@@ -146,7 +147,7 @@ fun SouthIndianChart(
                 val cellTop   = originY + row * cellSize
                 val isLagna   = signIdx == ascSignIndex
                 val houseNum  = (signIdx - ascSignIndex + 12) % 12 + 1
-                val planets   = planetsBySign[signIdx].orEmpty()
+                val planets   = if (compact) emptyList() else planetsBySign[signIdx].orEmpty()
 
                 // Lagna highlight: soft amber fill.
                 if (isLagna) {
@@ -173,7 +174,7 @@ fun SouthIndianChart(
                     textMeasurer = textMeasurer,
                     center = cellCenter,
                     signNumber = signNumber,
-                    houseNumber = houseNum,
+                    houseNumber = houseNum.takeUnless { compact },
                     planets = planets,
                     isLagna = isLagna,
                     rashiStyle = rashiStyle,
@@ -210,7 +211,7 @@ private fun DrawScope.drawSouthCellContent(
     textMeasurer: TextMeasurer,
     center: Offset,
     signNumber: Int,
-    houseNumber: Int,
+    houseNumber: Int?,
     planets: List<Placement>,
     isLagna: Boolean,
     rashiStyle: TextStyle,
@@ -223,10 +224,12 @@ private fun DrawScope.drawSouthCellContent(
         text = buildAnnotatedString { append(signNumber.toString()) },
         style = rashiStyle,
     )
-    val houseLayout = textMeasurer.measure(
-        text = buildAnnotatedString { append(glyphs.house(houseNumber)) },
-        style = houseNumStyle,
-    )
+    val houseLayout = houseNumber?.let {
+        textMeasurer.measure(
+            text = buildAnnotatedString { append(glyphs.house(it)) },
+            style = houseNumStyle,
+        )
+    }
     val planetLayouts = planets.map { p ->
         val text = buildAnnotatedString {
             append(glyphs.planet(p.name))
@@ -239,8 +242,8 @@ private fun DrawScope.drawSouthCellContent(
 
     val gap = 1.5f
     val totalHeight =
-        rashiLayout.size.height.toFloat() + gap +
-        houseLayout.size.height.toFloat() + gap +
+        rashiLayout.size.height.toFloat() +
+        (houseLayout?.let { gap + it.size.height + gap } ?: 0f) +
         planetLayouts.sumOf { it.size.height.toDouble() }.toFloat() +
         (gap * (planetLayouts.size).coerceAtLeast(0))
 
@@ -252,11 +255,13 @@ private fun DrawScope.drawSouthCellContent(
     )
     cursorY += rashiLayout.size.height + gap
 
-    drawText(
-        textLayoutResult = houseLayout,
-        topLeft = Offset(center.x - houseLayout.size.width / 2f, cursorY),
-    )
-    cursorY += houseLayout.size.height + gap
+    houseLayout?.let {
+        drawText(
+            textLayoutResult = it,
+            topLeft = Offset(center.x - it.size.width / 2f, cursorY),
+        )
+        cursorY += it.size.height + gap
+    }
 
     for (layout in planetLayouts) {
         drawText(
