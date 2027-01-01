@@ -735,8 +735,14 @@ object VedicInterpreter {
             pick?.let { usedReasons += Triple(it.kind, it.planet, it.house) }
             sc.area to pick
         }
-        val scores = scored.map {
+        val computed = scored.map {
             if (it.area == LifeArea.OVERALL && dayScore != null) dayScore else areaScore(p, s, it, reasons[it.area])
+        }
+        val anyAreaFavourable = computed.any { it.area != LifeArea.OVERALL && it.band == Band.FAVOURABLE }
+        val scores = computed.map {
+            if (it.area == LifeArea.OVERALL && it.band == Band.FAVOURABLE && !anyAreaFavourable) {
+                it.copy(band = Band.MIXED)
+            } else it
         }
         val usedRemedies = mutableSetOf<String>()
 
@@ -762,7 +768,7 @@ object VedicInterpreter {
         } else {
             focus += p.horoFallback.fmt("periodWord" to word)
         }
-        focus += s.bandLine.getValue(LifeArea.OVERALL).getValue(Band.of(overall.score))
+        focus += s.bandLine.getValue(LifeArea.OVERALL).getValue(overall.band)
         focus += practiceLine(p, s, overall.score, reasons[LifeArea.OVERALL], usedRemedies)
         val overview = scoredSec(p.hdgOverview, focus, scores.first { it.area == LifeArea.OVERALL })
 
