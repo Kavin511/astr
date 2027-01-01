@@ -54,8 +54,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.astroveda.core.BirthInput
@@ -384,6 +386,10 @@ private fun BirthDatePickerDialog(
 // Time picker
 // ---------------------------------------------------------------------------
 
+/** [system] with text no larger than 100%: the picker's hour and minute boxes have a fixed size. */
+internal fun timePickerDensity(system: Density): Density =
+    Density(system.density, system.fontScale.coerceAtMost(1f))
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthTimePickerDialog(
@@ -414,7 +420,13 @@ private fun BirthTimePickerDialog(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TimePicker(state = pickerState)
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                ) {
+                    CompositionLocalProvider(LocalDensity provides timePickerDensity(LocalDensity.current)) {
+                        TimePicker(state = pickerState)
+                    }
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End,

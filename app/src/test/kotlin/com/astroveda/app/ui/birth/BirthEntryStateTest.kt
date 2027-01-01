@@ -1,6 +1,7 @@
 package com.astroveda.app.ui.birth
 
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.ui.unit.Density
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.City
 import com.astroveda.core.BirthInput
@@ -96,6 +97,15 @@ class BirthEntryStateTest {
                 .withDecimalStyle(DecimalStyle.of(locale))
             assertEquals(tag, LocalDate.of(1962, 8, 14), LocalDate.parse("14081962", format))
             assertThrows(tag, DateTimeParseException::class.java) { LocalDate.parse("32131962", format) }
+        }
+    }
+
+    @Test
+    fun timePickerTextNeverOutgrowsItsBoxes() {
+        for ((system, shown) in listOf(0.85f to 0.85f, 1f to 1f, 1.3f to 1f, 2f to 1f)) {
+            val density = timePickerDensity(Density(2f, system))
+            assertEquals(shown, density.fontScale, 0f)
+            assertEquals(2f, density.density, 0f)
         }
     }
 
