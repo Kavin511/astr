@@ -468,7 +468,8 @@ fun CityPickerField(
 
     // Debounce: only hit the atlas after the user pauses typing, and never while
     // a city is already chosen. Runs off the main thread via Cities.search.
-    LaunchedEffect(query, selected) {
+    val atlasReady = Cities.ready
+    LaunchedEffect(query, selected, atlasReady) {
         if (selected != null || query.isBlank() || query.length < 2) {
             results = emptyList()
             searching = false
