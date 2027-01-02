@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -182,7 +183,8 @@ private fun AreaTile(score: AreaScore, t: ReadingStrings, f: ReadingFormat, modi
                 text = t.areaNames.getValue(score.area),
                 style = MaterialTheme.typography.labelSmall.native(),
                 textAlign = TextAlign.Center,
-                maxLines = 2,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.5.sp),
             )
         }
     }
