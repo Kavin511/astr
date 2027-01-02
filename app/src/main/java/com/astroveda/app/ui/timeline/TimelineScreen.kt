@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.data.AstroSettings
@@ -233,9 +235,10 @@ private fun MonthRow(
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
+    val monthWidth = 52.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(fmt.month.format(m.month), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.width(52.dp))
+        Text(fmt.month.format(m.month), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.width(monthWidth))
         Column(Modifier.weight(1f)) {
             Text(m.lords.joinToString("–") { planet(p, it) }, style = MaterialTheme.typography.bodySmall)
             if (m.saturnPhase != SaturnPhase.NONE) {
@@ -245,7 +248,7 @@ private fun MonthRow(
         ToneDots(m.tones)
     }
     if (!expanded) return
-    Column(Modifier.padding(start = 52.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.padding(start = monthWidth, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             t.transits.replace("{j}", p.ordHouse[m.jupiterHouse - 1]).replace("{s}", p.ordHouse[m.saturnHouse - 1]),
             style = MaterialTheme.typography.bodySmall,
@@ -438,7 +441,7 @@ private fun ToneDots(tones: Map<TimelineArea, Int>) {
 
 @Composable
 private fun AreaLegend(t: TimelineStrings) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         TimelineArea.entries.forEach { a ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onSurfaceVariant))
