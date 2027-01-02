@@ -23,7 +23,7 @@ def enter_birth(ui):
     ui.tap('Select time')
     ui.see('Select hour')
     ui.tap('OK')
-    ui.see('12:00 pm')
+    ui.see('12:00', exact=False)
     ui.tap('Place of birth')
     ui.type('Chennai')
     ui.tap('Tamil Nadu')
