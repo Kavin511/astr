@@ -183,7 +183,7 @@ class ReportDetailViewModel(private val topic: ReadingTopic) : ViewModel() {
                         ).years
                     }.getOrNull()?.takeIf { it in 0..120 }
                 }
-                VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now, dayScore)
+                VedicInterpreter.interpret(chart, topic.id, transit, age, lang.code, now, dayScore, today?.third ?: true)
             }.fold(
                 onSuccess = { ReadingState.Ready(it, today?.second) },
                 onFailure = {
@@ -214,21 +214,26 @@ private fun todaySegment(chart: Chart, config: ChartConfig, now: Instant): Insta
     return TodayRepository.cached(date, city, chart, config)?.outlook?.at(now)?.from
 }
 
-/** The Today home's day score at [now] and lucky elements for the Panchang city, or null when they can't be computed. */
+/**
+ * The Today home's day score at [now], lucky elements and whether the day suits
+ * new starts for the Panchang city, or null when they can't be computed.
+ */
 private suspend fun todayOutlook(
     chart: Chart,
     config: ChartConfig,
     now: Instant,
     lang: AstroSettings.Language,
-): Pair<AreaScore, DailyLucky>? {
+): Triple<AreaScore, DailyLucky, Boolean>? {
     val city = PanchangSettings.city ?: return null
     return try {
         val outlook = TodayRepository.load(now.atZone(ZoneId.of(city.tz)).toLocalDate(), city, chart, config).outlook
-        TodayText.forLanguage(lang).overall(
-            outlook.at(now),
+        val current = outlook.at(now)
+        val score = TodayText.forLanguage(lang).overall(
+            current,
             phrasesFor(lang.code),
             ChartInsights.signLord(chart.planet("Moon").signIndex),
-        ) to outlook.lucky
+        )
+        Triple(score, outlook.lucky, current.newStarts)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

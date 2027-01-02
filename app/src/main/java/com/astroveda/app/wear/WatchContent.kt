@@ -14,11 +14,13 @@ import com.astroveda.core.ChartConfig
 import com.astroveda.core.ChartInsights
 import com.astroveda.core.DailyOutlook
 import com.astroveda.core.DayOutlook
+import com.astroveda.core.Muhurta
 import com.astroveda.core.Panchang
 import com.astroveda.core.PanchangEngine
 import com.astroveda.core.Place
 import com.astroveda.core.Span
 import com.astroveda.core.SwissEphemeris
+import com.astroveda.core.heldFor
 import com.astroveda.core.phrasesFor
 import com.astroveda.wearlink.WatchDay
 import com.astroveda.wearlink.WatchLabels
@@ -38,7 +40,9 @@ internal fun computeDays(chart: Chart, config: ChartConfig, city: City, from: Lo
     val own = if (config == ChartConfig()) lahiri else SwissEphemeris(config)
     return (0 until days).map { i ->
         val panchang = PanchangEngine.compute(lahiri, from.plusDays(i.toLong()), place)
-        panchang to DailyOutlook.compute(own, chart, panchang)
+        val moon = chart.planet("Moon")
+        val muhurta = Muhurta.score(Muhurta.facts(own, panchang.date, place), moon.signIndex, moon.nakshatraIndex)
+        panchang to DailyOutlook.compute(own, chart, panchang).heldFor(muhurta)
     }
 }
 
