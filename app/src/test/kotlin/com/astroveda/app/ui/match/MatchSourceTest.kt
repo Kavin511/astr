@@ -19,6 +19,22 @@ class MatchSourceTest {
     }
 
     @Test
+    fun firstOpenPutsMeOnNeitherSide() {
+        assertEquals(
+            MatchSource.Typed to MatchSource.Typed,
+            resolveMatchSides(null, null, hasMe = true, peopleIds = emptyList()),
+        )
+    }
+
+    @Test
+    fun choosingMeAsBrideLeavesGroomToBeTyped() {
+        assertEquals(
+            MatchSource.Typed to MatchSource.Me,
+            resolveMatchSides(null, MatchSource.Me.toChoice(), hasMe = true, peopleIds = emptyList()),
+        )
+    }
+
+    @Test
     fun explicitChoiceIsKept() {
         assertEquals(MatchSource.Me, resolve(MatchSource.Me.toChoice()))
         assertEquals(MatchSource.Saved("a"), resolve(MatchSource.Saved("a").toChoice()))

@@ -144,6 +144,15 @@ internal fun resolveMatchSource(
     else -> MatchSource.Typed
 }
 
+internal fun resolveMatchSides(
+    groomChoice: String?,
+    brideChoice: String?,
+    hasMe: Boolean,
+    peopleIds: List<String>,
+): Pair<MatchSource, MatchSource> =
+    resolveMatchSource(groomChoice, MatchSource.Typed, hasMe, peopleIds) to
+        resolveMatchSource(brideChoice, MatchSource.Typed, hasMe, peopleIds)
+
 @Composable
 fun MatchScreen(
     modifier: Modifier = Modifier,
@@ -161,12 +170,7 @@ fun MatchScreen(
     var brideChoice by rememberSaveable { mutableStateOf<String?>(null) }
     val hasMe = UserProfile.birth != null
     val peopleIds = people.map { it.id }
-    val groomDefault = if (hasMe && groomTyped.isBlank) MatchSource.Me else MatchSource.Typed
-    val groomSrc = resolveMatchSource(groomChoice, groomDefault, hasMe, peopleIds)
-    val brideSrc = resolveMatchSource(brideChoice, MatchSource.Typed, hasMe, peopleIds)
-    LaunchedEffect(groomTyped.isBlank) {
-        if (groomChoice == null && !groomTyped.isBlank) groomChoice = MatchSource.Typed.toChoice()
-    }
+    val (groomSrc, brideSrc) = resolveMatchSides(groomChoice, brideChoice, hasMe, peopleIds)
 
     Column(
         modifier = modifier
@@ -197,14 +201,20 @@ fun MatchScreen(
             source = groomSrc,
             people = people,
             typedState = groomTyped,
-            onChange = { groomChoice = it.toChoice() },
+            onChange = {
+                groomChoice = it.toChoice()
+                if (it == MatchSource.Me && brideSrc == MatchSource.Me) brideChoice = MatchSource.Typed.toChoice()
+            },
         )
         SideChooser(
             label = t.bride,
             source = brideSrc,
             people = people,
             typedState = brideTyped,
-            onChange = { brideChoice = it.toChoice() },
+            onChange = {
+                brideChoice = it.toChoice()
+                if (it == MatchSource.Me && groomSrc == MatchSource.Me) groomChoice = MatchSource.Typed.toChoice()
+            },
         )
 
         val groom = inputFor(groomSrc, groomTyped)
@@ -691,7 +701,7 @@ private fun SideChooser(
                 )
             }
             if (source is MatchSource.Typed) {
-                BirthEntry(state = typedState, title = label)
+                BirthEntry(state = typedState, title = null)
             }
         }
     }

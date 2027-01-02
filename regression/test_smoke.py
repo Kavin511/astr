@@ -96,7 +96,8 @@ def test_match_tab_opens(ui):
     ui.tap('Match')
     ui.see('Kundli Matching')
     ui.see('Groom')
-    ui.see('Bride')
+    ui.scroll_to('Select date')
+    ui.scroll_to('Bride')
 
 
 def test_match_shows_score_without_scrolling(ui):
@@ -104,6 +105,7 @@ def test_match_shows_score_without_scrolling(ui):
     enter_birth(ui)
     ui.tap('Continue')
     ui.tap('Match')
+    ui.scroll_to('Me').click()
     ui.scroll_to('Select date').click()
     ui.see('January 1995')
     ui.tap('Sunday, January 15, 1995')
