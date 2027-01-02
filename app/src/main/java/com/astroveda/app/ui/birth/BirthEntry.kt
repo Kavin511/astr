@@ -56,6 +56,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -378,7 +381,23 @@ private fun BirthDatePickerDialog(
         CompositionLocalProvider(
             LocalConfiguration provides Configuration(configuration).apply { setLocale(pickerLocale) },
         ) {
-            DatePicker(state = pickerState, colors = DatePickerDefaults.colors())
+            DatePicker(
+                state = pickerState,
+                colors = DatePickerDefaults.colors(),
+                title = null,
+                headline = {
+                    Text(
+                        text = pickerState.selectedDateMillis
+                            ?.let { AppFormat.date(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate(), AstroSettings.language) }
+                            ?: s.selectDate,
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier
+                            .semantics { liveRegion = LiveRegionMode.Polite }
+                            .fillMaxWidth()
+                            .padding(start = 24.dp, end = 12.dp, top = 8.dp, bottom = 12.dp),
+                    )
+                },
+            )
         }
     }
 }
