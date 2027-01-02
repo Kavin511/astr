@@ -74,6 +74,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.astroveda.app.ui.kundli.rememberKundliNames
+import com.astroveda.core.AstroConstants
 import com.astroveda.core.BirthInput
 import com.astroveda.core.GunaMilan
 import com.astroveda.core.KootaResult
@@ -101,23 +103,46 @@ class MatchViewModel : ViewModel() {
     var porutham by mutableStateOf<PoruthamResult?>(null)
         private set
 
-    fun match(groom: BirthInput, bride: BirthInput) {
+    var starOnly by mutableStateOf(false)
+        private set
+
+    fun match(groom: MatchSide, bride: MatchSide) {
         try {
             // Honour the user's chosen ayanamsa (from Settings) instead of the
             // default Lahiri config — matches the Kundli path in KundliViewModel.
             val engine = Astro.engine(AstroSettings.chartConfig())
-            val g = engine.computeChart(groom)
-            val b = engine.computeChart(bride)
-            result = GunaMilan.computeMatch(g, b)
-            porutham = PoruthamMatch.computeMatch(g, b)
+            if (groom is MatchSide.Birth && bride is MatchSide.Birth) {
+                val g = engine.computeChart(groom.input)
+                val b = engine.computeChart(bride.input)
+                result = GunaMilan.computeMatch(g, b)
+                porutham = PoruthamMatch.computeMatch(g, b)
+                starOnly = false
+            } else {
+                fun moon(side: MatchSide): Pair<Int, Int> = when (side) {
+                    is MatchSide.Birth -> engine.computeChart(side.input).planet("Moon").let { it.nakshatraIndex to it.signIndex }
+                    is MatchSide.Star -> side.nakshatra to side.sign
+                }
+                val (gn, gs) = moon(groom)
+                val (bn, bs) = moon(bride)
+                result = null
+                porutham = PoruthamMatch.compute(bn, bs, gn, gs)
+                starOnly = true
+            }
             failed = false
         } catch (e: Exception) {
             Log.w("MatchViewModel", "match failed", e)
             result = null
             porutham = null
+            starOnly = false
             failed = true
         }
     }
+}
+
+/** What is known about one side of a match: full birth details, or only the Moon's star and sign. */
+sealed class MatchSide {
+    data class Birth(val input: BirthInput) : MatchSide()
+    data class Star(val nakshatra: Int, val sign: Int) : MatchSide()
 }
 
 /** Who a match-screen side is drawn from. */
@@ -125,12 +150,14 @@ sealed class MatchSource {
     object Me : MatchSource()
     data class Saved(val personId: String) : MatchSource()
     object Typed : MatchSource()
+    object StarOnly : MatchSource()
 }
 
 internal fun MatchSource.toChoice(): String = when (this) {
     is MatchSource.Me -> "me"
     is MatchSource.Saved -> "saved:$personId"
     is MatchSource.Typed -> "typed"
+    is MatchSource.StarOnly -> "star"
 }
 
 internal fun resolveMatchSource(
@@ -141,6 +168,7 @@ internal fun resolveMatchSource(
 ): MatchSource = when {
     choice == null -> default
     choice == "me" && hasMe -> MatchSource.Me
+    choice == "star" -> MatchSource.StarOnly
     choice.startsWith("saved:") && choice.removePrefix("saved:") in peopleIds ->
         MatchSource.Saved(choice.removePrefix("saved:"))
     else -> MatchSource.Typed
@@ -173,6 +201,10 @@ fun MatchScreen(
     val hasMe = UserProfile.birth != null
     val peopleIds = people.map { it.id }
     val (groomSrc, brideSrc) = resolveMatchSides(groomChoice, brideChoice, hasMe, peopleIds)
+    var groomStar by rememberSaveable { mutableStateOf<Int?>(null) }
+    var groomSign by rememberSaveable { mutableStateOf<Int?>(null) }
+    var brideStar by rememberSaveable { mutableStateOf<Int?>(null) }
+    var brideSign by rememberSaveable { mutableStateOf<Int?>(null) }
 
     Column(
         modifier = modifier
@@ -203,6 +235,10 @@ fun MatchScreen(
             source = groomSrc,
             people = people,
             typedState = groomTyped,
+            star = groomStar,
+            sign = groomSign,
+            onStar = { groomStar = it },
+            onSign = { groomSign = it },
             onChange = {
                 groomChoice = it.toChoice()
                 if (it == MatchSource.Me && brideSrc == MatchSource.Me) brideChoice = MatchSource.Typed.toChoice()
@@ -213,14 +249,18 @@ fun MatchScreen(
             source = brideSrc,
             people = people,
             typedState = brideTyped,
+            star = brideStar,
+            sign = brideSign,
+            onStar = { brideStar = it },
+            onSign = { brideSign = it },
             onChange = {
                 brideChoice = it.toChoice()
                 if (it == MatchSource.Me && groomSrc == MatchSource.Me) groomChoice = MatchSource.Typed.toChoice()
             },
         )
 
-        val groom = inputFor(groomSrc, groomTyped)
-        val bride = inputFor(brideSrc, brideTyped)
+        val groom = sideFor(groomSrc, groomTyped, groomStar, groomSign)
+        val bride = sideFor(brideSrc, brideTyped, brideStar, brideSign)
         val focusManager = LocalFocusManager.current
         val resultView = remember { BringIntoViewRequester() }
         var resultRequest by remember { mutableStateOf(0) }
@@ -287,6 +327,24 @@ fun MatchScreen(
 
         viewModel.result?.let {
             Box(Modifier.bringIntoViewRequester(resultView)) { ResultCard(it, t, groomTimeUnknown, brideTimeUnknown) }
+        }
+        if (viewModel.starOnly) {
+            Card(
+                modifier = Modifier.fillMaxWidth().bringIntoViewRequester(resultView),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(StarMatchText.current().skipped, style = MaterialTheme.typography.bodyMedium)
+                    MatchDisplay.timeNotes(groomTimeUnknown, brideTimeUnknown, t).forEach { note ->
+                        Text(
+                            note,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
         }
         viewModel.porutham?.let { PoruthamCard(it) { onOpenPremium("porutham") } }
         viewModel.result?.let { ShareResultButton(it, viewModel.porutham, t, isPremium) }
@@ -691,9 +749,15 @@ private fun SideChooser(
     source: MatchSource,
     people: List<Person>,
     typedState: com.astroveda.app.ui.birth.BirthEntryState,
+    star: Int?,
+    sign: Int?,
+    onStar: (Int?) -> Unit,
+    onSign: (Int?) -> Unit,
     onChange: (MatchSource) -> Unit,
 ) {
     val pt = com.astroveda.app.ui.profile.PeopleText.current()
+    val st = StarMatchText.current()
+    val names = rememberKundliNames()
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(label, style = MaterialTheme.typography.titleMedium)
@@ -726,6 +790,11 @@ private fun SideChooser(
                     onClick = { onChange(MatchSource.Typed) },
                     label = { Text(pt.typeDetails) },
                 )
+                FilterChip(
+                    selected = source is MatchSource.StarOnly,
+                    onClick = { onChange(MatchSource.StarOnly) },
+                    label = { Text(st.chip) },
+                )
             }
             if (source is MatchSource.Me) {
                 UserProfile.birth?.let { b ->
@@ -746,6 +815,45 @@ private fun SideChooser(
             if (source is MatchSource.Typed) {
                 BirthEntry(state = typedState, title = null)
             }
+            if (source is MatchSource.StarOnly) {
+                Text(st.star, style = MaterialTheme.typography.labelLarge)
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AstroConstants.NAKSHATRAS.forEachIndexed { n, name ->
+                        FilterChip(
+                            selected = star == n,
+                            onClick = {
+                                onStar(n)
+                                onSign(PoruthamMatch.signsOf(n).singleOrNull())
+                            },
+                            label = { Text(names.nakshatra(name)) },
+                        )
+                    }
+                }
+                Text(st.rasi, style = MaterialTheme.typography.labelLarge)
+                if (star == null) {
+                    Text(
+                        st.pickStar,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        PoruthamMatch.signsOf(star).forEach { i ->
+                            FilterChip(
+                                selected = sign == i,
+                                onClick = { onSign(i) },
+                                label = { Text(names.sign(i)) },
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -755,10 +863,16 @@ private fun Person.displayNameForMatch(pt: com.astroveda.app.ui.profile.PeopleSt
         ?: relation?.trim()?.takeIf { it.isNotBlank() }
         ?: pt.people
 
-private fun inputFor(source: MatchSource, typed: com.astroveda.app.ui.birth.BirthEntryState): BirthInput? = when (source) {
-    is MatchSource.Me -> UserProfile.birth
-    is MatchSource.Saved -> PeopleStore.get(source.personId)?.birth?.toBirthInput()
-    is MatchSource.Typed -> typed.toBirthInput()
+private fun sideFor(
+    source: MatchSource,
+    typed: com.astroveda.app.ui.birth.BirthEntryState,
+    star: Int?,
+    sign: Int?,
+): MatchSide? = when (source) {
+    is MatchSource.Me -> UserProfile.birth?.let { MatchSide.Birth(it) }
+    is MatchSource.Saved -> PeopleStore.get(source.personId)?.birth?.toBirthInput()?.let { MatchSide.Birth(it) }
+    is MatchSource.Typed -> typed.toBirthInput()?.let { MatchSide.Birth(it) }
+    is MatchSource.StarOnly -> if (star != null && sign != null) MatchSide.Star(star, sign) else null
 }
 
 /** Prompt to save a side that was typed by hand, once a match has been produced. */

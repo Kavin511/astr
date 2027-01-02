@@ -39,6 +39,7 @@ class MatchSourceTest {
         assertEquals(MatchSource.Me, resolve(MatchSource.Me.toChoice()))
         assertEquals(MatchSource.Saved("a"), resolve(MatchSource.Saved("a").toChoice()))
         assertEquals(MatchSource.Typed, resolve(MatchSource.Typed.toChoice(), default = MatchSource.Me))
+        assertEquals(MatchSource.StarOnly, resolve(MatchSource.StarOnly.toChoice(), hasMe = false, peopleIds = emptyList()))
     }
 
     @Test
