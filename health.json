@@ -1,28 +1,22 @@
 {
  "date": "2027-01-02",
- "time": "2027-01-02T02:33:16+00:00",
+ "time": "2027-01-02T09:29:47+00:00",
  "toolkit": "stable",
  "agents": {
   "reviews": "ok",
   "rollout": "ok",
-  "tokens": "ok",
-  "social": "ok",
+  "tokens": "already done today",
+  "social": "already done today",
   "crash briefs": "ok",
-  "website": "ok",
-  "listing": "ok",
-  "strategy": "ok",
-  "dev queue": "ok",
+  "website": "already done today",
+  "listing": "already done today",
+  "strategy": "already done today",
+  "dev queue": "already done today",
   "build check": "ok",
-  "release train": "ok",
+  "release train": "already done today",
   "setup check": "ok"
  },
  "sources_failed": {},
  "escalations": 0,
- "did": [
-  "rollout of v1.2.10 moved to 100%",
-  "post \"App Update Announcement\" on bluesky, instagram and as a video on bluesky and a reel on instagram and a short on youtube",
-  "dev queue: P1 Fix birth date picker to default to a reasonable adult age",
-  "dev queue: P2 Fix UI overflow on primary screens for localized languages",
-  "release train held: this morning's device regression could not run (the device or Appium failed before a case ran: WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be in), and a release is not shipped to people untested; the next train ships after a run passes"
- ]
+ "did": []
 }
