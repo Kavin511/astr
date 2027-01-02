@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import java.time.LocalDate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -685,6 +687,11 @@ private fun SideChooser(
                         selected = source is MatchSource.Me,
                         onClick = { onChange(MatchSource.Me) },
                         label = { Text(pt.me) },
+                        border = FilterChipDefaults.filterChipBorder(
+                            enabled = true,
+                            selected = source is MatchSource.Me,
+                            borderColor = MaterialTheme.colorScheme.outline,
+                        ),
                     )
                 }
                 people.forEach { p ->
@@ -699,6 +706,22 @@ private fun SideChooser(
                     onClick = { onChange(MatchSource.Typed) },
                     label = { Text(pt.typeDetails) },
                 )
+            }
+            if (source is MatchSource.Me) {
+                UserProfile.birth?.let { b ->
+                    val name = b.name.trim().takeUnless { it.isEmpty() || it == "Chart" }
+                    val date = AppFormat.date(LocalDate.of(b.year, b.month, b.day), AstroSettings.language)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        if (name != null) {
+                            Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        }
+                        Text(
+                            date,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
             }
             if (source is MatchSource.Typed) {
                 BirthEntry(state = typedState, title = null)
