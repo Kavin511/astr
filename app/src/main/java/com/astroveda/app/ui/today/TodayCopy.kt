@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.today
 
+import com.astroveda.app.ui.l10n.AppFormat
 import com.astroveda.core.AreaScore
 import com.astroveda.core.AstroConstants
 import com.astroveda.core.Band
@@ -114,7 +115,7 @@ internal fun TodayStrings.remedy(varaLord: String, phrases: Phrases): String =
 
 /** Clock times in the app language, rounded to the minute; times off [day] carry their date. */
 internal class TimeFormat(locale: Locale, private val zone: ZoneId, is24Hour: Boolean, private val day: LocalDate) {
-    private val clock = DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", locale)
+    private val clock = AppFormat.clock(locale, is24Hour)
     private val dayMonth = DateTimeFormatter.ofPattern("d MMM", locale)
 
     fun time(t: Instant): String {

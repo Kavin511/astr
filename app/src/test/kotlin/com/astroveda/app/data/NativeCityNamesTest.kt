@@ -54,6 +54,18 @@ class NativeCityNamesTest {
     }
 
     @Test
+    fun placesAreShownInTheAppLanguage() {
+        val lucknow = Cities.search("लखनऊ").first()
+        assertEquals("लखनऊ, उत्तर प्रदेश", NativeCityNames.localized(lucknow, AstroSettings.Language.HINDI).label)
+        val pune = Cities.search("पुणे").first()
+        assertEquals("पुणे, महाराष्ट्र", NativeCityNames.localized(pune, AstroSettings.Language.MARATHI).label)
+        val vijayawada = Cities.search("విజయవాడ").first()
+        assertEquals("విజయవాడ, ఆంధ్రప్రదేశ్", NativeCityNames.localized(vijayawada, AstroSettings.Language.TELUGU).label)
+        assertEquals("Lucknow, Uttar Pradesh", NativeCityNames.localized(lucknow, AstroSettings.Language.ENGLISH).label)
+        assertEquals("Lucknow, Uttar Pradesh", NativeCityNames.localized(lucknow, AstroSettings.Language.TAMIL).label)
+    }
+
+    @Test
     fun aTownWithoutANativeNameFindsNothing() {
         assertTrue(labels("ಹಂಪಿ").isEmpty())
     }

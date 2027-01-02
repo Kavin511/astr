@@ -164,6 +164,49 @@ object NativeCityNames {
         return ALL.filter { (names, _) -> names.any { it.startsWith(typed) } }.map { it.second }
     }
 
+    private val DEVANAGARI = 0x0900..0x097F
+    private val TELUGU = 0x0C00..0x0C7F
+
+    private val SCRIPTS = mapOf(
+        AstroSettings.Language.HINDI to DEVANAGARI,
+        AstroSettings.Language.MARATHI to DEVANAGARI,
+        AstroSettings.Language.TELUGU to TELUGU,
+    )
+
+    private fun states(names: String): Map<String, String> =
+        STATE_KEYS.zip(names.split("|")).toMap()
+
+    private val STATE_KEYS = listOf(
+        "Delhi", "Maharashtra", "West Bengal", "Tamil Nadu", "Karnataka", "Telangana", "Gujarat", "Rajasthan",
+        "Uttar Pradesh", "Bihar", "Madhya Pradesh", "Chandigarh", "Punjab", "Odisha", "Andhra Pradesh", "Kerala",
+        "Jharkhand", "Haryana", "Chhattisgarh", "Assam", "Uttarakhand", "Jammu and Kashmir", "Himachal Pradesh",
+        "Goa", "Sikkim", "Arunachal Pradesh", "Nagaland", "Manipur", "Mizoram", "Tripura", "Meghalaya", "Puducherry",
+    )
+
+    private val STATES: Map<AstroSettings.Language, Map<String, String>> = mapOf(
+        AstroSettings.Language.HINDI to states(
+            "दिल्ली|महाराष्ट्र|पश्चिम बंगाल|तमिलनाडु|कर्नाटक|तेलंगाना|गुजरात|राजस्थान|उत्तर प्रदेश|बिहार|मध्य प्रदेश|चंडीगढ़|पंजाब|ओडिशा|आंध्र प्रदेश|केरल|" +
+                "झारखंड|हरियाणा|छत्तीसगढ़|असम|उत्तराखंड|जम्मू और कश्मीर|हिमाचल प्रदेश|गोवा|सिक्किम|अरुणाचल प्रदेश|नागालैंड|मणिपुर|मिज़ोरम|त्रिपुरा|मेघालय|पुदुचेरी",
+        ),
+        AstroSettings.Language.MARATHI to states(
+            "दिल्ली|महाराष्ट्र|पश्चिम बंगाल|तमिळनाडू|कर्नाटक|तेलंगणा|गुजरात|राजस्थान|उत्तर प्रदेश|बिहार|मध्य प्रदेश|चंदीगड|पंजाब|ओडिशा|आंध्र प्रदेश|केरळ|" +
+                "झारखंड|हरियाणा|छत्तीसगड|आसाम|उत्तराखंड|जम्मू आणि काश्मीर|हिमाचल प्रदेश|गोवा|सिक्कीम|अरुणाचल प्रदेश|नागालँड|मणिपूर|मिझोरम|त्रिपुरा|मेघालय|पुदुचेरी",
+        ),
+        AstroSettings.Language.TELUGU to states(
+            "ఢిల్లీ|మహారాష్ట్ర|పశ్చిమ బెంగాల్|తమిళనాడు|కర్ణాటక|తెలంగాణ|గుజరాత్|రాజస్థాన్|ఉత్తర ప్రదేశ్|బిహార్|మధ్యప్రదేశ్|చండీగఢ్|పంజాబ్|ఒడిశా|ఆంధ్రప్రదేశ్|కేరళ|" +
+                "జార్ఖండ్|హరియాణా|ఛత్తీస్‌గఢ్|అస్సాం|ఉత్తరాఖండ్|జమ్మూ కాశ్మీర్|హిమాచల్ ప్రదేశ్|గోవా|సిక్కిం|అరుణాచల్ ప్రదేశ్|నాగాలాండ్|మణిపూర్|మిజోరం|త్రిపుర|మేఘాలయ|పుదుచ్చేరి",
+        ),
+    )
+
+    /** [city] with its name and state in the script of [language] when both are known, otherwise as it is. */
+    fun localized(city: City, language: AstroSettings.Language): City {
+        val script = SCRIPTS[language] ?: return city
+        val state = if (city.state.isBlank()) "" else STATES.getValue(language)[city.state] ?: return city
+        val entry = ALL.firstOrNull { it.second.name == city.name && it.second.state == city.state } ?: return city
+        val name = entry.first.firstOrNull { n -> n.all { it == ' ' || it.code in script } } ?: return city
+        return city.copy(name = name, state = state)
+    }
+
     /** Keyboards differ in composed vs. decomposed letters and in the invisible joiners. */
     private fun normalize(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFC).replace("\u200C", "").replace("\u200D", "")
