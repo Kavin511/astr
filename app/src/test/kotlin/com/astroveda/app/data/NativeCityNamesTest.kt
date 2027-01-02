@@ -36,6 +36,17 @@ class NativeCityNamesTest {
     }
 
     @Test
+    fun teluguNamesFindTheirCities() {
+        assertEquals("Guntur, Andhra Pradesh", labels("గుంటూరు").first())
+        assertTrue("Nellore, Andhra Pradesh" in labels("నెల్లూరు"))
+        assertTrue("Kurnool, Andhra Pradesh" in labels("కర్నూలు"))
+        assertTrue("Warangal, Telangana" in labels("వరంగల్"))
+        assertTrue("Nizamabad, Telangana" in labels("నిజామాబాద్"))
+        assertTrue("Karimnagar, Telangana" in labels("కరీంనగర్"))
+        assertTrue("Medak, Telangana" in labels("మెదక్"))
+    }
+
+    @Test
     fun aNameSharedByTwoCitiesListsBoth() {
         val found = labels("अमरावती")
         assertTrue("Amravati, Maharashtra" in found)
