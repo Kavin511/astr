@@ -61,6 +61,8 @@ class NativeCityNamesTest {
         assertEquals("पुणे, महाराष्ट्र", NativeCityNames.localized(pune, AstroSettings.Language.MARATHI).label)
         val vijayawada = Cities.search("విజయవాడ").first()
         assertEquals("విజయవాడ, ఆంధ్రప్రదేశ్", NativeCityNames.localized(vijayawada, AstroSettings.Language.TELUGU).label)
+        val ahmedabad = Cities.search("અમદાવાદ").first()
+        assertEquals("અમદાવાદ, ગુજરાત", NativeCityNames.localized(ahmedabad, AstroSettings.Language.GUJARATI).label)
         assertEquals("Lucknow, Uttar Pradesh", NativeCityNames.localized(lucknow, AstroSettings.Language.ENGLISH).label)
         assertEquals("Lucknow, Uttar Pradesh", NativeCityNames.localized(lucknow, AstroSettings.Language.TAMIL).label)
     }
