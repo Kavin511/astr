@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -71,6 +72,9 @@ fun OnboardingLanguageScreen(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val deviceCode = LocalConfiguration.current.locales[0].language
+    val text = OnboardingLanguageText.forLanguage(pickerLanguage(AstroSettings.language, deviceCode))
+
     // Surface applies the window background colour and lets inner composables
     // inherit the correct content colour automatically.
     Surface(
@@ -102,7 +106,7 @@ fun OnboardingLanguageScreen(
             // Primary welcome line — English first so any user landing here
             // without reading the native labels sees a recognisable anchor.
             Text(
-                text = "Welcome to JeeveAstro",
+                text = text.welcome,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -114,7 +118,7 @@ fun OnboardingLanguageScreen(
             // Secondary bilingual cue — Devanagari + English prompt. Rendered in
             // FontFamily.Default so the Hindi text displays without box glyphs.
             Text(
-                text = "अपनी भाषा चुनें  ·  Choose your language",
+                text = text.choosePrompt,
                 style = MaterialTheme.typography.bodyMedium,
                 fontFamily = FontFamily.Default,
                 textAlign = TextAlign.Center,
