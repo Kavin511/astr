@@ -29,12 +29,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.astroveda.app.ui.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.astroveda.app.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -319,7 +319,7 @@ private fun GoodHours(t: PlannerStrings, purpose: Purpose, day: MuhurtaDay, fmt:
                 "${fmt.range(window)} · ${if (best) t.hourBest else t.hourGood}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (best) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (best) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                color = if (best) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -379,7 +379,7 @@ private fun AddGoalDialog(t: PlannerStrings, onDismiss: () -> Unit, onAdd: (Goal
 @Composable
 private fun tierColor(tier: Tier): Color = when (tier) {
     Tier.STRONG -> Color(0xFF2E7D32)
-    Tier.GOOD -> MaterialTheme.colorScheme.primary
+    Tier.GOOD -> MaterialTheme.colorScheme.onPrimaryContainer
     Tier.CAUTION -> MaterialTheme.colorScheme.error
 }
 
