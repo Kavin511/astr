@@ -1,6 +1,6 @@
 def first_run(ui):
     ui.launch()
-    ui.see('Welcome to JeeveAstro')
+    ui.see('English, English')
     ui.tap('English, English')
     ui.see('Before we begin')
     ui.see('Agree & continue')
