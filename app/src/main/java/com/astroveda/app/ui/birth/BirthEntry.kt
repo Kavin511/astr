@@ -39,6 +39,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.Typography
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -62,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.astroveda.core.BirthInput
 import com.astroveda.app.data.AstroSettings
@@ -410,6 +412,9 @@ private fun BirthDatePickerDialog(
 internal fun timePickerDensity(system: Density): Density =
     Density(system.density, system.fontScale.coerceAtMost(1f))
 
+internal fun timePickerTypography(app: Typography): Typography =
+    app.copy(displayLarge = app.displayLarge.copy(letterSpacing = 0.sp))
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BirthTimePickerDialog(
@@ -456,7 +461,9 @@ private fun BirthTimePickerDialog(
                         LocalContext provides appLanguageContext,
                         LocalConfiguration provides appLanguageContext.resources.configuration,
                     ) {
-                        TimePicker(state = pickerState)
+                        MaterialTheme(typography = timePickerTypography(MaterialTheme.typography)) {
+                            TimePicker(state = pickerState)
+                        }
                     }
                 }
                 if (halves != null) {
