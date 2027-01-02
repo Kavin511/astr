@@ -332,9 +332,9 @@ private fun SectionCard(title: String, content: @Composable ColumnScope.() -> Un
 }
 
 @Composable
-private fun bandColor(band: Band): Color = when (band) {
+internal fun bandColor(band: Band): Color = when (band) {
     Band.FAVOURABLE -> Color(0xFF2E7D32)
-    Band.MIXED -> MaterialTheme.colorScheme.primary
+    Band.MIXED -> MaterialTheme.colorScheme.onPrimaryContainer
     Band.CAREFUL -> MaterialTheme.colorScheme.error
 }
 
