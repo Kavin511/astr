@@ -286,7 +286,7 @@ fun PremiumScreen(
                                     snackbar.showSnackbar(result.toUserMessage(t))
                                 }
                             },
-                            enabled = !busy,
+                            enabled = !busy && selected != null,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -427,8 +427,8 @@ private fun ActiveCard(t: PremiumStrings) {
 
 /**
  * Two or more plans: a radio picker. One plan: a single card, as in 1.0.
- * No plan data (Play unreachable and nothing cached): the fallback price,
- * and Subscribe still launches the monthly plan.
+ * No plan data (Play unreachable and nothing cached): the fallback text,
+ * and Subscribe stays disabled until Play's prices load.
  */
 @Composable
 private fun Plans(
