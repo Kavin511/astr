@@ -1,0 +1,56 @@
+{
+ "pillar": "feature in action",
+ "topic": "App Update Announcement",
+ "hook": "JeeveAstroలో కొత్త అప్‌డేట్ వచ్చేసింది!",
+ "short": "JeeveAstro కొత్త వెర్షన్ 1.2.10 అందుబాటులో ఉంది! ఇప్పుడు మీరు ప్రపంచంలో ఎక్కడైనా పుట్టి ఉండవచ్చు. మీ జాతక ఫలితాలను ఇమేజ్‌గా షేర్ చేయండి. ప్లే స్టోర్‌లో అప్‌డేట్ చేసుకోండి. #JeeveAstro #Jyotish #Kundli #Astrology",
+ "long": "JeeveAstro కొత్త వెర్షన్ 1.2.10 ఇప్పుడు అందుబాటులో ఉంది!\n\nమీ కోసం వచ్చిన సరికొత్త మార్పులు ఇవే:\n\n1. ప్రపంచంలో ఎక్కడ పుట్టినా సరే: ఇప్పుడు మీరు భారతదేశం వెలుపల పుట్టినప్పటికీ, మీ జాతక వివరాలను తెలుసుకోవచ్చు.\n2. సులభంగా షేర్ చేయండి: మీ 'పొరుత్తం' (Porutham) ఫలితాలను ఇకపై అందమైన ఇమేజ్ రూపంలో పంచుకోవచ్చు.\n3. మెరుగైన నోటిఫికేషన్లు: మీ డైలీ హారోస్కోప్ రిమైండర్లు ఇకపై మరింత కచ్చితంగా వస్తాయి.\n\nమీ యాప్‌ని ఇప్పుడే Google Play స్టోర్‌లో అప్‌డేట్ చేసుకోండి మరియు ఈ కొత్త ఫీచర్లను ప్రయత్నించండి.\n\n#JeeveAstro #Jyotish #Kundli #VedicAstrology",
+ "headline": "కొత్త అప్‌డేట్ వచ్చేసింది!",
+ "sub": "ఇప్పుడు ప్రపంచవ్యాప్తంగా అందుబాటులో, షేరింగ్ ఫీచర్లతో.",
+ "screenshot": 1,
+ "alt": "JeeveAstro యాప్‌లో కొత్తగా జోడించిన బర్త్ ప్లేస్ ఎంపిక మరియు పొరుత్తం షేరింగ్ ఆప్షన్లను చూపే స్క్రీన్‌షాట్.",
+ "pin_title": "JeeveAstro v1.2.10 అప్‌డేట్: కొత్త ఫీచర్లు ఇవే!",
+ "pin_desc": "JeeveAstro యాప్ కొత్త వెర్షన్ 1.2.10 విడుదలయ్యింది. ఈ అప్‌డేట్‌లో మీరు ప్రపంచంలోని ఏ ప్రాంతం నుండైనా వివరాలు నమోదు చేసుకోవచ్చు, పొరుత్తం ఫలితాలను ఇమేజ్‌గా షేర్ చేయవచ్చు మరియు మెరుగైన నోటిఫికేషన్లను పొందవచ్చు. ఇప్పుడే ప్లే స్టోర్ నుండి అప్‌డేట్ చేసుకోండి.",
+ "hashtags": [
+  "#JeeveAstro",
+  "#Jyotish",
+  "#Kundli",
+  "#VedicAstrology"
+ ],
+ "format": "own",
+ "words": {
+  "myth": "అపోహ",
+  "fact": "నిజం",
+  "play": "Google Play"
+ },
+ "layout": "screenshot",
+ "lang": "te",
+ "id": "20270102-app-update-announcement",
+ "published": {
+  "bluesky": {
+   "url": "https://bsky.app/profile/jeeveastroapp.bsky.social/post/3n63ob6dmpv2s",
+   "id": "at://did:plc:uz7svclcu4yc3fzz2jjklxnh/app.bsky.feed.post/3n63ob6dmpv2s"
+  },
+  "instagram": {
+   "url": "https://www.instagram.com/p/DhrT3loCTKO/",
+   "id": "18113005304251837"
+  }
+ },
+ "failures": [],
+ "video": {
+  "footage": true,
+  "bluesky": {
+   "url": "https://bsky.app/profile/jeeveastroapp.bsky.social/post/3n63occ2xnb2p",
+   "id": "at://did:plc:uz7svclcu4yc3fzz2jjklxnh/app.bsky.feed.post/3n63occ2xnb2p"
+  },
+  "voice": true,
+  "instagram": {
+   "url": "https://www.instagram.com/reel/DhrT8cJMkhU/",
+   "id": "18116856509090330"
+  }
+ },
+ "youtube": {
+  "url": "https://youtube.com/shorts/1MvR_x-VDvc",
+  "id": "1MvR_x-VDvc",
+  "privacy": "public"
+ }
+}

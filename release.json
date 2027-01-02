@@ -2,9 +2,9 @@
  "vc": 1000019,
  "name": "1.2.10",
  "uploaded": "2027-01-01",
- "changed": "2027-01-01",
- "fraction": 0.2,
- "status": "inProgress",
+ "changed": "2027-01-02",
+ "fraction": 1.0,
+ "status": "completed",
  "commit": "2c22923284433d2a5a5e3d1f1d64e76310e19bee",
  "shipped": [
   "#117 Share the porutham result as an image in the chosen language",
