@@ -167,10 +167,13 @@ object NativeCityNames {
     private val DEVANAGARI = 0x0900..0x097F
     private val TELUGU = 0x0C00..0x0C7F
 
+    private val GUJARATI = 0x0A80..0x0AFF
+
     private val SCRIPTS = mapOf(
         AstroSettings.Language.HINDI to DEVANAGARI,
         AstroSettings.Language.MARATHI to DEVANAGARI,
         AstroSettings.Language.TELUGU to TELUGU,
+        AstroSettings.Language.GUJARATI to GUJARATI,
     )
 
     private fun states(names: String): Map<String, String> =
@@ -195,6 +198,10 @@ object NativeCityNames {
         AstroSettings.Language.TELUGU to states(
             "ఢిల్లీ|మహారాష్ట్ర|పశ్చిమ బెంగాల్|తమిళనాడు|కర్ణాటక|తెలంగాణ|గుజరాత్|రాజస్థాన్|ఉత్తర ప్రదేశ్|బిహార్|మధ్యప్రదేశ్|చండీగఢ్|పంజాబ్|ఒడిశా|ఆంధ్రప్రదేశ్|కేరళ|" +
                 "జార్ఖండ్|హరియాణా|ఛత్తీస్‌గఢ్|అస్సాం|ఉత్తరాఖండ్|జమ్మూ కాశ్మీర్|హిమాచల్ ప్రదేశ్|గోవా|సిక్కిం|అరుణాచల్ ప్రదేశ్|నాగాలాండ్|మణిపూర్|మిజోరం|త్రిపుర|మేఘాలయ|పుదుచ్చేరి",
+        ),
+        AstroSettings.Language.GUJARATI to states(
+            "દિલ્હી|મહારાષ્ટ્ર|પશ્ચિમ બંગાળ|તમિલનાડુ|કર્ણાટક|તેલંગાણા|ગુજરાત|રાજસ્થાન|ઉત્તર પ્રદેશ|બિહાર|મધ્ય પ્રદેશ|ચંડીગઢ|પંજાબ|ઓડિશા|આંધ્ર પ્રદેશ|કેરળ|" +
+                "ઝારખંડ|હરિયાણા|છત્તીસગઢ|આસામ|ઉત્તરાખંડ|જમ્મુ અને કાશ્મીર|હિમાચલ પ્રદેશ|ગોવા|સિક્કિમ|અરુણાચલ પ્રદેશ|નાગાલેન્ડ|મણિપુર|મિઝોરમ|ત્રિપુરા|મેઘાલય|પુડુચેરી",
         ),
     )
 
