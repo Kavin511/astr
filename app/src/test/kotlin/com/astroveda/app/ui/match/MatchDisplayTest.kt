@@ -87,6 +87,24 @@ class MatchDisplayTest {
     }
 
     @Test
+    fun unknownBirthTimeIsNotedAndMakesManglikApproximate() {
+        for (lang in Language.entries) {
+            val t = MatchText.forLanguage(lang)
+            assertEquals(lang.name, emptyList<String>(), MatchDisplay.timeNotes(false, false, t))
+            assertEquals(lang.name, 1, MatchDisplay.timeNotes(false, true, t).size)
+            assertEquals(lang.name, 2, MatchDisplay.timeNotes(true, true, t).toSet().size)
+            assertEquals(lang.name, t.notManglik, MatchDisplay.manglikLabel(false, false, t))
+            assertEquals(lang.name, "${t.notManglik} (${t.approximate})", MatchDisplay.manglikLabel(false, true, t))
+        }
+        val te = MatchText.forLanguage(Language.TELUGU)
+        assertEquals("కుజ దోషం లేదు (అంచనా)", MatchDisplay.manglikLabel(false, true, te))
+        assertEquals(
+            "వధువు: జనన సమయం తెలియదు — మధ్యాహ్నం 12 గంటలుగా తీసుకున్నాం. లగ్నం, భావాలు, కుజ దోషం అంచనాగా మాత్రమే ఉంటాయి.",
+            MatchDisplay.timeNotes(false, true, te).single(),
+        )
+    }
+
+    @Test
     fun eachMangalCaseHasItsOwnLocalizedVerdict() {
         for (lang in Language.entries) {
             val t = MatchText.forLanguage(lang)

@@ -224,6 +224,8 @@ fun MatchScreen(
         val focusManager = LocalFocusManager.current
         val resultView = remember { BringIntoViewRequester() }
         var resultRequest by remember { mutableStateOf(0) }
+        var groomTimeUnknown by rememberSaveable { mutableStateOf(false) }
+        var brideTimeUnknown by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(resultRequest) {
             if (resultRequest > 0) {
                 delay(300)
@@ -235,6 +237,8 @@ fun MatchScreen(
                 if (groom != null && bride != null) {
                     focusManager.clearFocus()
                     viewModel.match(groom, bride)
+                    groomTimeUnknown = groomSrc == MatchSource.Typed && groomTyped.timeUnknown
+                    brideTimeUnknown = brideSrc == MatchSource.Typed && brideTyped.timeUnknown
                     resultRequest++
                 }
             },
@@ -282,7 +286,7 @@ fun MatchScreen(
         }
 
         viewModel.result?.let {
-            Box(Modifier.bringIntoViewRequester(resultView)) { ResultCard(it, t) }
+            Box(Modifier.bringIntoViewRequester(resultView)) { ResultCard(it, t, groomTimeUnknown, brideTimeUnknown) }
         }
         viewModel.porutham?.let { PoruthamCard(it) { onOpenPremium("porutham") } }
         viewModel.result?.let { ShareResultButton(it, viewModel.porutham, t, isPremium) }
@@ -345,7 +349,7 @@ private fun ShareResultButton(m: MatchResult, porutham: PoruthamResult?, t: Matc
 }
 
 @Composable
-private fun ResultCard(m: MatchResult, t: MatchStrings) {
+private fun ResultCard(m: MatchResult, t: MatchStrings, groomTimeUnknown: Boolean, brideTimeUnknown: Boolean) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -362,7 +366,21 @@ private fun ResultCard(m: MatchResult, t: MatchStrings) {
 
             HorizontalDivider()
 
-            MangalSection(mangal = m.mangal, t = t)
+            MangalSection(
+                mangal = m.mangal,
+                t = t,
+                groomApproximate = groomTimeUnknown,
+                brideApproximate = brideTimeUnknown,
+            )
+
+            MatchDisplay.timeNotes(groomTimeUnknown, brideTimeUnknown, t).forEach { note ->
+                Text(
+                    note,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }
@@ -519,7 +537,7 @@ private fun KootaRow(name: String, score: String, detail: String) {
  * closes out the section.
  */
 @Composable
-private fun MangalSection(mangal: MangalResult, t: MatchStrings) {
+private fun MangalSection(mangal: MangalResult, t: MatchStrings, groomApproximate: Boolean, brideApproximate: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(t.mangalDosha, style = MaterialTheme.typography.titleMedium)
 
@@ -527,12 +545,14 @@ private fun MangalSection(mangal: MangalResult, t: MatchStrings) {
             who = t.groom,
             manglik = mangal.groomManglik,
             marsHouse = mangal.groomMarsHouse,
+            approximate = groomApproximate,
             t = t,
         )
         MangalRow(
             who = t.bride,
             manglik = mangal.brideManglik,
             marsHouse = mangal.brideMarsHouse,
+            approximate = brideApproximate,
             t = t,
         )
 
@@ -545,7 +565,7 @@ private fun MangalSection(mangal: MangalResult, t: MatchStrings) {
 }
 
 @Composable
-private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int, t: MatchStrings) {
+private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int, approximate: Boolean, t: MatchStrings) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -558,7 +578,7 @@ private fun MangalRow(who: String, manglik: Boolean, marsHouse: Int, t: MatchStr
         )
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = if (manglik) t.manglik else t.notManglik,
+                text = MatchDisplay.manglikLabel(manglik, approximate, t),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
