@@ -51,6 +51,9 @@ object PoruthamMatch {
 
     private fun count(from: Int, to: Int, n: Int) = Math.floorMod(to - from, n) + 1
 
+    /** The one or two signs the Moon can be in while it is in [nakshatra]. */
+    fun signsOf(nakshatra: Int): List<Int> = ((nakshatra * 40) / 90..((nakshatra + 1) * 40 - 1) / 90).toList()
+
     fun compute(brideNak: Int, brideSign: Int, groomNak: Int, groomSign: Int): PoruthamResult {
         val c = count(brideNak, groomNak, 27)
         val d = count(brideSign, groomSign, 12)
