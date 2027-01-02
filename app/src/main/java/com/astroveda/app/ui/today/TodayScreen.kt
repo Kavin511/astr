@@ -51,10 +51,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import com.astroveda.app.ui.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.astroveda.app.ui.TextButton
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -401,7 +401,7 @@ private fun DayScoreCard(
         }
         Button(onClick = onRead, modifier = Modifier.fillMaxWidth()) { Text(t.readToday) }
         onAsk?.let {
-            androidx.compose.material3.OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+            com.astroveda.app.ui.OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
                 Text(com.astroveda.app.ui.ask.AskText.current().askAboutDay)
             }
         }

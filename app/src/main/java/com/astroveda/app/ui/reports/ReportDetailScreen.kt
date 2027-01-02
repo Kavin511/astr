@@ -30,7 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.astroveda.app.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -352,7 +352,7 @@ fun ReportDetailScreen(
 
         val askTopic = topic.askTopic()
         if (onAsk != null && askTopic != null && viewModel.state is ReadingState.Ready) {
-            androidx.compose.material3.OutlinedButton(onClick = { onAsk(askTopic) }, modifier = Modifier.fillMaxWidth()) {
+            com.astroveda.app.ui.OutlinedButton(onClick = { onAsk(askTopic) }, modifier = Modifier.fillMaxWidth()) {
                 Text(com.astroveda.app.ui.ask.AskText.current().askAboutThis)
             }
         }
