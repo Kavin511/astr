@@ -64,6 +64,8 @@ data class MatchStrings(
     val bhakootOk: String = "Compatible ({a}/{b})",
     val bhakootDosha: String = "Dosha ({a}/{b})",
     val nadiDosha: String = "Nadi dosha",
+    val timeAssumed: String = "{who}: birth time unknown — 12 noon assumed. Lagna, houses and Mangal Dosha are approximate.",
+    val approximate: String = "approximate",
 )
 
 val MatchText = Localized(
@@ -105,6 +107,8 @@ val MatchText = Localized(
             bhakootOk = "अनुकूल ({a}/{b})",
             bhakootDosha = "दोष ({a}/{b})",
             nadiDosha = "नाड़ी दोष",
+            timeAssumed = "{who}: जन्म समय अज्ञात — दोपहर 12 बजे माना गया। लग्न, भाव और मंगल दोष अनुमानित हैं।",
+            approximate = "अनुमानित",
         ),
         Language.BENGALI to MatchStrings(
             subtitle = "অষ্টকূট গুণ মিলন · মঙ্গল দোষ বিচার",
@@ -142,6 +146,8 @@ val MatchText = Localized(
             bhakootOk = "অনুকূল ({a}/{b})",
             bhakootDosha = "দোষ ({a}/{b})",
             nadiDosha = "নাড়ী দোষ",
+            timeAssumed = "{who}: জন্মের সময় অজানা — দুপুর 12টা ধরা হয়েছে। লগ্ন, ভাব ও মঙ্গল দোষ আনুমানিক।",
+            approximate = "আনুমানিক",
         ),
         Language.TELUGU to MatchStrings(
             subtitle = "అష్టకూట గుణ మిలనం · కుజ దోష పరిశీలన",
@@ -179,6 +185,8 @@ val MatchText = Localized(
             bhakootOk = "అనుకూలం ({a}/{b})",
             bhakootDosha = "దోషం ({a}/{b})",
             nadiDosha = "నాడీ దోషం",
+            timeAssumed = "{who}: జనన సమయం తెలియదు — మధ్యాహ్నం 12 గంటలుగా తీసుకున్నాం. లగ్నం, భావాలు, కుజ దోషం అంచనాగా మాత్రమే ఉంటాయి.",
+            approximate = "అంచనా",
         ),
         Language.MARATHI to MatchStrings(
             subtitle = "अष्टकूट गुण मिलन · मंगळ दोष तपासणी",
@@ -216,6 +224,8 @@ val MatchText = Localized(
             bhakootOk = "अनुकूल ({a}/{b})",
             bhakootDosha = "दोष ({a}/{b})",
             nadiDosha = "नाडी दोष",
+            timeAssumed = "{who}: जन्म वेळ माहीत नाही — दुपारी 12 वाजता धरली. लग्न, स्थाने आणि मंगळ दोष अंदाजे आहेत.",
+            approximate = "अंदाजे",
         ),
         Language.TAMIL to MatchStrings(
             subtitle = "அஷ்டகூட பொருத்தம் · செவ்வாய் தோஷ ஆய்வு",
@@ -253,6 +263,8 @@ val MatchText = Localized(
             bhakootOk = "பொருத்தம் உண்டு ({a}/{b})",
             bhakootDosha = "தோஷம் ({a}/{b})",
             nadiDosha = "நாடி தோஷம்",
+            timeAssumed = "{who}: பிறந்த நேரம் தெரியாது — நண்பகல் 12 மணி எடுக்கப்பட்டது. லக்னம், வீடுகள், செவ்வாய் தோஷம் தோராயமானவை.",
+            approximate = "தோராயம்",
         ),
         Language.GUJARATI to MatchStrings(
             subtitle = "અષ્ટકૂટ ગુણ મિલાન · મંગળ દોષ તપાસ",
@@ -290,6 +302,8 @@ val MatchText = Localized(
             bhakootOk = "અનુકૂળ ({a}/{b})",
             bhakootDosha = "દોષ ({a}/{b})",
             nadiDosha = "નાડી દોષ",
+            timeAssumed = "{who}: જન્મ સમય ખબર નથી — બપોરે 12 વાગ્યા ગણ્યા. લગ્ન, ભાવ અને મંગળ દોષ અંદાજિત છે.",
+            approximate = "અંદાજિત",
         ),
         Language.KANNADA to MatchStrings(
             subtitle = "ಅಷ್ಟಕೂಟ ಗುಣ ಮಿಲನ · ಕುಜ ದೋಷ ಪರಿಶೀಲನೆ",
@@ -327,6 +341,8 @@ val MatchText = Localized(
             bhakootOk = "ಅನುಕೂಲ ({a}/{b})",
             bhakootDosha = "ದೋಷ ({a}/{b})",
             nadiDosha = "ನಾಡಿ ದೋಷ",
+            timeAssumed = "{who}: ಜನ್ಮ ಸಮಯ ತಿಳಿದಿಲ್ಲ — ಮಧ್ಯಾಹ್ನ 12 ಗಂಟೆ ಎಂದು ಪರಿಗಣಿಸಲಾಗಿದೆ. ಲಗ್ನ, ಭಾವಗಳು, ಕುಜ ದೋಷ ಅಂದಾಜು ಮಾತ್ರ.",
+            approximate = "ಅಂದಾಜು",
         ),
         Language.MALAYALAM to MatchStrings(
             subtitle = "അഷ്ടകൂട പൊരുത്തം · ചൊവ്വാ ദോഷ പരിശോധന",
@@ -364,6 +380,8 @@ val MatchText = Localized(
             bhakootOk = "അനുകൂലം ({a}/{b})",
             bhakootDosha = "ദോഷം ({a}/{b})",
             nadiDosha = "നാഡീ ദോഷം",
+            timeAssumed = "{who}: ജനന സമയം അറിയില്ല — ഉച്ചയ്ക്ക് 12 മണി കണക്കാക്കി. ലഗ്നം, ഭാവങ്ങൾ, ചൊവ്വാ ദോഷം എന്നിവ ഏകദേശം മാത്രം.",
+            approximate = "ഏകദേശം",
         ),
         Language.PUNJABI to MatchStrings(
             subtitle = "ਅਸ਼ਟਕੂਟ ਗੁਣ ਮਿਲਾਨ · ਮੰਗਲ ਦੋਸ਼ ਜਾਂਚ",
@@ -401,6 +419,8 @@ val MatchText = Localized(
             bhakootOk = "ਅਨੁਕੂਲ ({a}/{b})",
             bhakootDosha = "ਦੋਸ਼ ({a}/{b})",
             nadiDosha = "ਨਾੜੀ ਦੋਸ਼",
+            timeAssumed = "{who}: ਜਨਮ ਸਮਾਂ ਪਤਾ ਨਹੀਂ — ਦੁਪਹਿਰ 12 ਵਜੇ ਮੰਨਿਆ। ਲਗਨ, ਭਾਵ ਅਤੇ ਮੰਗਲ ਦੋਸ਼ ਅੰਦਾਜ਼ਨ ਹਨ।",
+            approximate = "ਅੰਦਾਜ਼ਨ",
         ),
         Language.ODIA to MatchStrings(
             subtitle = "ଅଷ୍ଟକୂଟ ଗୁଣ ମିଳନ · ମଙ୍ଗଳ ଦୋଷ ଯାଞ୍ଚ",
@@ -438,6 +458,8 @@ val MatchText = Localized(
             bhakootOk = "ଅନୁକୂଳ ({a}/{b})",
             bhakootDosha = "ଦୋଷ ({a}/{b})",
             nadiDosha = "ନାଡ଼ୀ ଦୋଷ",
+            timeAssumed = "{who}: ଜନ୍ମ ସମୟ ଜଣା ନାହିଁ — ମଧ୍ୟାହ୍ନ 12ଟା ଧରାଯାଇଛି। ଲଗ୍ନ, ଭାବ ଓ ମଙ୍ଗଳ ଦୋଷ ଆନୁମାନିକ।",
+            approximate = "ଆନୁମାନିକ",
         ),
     ),
 )
@@ -473,6 +495,16 @@ internal object MatchDisplay {
         !m.groomManglik && !m.brideManglik -> t.mangalNeither
         m.groomManglik -> t.mangalGroomOnly
         else -> t.mangalBrideOnly
+    }
+
+    fun timeNotes(groomUnknown: Boolean, brideUnknown: Boolean, t: MatchStrings): List<String> = listOfNotNull(
+        t.timeAssumed.replace("{who}", t.groom).takeIf { groomUnknown },
+        t.timeAssumed.replace("{who}", t.bride).takeIf { brideUnknown },
+    )
+
+    fun manglikLabel(manglik: Boolean, approximate: Boolean, t: MatchStrings): String {
+        val base = if (manglik) t.manglik else t.notManglik
+        return if (approximate) "$base (${t.approximate})" else base
     }
 
     private fun pair(groom: String, bride: String) = "$groom / $bride"
