@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.imePadding
@@ -29,7 +31,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -238,8 +244,42 @@ fun MainNavigation(
     val compactHeight = LocalConfiguration.current.screenHeightDp < 480
     val topBarScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
 
+    Row(Modifier.fillMaxWidth()) {
+    if (compactHeight && overlay != Overlay.REVEAL) NavigationRail {
+        visibleTabs(FirebaseServices.askEnabled()).forEach { t ->
+            val selected = tab == t && overlay == null
+            NavigationRailItem(
+                selected = selected,
+                onClick = {
+                    switchTab(t)
+                    overlay = null
+                },
+                icon = {
+                    Icon(
+                        imageVector = if (selected) t.selectedIcon else t.icon,
+                        contentDescription = t.label(s),
+                    )
+                },
+                label = { Text(t.label(s)) },
+                alwaysShowLabel = true,
+                colors = NavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
+        }
+    }
+    val railShown = compactHeight && overlay != Overlay.REVEAL
     Scaffold(
-        modifier = if (compactHeight) Modifier.nestedScroll(topBarScroll.nestedScrollConnection) else Modifier,
+        modifier = (if (compactHeight) Modifier.nestedScroll(topBarScroll.nestedScrollConnection) else Modifier).weight(1f),
+        contentWindowInsets = if (railShown) {
+            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+        } else {
+            ScaffoldDefaults.contentWindowInsets
+        },
         topBar = {
             // Wordmark + language switcher on the main tabs only (overlays carry
             // their own back header). Stays pinned while content scrolls.
@@ -261,12 +301,17 @@ fun MainNavigation(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                     ),
+                    windowInsets = if (railShown) {
+                        TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top + WindowInsetsSides.End)
+                    } else {
+                        TopAppBarDefaults.windowInsets
+                    },
                     scrollBehavior = if (compactHeight) topBarScroll else null,
                 )
             }
         },
         bottomBar = {
-            if (overlay != Overlay.REVEAL) NavigationBar {
+            if (overlay != Overlay.REVEAL && !compactHeight) NavigationBar {
                 visibleTabs(FirebaseServices.askEnabled()).forEach { t ->
                     val selected = tab == t && overlay == null
                     NavigationBarItem(
@@ -408,5 +453,6 @@ fun MainNavigation(
                 }
             }
         }
+    }
     }
 }
