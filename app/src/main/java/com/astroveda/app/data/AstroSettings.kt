@@ -12,7 +12,7 @@ import com.astroveda.core.ChartConfig
  * App-wide, Compose-observable user preferences for how charts are calculated
  * and drawn. Persisted with SharedPreferences so selections survive restarts;
  * reads happen through Compose state so the UI recomposes on change. Read by the
- * Kundli, Predictions and Settings screens; written by Settings.
+ * Kundli, Predictions and Settings screens; written by Settings and the Kundli chart tab.
  *
  * Call [init] once at app startup (see AstrApp).
  */
@@ -52,7 +52,7 @@ object AstroSettings {
     private var prefs: SharedPreferences? = null
 
     private var ayanamsaState by mutableStateOf(Ayanamsa.LAHIRI)
-    private var chartStyleState by mutableStateOf(ChartStyle.NORTH)
+    private var chartStyleState by mutableStateOf<ChartStyle?>(null)
     private var languageState by mutableStateOf(Language.ENGLISH)
     private var languageChosenState by mutableStateOf(false)
     private var walkthroughPendingState by mutableStateOf(false)
@@ -65,9 +65,12 @@ object AstroSettings {
             prefs?.edit()?.putString(KEY_AYANAMSA, value.name)?.apply()
         }
 
-    /** Preferred chart rendering style. */
+    /** Preferred chart rendering style; follows the language until the user picks one. */
     var chartStyle: ChartStyle
-        get() = chartStyleState
+        get() = chartStyleState ?: when (language) {
+            Language.TAMIL, Language.TELUGU, Language.KANNADA, Language.MALAYALAM -> ChartStyle.SOUTH
+            else -> ChartStyle.NORTH
+        }
         set(value) {
             chartStyleState = value
             prefs?.edit()?.putString(KEY_STYLE, value.name)?.apply()

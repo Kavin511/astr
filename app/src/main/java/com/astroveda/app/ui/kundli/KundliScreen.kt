@@ -79,6 +79,7 @@ import com.astroveda.app.ui.chart.ChartGlyphText
 import com.astroveda.app.ui.chart.VedicChart
 import com.astroveda.app.ui.kundli.pdf.KundliPdfSheet
 import com.astroveda.app.ui.reports.ReportDetailScreen
+import com.astroveda.app.ui.settings.SettingsText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -426,6 +427,21 @@ private fun ChartTabCard(chart: Chart, ayanamsa: Ayanamsa) {
                 ),
                 style = scriptSafe(MaterialTheme.typography.bodyMedium),
             )
+            val t = SettingsText.current()
+            Text(t.chartStyleTitle, style = scriptSafe(MaterialTheme.typography.labelLarge))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AstroSettings.ChartStyle.entries.forEach { option ->
+                    FilterChip(
+                        selected = AstroSettings.chartStyle == option,
+                        onClick = { AstroSettings.chartStyle = option },
+                        label = { Text(t.chartStyleNames.getValue(option), style = scriptSafe(MaterialTheme.typography.labelLarge)) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    )
+                }
+            }
             VedicChart(chart = chart, style = AstroSettings.chartStyle, modifier = Modifier.fillMaxWidth())
             Text(
                 k.ayanamsaLine.fill(
