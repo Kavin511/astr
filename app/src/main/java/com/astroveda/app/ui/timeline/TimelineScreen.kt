@@ -84,7 +84,7 @@ fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String, Int?) -> Unit) {
     val config = UserProfile.chartConfig
     val city = PanchangSettings.city
     var tree by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+    val header: @Composable () -> Unit = {
         Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BackButton(onBack = onBack)
             Text(t.title, style = MaterialTheme.typography.headlineMedium)
@@ -96,7 +96,10 @@ fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String, Int?) -> Unit) {
                 }
             }
         }
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
         if (chart == null || city == null) {
+            header()
             Text(t.needChart, style = MaterialTheme.typography.bodyLarge)
             return@Column
         }
@@ -105,7 +108,7 @@ fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String, Int?) -> Unit) {
         val gated = FirebaseServices.timelinePremium() && !isPremium
         val unlock = { onOpenPremium("timeline", null) }
         val unlockYear = { year: Int -> onOpenPremium("timeline", year) }
-        if (tree) DashaTree(t, chart, config, place, gated, unlock) else Calendar(t, chart, config, place, gated, unlockYear)
+        if (tree) DashaTree(t, chart, config, place, gated, unlock, header) else Calendar(t, chart, config, place, gated, unlockYear, header)
     }
 }
 
@@ -124,16 +127,17 @@ private fun rememberFmt(place: Place): Fmt {
 }
 
 @Composable
-private fun Calendar(t: TimelineStrings, chart: Chart, config: ChartConfig, place: Place, gated: Boolean, onUnlock: (Int) -> Unit) {
+private fun Calendar(t: TimelineStrings, chart: Chart, config: ChartConfig, place: Place, gated: Boolean, onUnlock: (Int) -> Unit, header: @Composable () -> Unit) {
     val zone = ZoneId.of(place.tz)
     val birthYear = chart.input.year
     val thisYear = LocalDate.now(zone).year
     val years = (birthYear..birthYear + LIFESPAN_YEARS).toList()
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = (thisYear - birthYear).coerceIn(0, years.lastIndex))
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = (thisYear - birthYear).coerceIn(0, years.lastIndex) + 1)
     var open by rememberSaveable { mutableStateOf(listOf(thisYear)) }
     val phrases = phrasesFor(AstroSettings.language.code)
     val fmt = rememberFmt(place)
     LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { header() }
         items(years, key = { it }) { year ->
             val locked = isYearLocked(gated, year, thisYear)
             YearCard(t, phrases, fmt, chart, config, place, year, year - birthYear, year == thisYear, year in open, locked, { onUnlock(year) }) {
@@ -274,7 +278,7 @@ private fun eventText(t: TimelineStrings, p: Phrases, fmt: Fmt, e: TimelineEvent
 }
 
 @Composable
-private fun DashaTree(t: TimelineStrings, chart: Chart, config: ChartConfig, place: Place, gated: Boolean, onUnlock: () -> Unit) {
+private fun DashaTree(t: TimelineStrings, chart: Chart, config: ChartConfig, place: Place, gated: Boolean, onUnlock: () -> Unit, header: @Composable () -> Unit) {
     val p = phrasesFor(AstroSettings.language.code)
     val fmt = rememberFmt(place)
     val dasha = remember(chart) { TimelineRepository.dasha(chart) }
@@ -283,6 +287,7 @@ private fun DashaTree(t: TimelineStrings, chart: Chart, config: ChartConfig, pla
     val now = Instant.now()
     var openMaha by rememberSaveable { mutableStateOf(mahas.indexOfFirst { now in it.window }) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item { header() }
         items(mahas.size) { i ->
             val maha = mahas[i]
             Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(
