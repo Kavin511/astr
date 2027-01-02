@@ -6,8 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -50,8 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -85,6 +90,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.math.floor
 
 class KundliViewModel : ViewModel() {
     var castFailed by mutableStateOf(false)
@@ -491,52 +497,80 @@ private const val WEIGHT_DEG = 0.9f
 private const val WEIGHT_HOUSE = 0.7f
 private const val WEIGHT_NAKSHATRA = 1.7f
 private const val WEIGHT_PADA = 0.5f
+private val PlanetWeights =
+    listOf(WEIGHT_GRAHA, WEIGHT_SIGN, WEIGHT_DEG, WEIGHT_HOUSE, WEIGHT_NAKSHATRA, WEIGHT_PADA)
+
+internal fun planetColumnWidths(headers: List<Float>, weights: List<Float>, available: Float): List<Float> {
+    val shares = weights.map { it / weights.sum() * available }
+    val short = headers.indices.map { (headers[it] - shares[it]).coerceAtLeast(0f) }.sum()
+    val spare = headers.indices.map { (shares[it] - headers[it]).coerceAtLeast(0f) }.sum()
+    if (short == 0f) return shares
+    if (short >= spare) return headers
+    return headers.indices.map {
+        if (headers[it] >= shares[it]) headers[it] else shares[it] - (shares[it] - headers[it]) * short / spare
+    }
+}
 
 @Composable
 private fun PlanetTable(planets: List<Placement>) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        PlanetHeader()
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        planets.forEach { PlanetRow(it) }
-    }
-}
-
-@Composable
-private fun PlanetHeader() {
     val k = KundliText.current()
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = PlanetRowArrangement,
-    ) {
-        HeaderCell(k.colGraha, WEIGHT_GRAHA)
-        HeaderCell(k.colSign, WEIGHT_SIGN)
-        HeaderCell(k.colDeg, WEIGHT_DEG, TextAlign.End)
-        HeaderCell(k.colHouse, WEIGHT_HOUSE, TextAlign.End)
-        HeaderCell(k.colNakshatra, WEIGHT_NAKSHATRA)
-        HeaderCell(k.colPada, WEIGHT_PADA, TextAlign.End)
+    val headers = listOf(k.colGraha, k.colSign, k.colDeg, k.colHouse, k.colNakshatra, k.colPada)
+    val headerStyle = scriptSafe(MaterialTheme.typography.labelSmall)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints {
+        val widths = with(LocalDensity.current) {
+            planetColumnWidths(
+                headers.map { measurer.measure(it, headerStyle, softWrap = false).size.width + 1f },
+                PlanetWeights,
+                constraints.maxWidth - 12.dp.toPx() * (headers.size - 1),
+            ).map { floor(it).toDp() }
+        }
+        Column(
+            modifier = Modifier.horizontalScroll(rememberScrollState()).width(IntrinsicSize.Max),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            PlanetHeader(headers, widths)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            planets.forEach { PlanetRow(it, widths) }
+        }
     }
 }
 
 @Composable
-private fun PlanetRow(p: Placement) {
+private fun PlanetHeader(headers: List<String>, widths: List<Dp>) {
+    Row(horizontalArrangement = PlanetRowArrangement) {
+        headers.forEachIndexed { i, text ->
+            Text(
+                text = text,
+                modifier = Modifier.width(widths[i]),
+                style = scriptSafe(MaterialTheme.typography.labelSmall),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = if (i == 2 || i == 3 || i == 5) TextAlign.End else TextAlign.Start,
+                softWrap = false,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlanetRow(p: Placement, widths: List<Dp>) {
     val names = rememberKundliNames()
     val locale = rememberKundliLocale()
     val glyphs = ChartGlyphText.current()
     Row(
-        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = PlanetRowArrangement,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BodyCell(
             text = names.planet(p.name),
-            weight = WEIGHT_GRAHA,
+            width = widths[0],
             trailing = if (p.retrograde) glyphs.retro else null,
         )
-        BodyCell(names.sign(p.signIndex), WEIGHT_SIGN)
-        BodyCell(KundliFormat.decimal(p.degreesInSign, 1, locale), WEIGHT_DEG, align = TextAlign.End)
-        BodyCell(KundliFormat.integer(p.house, locale), WEIGHT_HOUSE, align = TextAlign.End)
-        BodyCell(names.nakshatra(p.nakshatra), WEIGHT_NAKSHATRA)
-        BodyCell(KundliFormat.integer(p.pada, locale), WEIGHT_PADA, align = TextAlign.End)
+        BodyCell(names.sign(p.signIndex), widths[1])
+        BodyCell(KundliFormat.decimal(p.degreesInSign, 1, locale), widths[2], align = TextAlign.End)
+        BodyCell(KundliFormat.integer(p.house, locale), widths[3], align = TextAlign.End)
+        BodyCell(names.nakshatra(p.nakshatra), widths[4])
+        BodyCell(KundliFormat.integer(p.pada, locale), widths[5], align = TextAlign.End)
     }
 }
 
@@ -556,16 +590,16 @@ private fun RowScope.HeaderCell(
 }
 
 @Composable
-private fun RowScope.BodyCell(
+private fun BodyCell(
     text: String,
-    weight: Float,
+    width: Dp,
     align: TextAlign = TextAlign.Start,
     trailing: String? = null,
 ) {
     val label = if (trailing != null) "$text $trailing" else text
     Text(
         text = label,
-        modifier = Modifier.weight(weight),
+        modifier = Modifier.width(width),
         style = scriptSafe(MaterialTheme.typography.bodySmall),
         textAlign = align,
     )
