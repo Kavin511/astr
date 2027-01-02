@@ -27,6 +27,14 @@ class TimelineStringsTest {
     }
 
     @Test
+    fun everyToneHasItsOwnShapeAndItsOwnNameInTheKey() {
+        assertEquals(5, (-2..2).map(::toneShape).toSet().size)
+        for (s in listOf(TimelineText.en) + TimelineText.byLang.values) {
+            assertEquals(5, s.tones.toSet().size)
+        }
+    }
+
+    @Test
     fun onlyTheCurrentYearStaysOpen() {
         assertFalse(isYearLocked(true, 2026, 2026))
         assertTrue(isYearLocked(true, 2027, 2026))

@@ -1,5 +1,6 @@
 package com.astroveda.app.ui.timeline
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +43,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -84,10 +89,14 @@ fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String, Int?) -> Unit) {
     val config = UserProfile.chartConfig
     val city = PanchangSettings.city
     var tree by rememberSaveable { mutableStateOf(false) }
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 480
+    val titleBar: @Composable () -> Unit = {
+        BackButton(onBack = onBack)
+        Text(t.title, style = MaterialTheme.typography.headlineMedium)
+    }
     val header: @Composable () -> Unit = {
         Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BackButton(onBack = onBack)
-            Text(t.title, style = MaterialTheme.typography.headlineMedium)
+            if (compactHeight) titleBar()
             Text(t.intro, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (chart != null && city != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,6 +107,9 @@ fun TimelineScreen(onBack: () -> Unit, onOpenPremium: (String, Int?) -> Unit) {
         }
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        if (!compactHeight) {
+            Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { titleBar() }
+        }
         if (chart == null || city == null) {
             header()
             Text(t.needChart, style = MaterialTheme.typography.bodyLarge)
@@ -212,6 +224,7 @@ private fun YearCard(
                 return@Column
             }
             AreaLegend(t)
+            ToneKey(t)
             val events by produceState<List<TimelineEvent>?>(null, chart, config, year) {
                 value = runCatching { TimelineRepository.events(chart, config, year, place) }
                     .getOrElse { if (it is CancellationException) throw it else emptyList() }
@@ -435,11 +448,57 @@ private fun toneColor(tone: Int): Color = when (tone) {
     else -> Color(0xFFC62828)
 }
 
+internal enum class ToneShape { UP, UP_HOLLOW, ROUND, DOWN_HOLLOW, DOWN }
+
+internal fun toneShape(tone: Int): ToneShape = when {
+    tone >= 2 -> ToneShape.UP
+    tone == 1 -> ToneShape.UP_HOLLOW
+    tone == 0 -> ToneShape.ROUND
+    tone == -1 -> ToneShape.DOWN_HOLLOW
+    else -> ToneShape.DOWN
+}
+
+@Composable
+private fun ToneMark(tone: Int) {
+    val color = toneColor(tone)
+    val shape = toneShape(tone)
+    Canvas(Modifier.size(10.dp)) {
+        if (shape == ToneShape.ROUND) {
+            drawCircle(color)
+            return@Canvas
+        }
+        val line = 2.dp.toPx()
+        val hollow = shape == ToneShape.UP_HOLLOW || shape == ToneShape.DOWN_HOLLOW
+        val inset = if (hollow) line / 2 else 0f
+        val up = shape == ToneShape.UP || shape == ToneShape.UP_HOLLOW
+        val base = if (up) size.height - inset else inset
+        val tip = if (up) inset else size.height - inset
+        val path = Path().apply {
+            moveTo(inset, base)
+            lineTo(size.width - inset, base)
+            lineTo(size.width / 2, tip)
+            close()
+        }
+        drawPath(path, color, style = if (hollow) Stroke(line) else Fill)
+    }
+}
+
 @Composable
 private fun ToneDots(tones: Map<TimelineArea, Int>) {
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(horizontal = 6.dp)) {
-        TimelineArea.entries.forEach { a ->
-            Box(Modifier.size(10.dp).clip(CircleShape).background(toneColor(tones.getValue(a))))
+        TimelineArea.entries.forEach { a -> ToneMark(tones.getValue(a)) }
+    }
+}
+
+@Composable
+private fun ToneKey(t: TimelineStrings) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        (2 downTo -2).forEach { tone ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ToneMark(tone)
+                Spacer(Modifier.width(4.dp))
+                Text(t.tones[tone + 2], style = MaterialTheme.typography.labelSmall)
+            }
         }
     }
 }
