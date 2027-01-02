@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -126,175 +127,197 @@ fun PremiumScreen(
     }
 
     Surface(modifier = modifier.fillMaxSize()) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                com.astroveda.app.ui.BackButton(onBack = onBack)
-
-                Hero(t)
-                if (year != null && !isPremium) {
-                    Text(
-                        t.forYear.replace("{year}", year.toString()),
-                        style = MaterialTheme.typography.titleSmall.script(),
-                        color = MaterialTheme.colorScheme.primary,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                FeatureList(t)
-
-                if (isPremium) {
-                    ActiveCard(t)
-                    Button(
-                        onClick = { openManageSubscription(context) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(12.dp),
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val pinnedMaxHeight = maxHeight * 0.65f
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Text(t.manage, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge.script())
-                    }
-                } else {
-                    Plans(
-                        plans = plans,
-                        selected = selected,
-                        locale = locale,
-                        t = t,
-                        onSelect = { option ->
-                            if (option.basePlanId != selected?.basePlanId) {
-                                selectedPlanId = option.basePlanId
-                                Analytics.log(Analytics.Event.PLAN_SELECT, mapOf("plan" to option.period.analyticsName()))
-                            }
-                        },
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            selected?.let { PremiumCopy.terms(it, trialEndDate, t) } ?: t.termsMonthly,
-                            style = MaterialTheme.typography.bodyMedium.script(),
-                        )
-                        if (canRemind) {
+                        com.astroveda.app.ui.BackButton(onBack = onBack)
+
+                        Hero(t)
+                        if (year != null && !isPremium) {
                             Text(
-                                t.trialReminderNote,
-                                style = MaterialTheme.typography.bodySmall.script(),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                t.forYear.replace("{year}", year.toString()),
+                                style = MaterialTheme.typography.titleSmall.script(),
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                    }
+                        FeatureList(t)
 
-                    Button(
-                        onClick = {
-                            if (busy) return@Button
-                            busy = true
-                            val choice = selected
-                            scope.launch {
-                                val activity = context.findActivity()
-                                val result = if (activity == null) {
-                                    PremiumPurchaseResult.Error(t.reopenApp)
-                                } else {
-                                    PremiumStore.subscribe(activity, choice)
-                                }
-                                busy = false
-                                Analytics.log(
-                                    Analytics.Event.PURCHASE_RESULT,
-                                    mapOf(
-                                        "result" to result.analyticsName(),
-                                        "plan" to (choice?.period ?: PlanPeriod.MONTHLY).analyticsName(),
-                                        "trial" to (choice?.trial != null),
-                                    ),
-                                )
-                                val bought = result is PremiumPurchaseResult.Success ||
-                                    result is PremiumPurchaseResult.Pending
-                                if (bought && choice?.trial != null && canAskNotifications) {
-                                    requestNotifications()
-                                }
-                                if (result is PremiumPurchaseResult.Error) ValueMoments.errorShown()
-                                snackbar.showSnackbar(result.toUserMessage(t))
+                        if (isPremium) {
+                            ActiveCard(t)
+                            Button(
+                                onClick = { openManageSubscription(context) },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text(t.manage, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge.script())
                             }
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                        ),
-                    ) {
-                        if (busy) {
-                            CircularProgressIndicator(
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(20.dp),
-                            )
                         } else {
-                            Text(
-                                if (selected?.trial != null) t.startTrial else t.subscribe,
-                                style = MaterialTheme.typography.titleMedium.script(),
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                    }
-
-                    onNotNow?.let { notNow ->
-                        TextButton(
-                            onClick = notNow,
-                            enabled = !busy,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        ) { Text(t.notNow, style = MaterialTheme.typography.labelLarge.script()) }
-                    }
-
-                    OutlinedButton(
-                        onClick = {
-                            if (busy) return@OutlinedButton
-                            busy = true
-                            scope.launch {
-                                val refreshed = PremiumStore.refresh()
-                                busy = false
-                                if (refreshed is RefreshResult.Unavailable) ValueMoments.errorShown()
-                                snackbar.showSnackbar(
-                                    when {
-                                        refreshed is RefreshResult.Unavailable -> t.playUnreachable
-                                        PremiumStore.isPremium.value -> t.restored
-                                        else -> t.noSubscription
+                            OutlinedButton(
+                                onClick = {
+                                    if (busy) return@OutlinedButton
+                                    busy = true
+                                    scope.launch {
+                                        val refreshed = PremiumStore.refresh()
+                                        busy = false
+                                        if (refreshed is RefreshResult.Unavailable) ValueMoments.errorShown()
+                                        snackbar.showSnackbar(
+                                            when {
+                                                refreshed is RefreshResult.Unavailable -> t.playUnreachable
+                                                PremiumStore.isPremium.value -> t.restored
+                                                else -> t.noSubscription
+                                            }
+                                        )
                                     }
-                                )
+                                },
+                                enabled = !busy,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(12.dp),
+                            ) {
+                                Text(t.restore, style = MaterialTheme.typography.labelLarge.script())
                             }
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                    ) {
-                        Text(t.restore, style = MaterialTheme.typography.labelLarge.script())
+
+                            TextButton(
+                                onClick = { openManageSubscription(context) },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text(t.manage, style = MaterialTheme.typography.labelLarge.script()) }
+                        }
+
+                        LegalFooter(
+                            legal = if (isPremium) null else PremiumCopy.legal(selected, trialEndDate, t),
+                            privacyLabel = t.privacyPolicy,
+                            onPrivacyClick = {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
+                                context.startActivity(intent)
+                            },
+                        )
+
+                        Spacer(Modifier.height(8.dp))
                     }
 
-                    TextButton(
-                        onClick = { openManageSubscription(context) },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text(t.manage, style = MaterialTheme.typography.labelLarge.script()) }
+                    Column(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .padding(bottom = 16.dp),
+                        verticalArrangement = Arrangement.Bottom,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        SnackbarHost(hostState = snackbar)
+                    }
                 }
 
-                LegalFooter(
-                    legal = if (isPremium) null else PremiumCopy.legal(selected, trialEndDate, t),
-                    privacyLabel = t.privacyPolicy,
-                    onPrivacyClick = {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(LegalLinks.PRIVACY_POLICY_URL))
-                        context.startActivity(intent)
-                    },
-                )
+                if (!isPremium) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = pinnedMaxHeight)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Plans(
+                                plans = plans,
+                                selected = selected,
+                                locale = locale,
+                                t = t,
+                                onSelect = { option ->
+                                    if (option.basePlanId != selected?.basePlanId) {
+                                        selectedPlanId = option.basePlanId
+                                        Analytics.log(Analytics.Event.PLAN_SELECT, mapOf("plan" to option.period.analyticsName()))
+                                    }
+                                },
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    selected?.let { PremiumCopy.terms(it, trialEndDate, t) } ?: t.termsMonthly,
+                                    style = MaterialTheme.typography.bodyMedium.script(),
+                                )
+                                if (canRemind) {
+                                    Text(
+                                        t.trialReminderNote,
+                                        style = MaterialTheme.typography.bodySmall.script(),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
 
-                Spacer(Modifier.height(8.dp))
-            }
+                        Button(
+                            onClick = {
+                                if (busy) return@Button
+                                busy = true
+                                val choice = selected
+                                scope.launch {
+                                    val activity = context.findActivity()
+                                    val result = if (activity == null) {
+                                        PremiumPurchaseResult.Error(t.reopenApp)
+                                    } else {
+                                        PremiumStore.subscribe(activity, choice)
+                                    }
+                                    busy = false
+                                    Analytics.log(
+                                        Analytics.Event.PURCHASE_RESULT,
+                                        mapOf(
+                                            "result" to result.analyticsName(),
+                                            "plan" to (choice?.period ?: PlanPeriod.MONTHLY).analyticsName(),
+                                            "trial" to (choice?.trial != null),
+                                        ),
+                                    )
+                                    val bought = result is PremiumPurchaseResult.Success ||
+                                        result is PremiumPurchaseResult.Pending
+                                    if (bought && choice?.trial != null && canAskNotifications) {
+                                        requestNotifications()
+                                    }
+                                    if (result is PremiumPurchaseResult.Error) ValueMoments.errorShown()
+                                    snackbar.showSnackbar(result.toUserMessage(t))
+                                }
+                            },
+                            enabled = !busy,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                        ) {
+                            if (busy) {
+                                CircularProgressIndicator(
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            } else {
+                                Text(
+                                    if (selected?.trial != null) t.startTrial else t.subscribe,
+                                    style = MaterialTheme.typography.titleMedium.script(),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 16.dp),
-                verticalArrangement = Arrangement.Bottom,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                SnackbarHost(hostState = snackbar)
+                        onNotNow?.let { notNow ->
+                            TextButton(
+                                onClick = notNow,
+                                enabled = !busy,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            ) { Text(t.notNow, style = MaterialTheme.typography.labelLarge.script()) }
+                        }
+                    }
+                }
             }
         }
     }
