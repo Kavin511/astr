@@ -54,6 +54,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import com.astroveda.app.ui.AppStrings
 import com.astroveda.app.ui.PredictiveBackContainer
@@ -233,7 +235,11 @@ fun MainNavigation(
     // start tab so the OS default (leave the app) runs.
     BackHandler(enabled = overlay == null && tab != StartTab) { tab = StartTab }
 
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 480
+    val topBarScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
+
     Scaffold(
+        modifier = if (compactHeight) Modifier.nestedScroll(topBarScroll.nestedScrollConnection) else Modifier,
         topBar = {
             // Wordmark + language switcher on the main tabs only (overlays carry
             // their own back header). Stays pinned while content scrolls.
@@ -255,6 +261,7 @@ fun MainNavigation(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface,
                     ),
+                    scrollBehavior = if (compactHeight) topBarScroll else null,
                 )
             }
         },
@@ -275,6 +282,7 @@ fun MainNavigation(
                             )
                         },
                         label = { Text(t.label(s)) },
+                        alwaysShowLabel = !compactHeight,
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             indicatorColor = MaterialTheme.colorScheme.primaryContainer,
