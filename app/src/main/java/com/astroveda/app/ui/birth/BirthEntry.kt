@@ -37,7 +37,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.astroveda.app.ui.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.Typography
 import androidx.compose.material3.rememberTimePickerState
@@ -385,7 +385,10 @@ private fun BirthDatePickerDialog(
         ) {
             DatePicker(
                 state = pickerState,
-                colors = DatePickerDefaults.colors(),
+                colors = DatePickerDefaults.colors(
+                    todayContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    currentYearContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
                 title = null,
                 headline = {
                     Text(
