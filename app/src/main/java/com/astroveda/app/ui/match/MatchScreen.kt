@@ -21,9 +21,9 @@ import androidx.compose.material3.FilterChipDefaults
 import java.time.LocalDate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
+import com.astroveda.app.ui.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
+import com.astroveda.app.ui.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -456,7 +456,7 @@ private fun ScoreHeadline(total: Double, maximum: Double, verdict: String, t: Ma
                 text = AppFormat.decimal(total, 1),
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Spacer(Modifier.width(6.dp))
             Text(
@@ -663,7 +663,7 @@ private fun PoruthamCard(r: PoruthamResult, onOpenPremium: () -> Unit) {
             }
             val count = p.count.replace("{n}", r.matches.toString()) +
                 (if (r.partials > 0) " · " + p.partly.replace("{n}", r.partials.toString()) else "")
-            Text(count, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text(count, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
             Text(
                 if (r.blocked) p.blocked else p.clear,
                 style = MaterialTheme.typography.bodyMedium,
