@@ -2,7 +2,12 @@ package com.astroveda.app.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import java.text.Normalizer
 import java.util.Locale
 
@@ -51,25 +56,63 @@ object Cities {
         City("Pune", 18.5204, 73.8567, state = "Maharashtra"),
     )
 
+    /** True once the atlas is open; observable, so a search made before then can run again. */
+    var ready by mutableStateOf(false)
+        private set
+
     /** Decompress + open the bundled atlas off the main thread. Safe to call twice. */
     fun init(context: Context) {
         if (db != null) return
         Thread {
             runCatching {
                 val out = File(context.filesDir, DB_FILE)
-                if (!out.exists() || out.length() == 0L) {
-                    // AssetManager transparently inflates the APK-deflated entry.
-                    context.assets.open(ASSET).use { input ->
-                        out.outputStream().use { input.copyTo(it) }
-                    }
-                    // Reclaim space from superseded atlas versions.
-                    context.filesDir.listFiles { f ->
-                        f.name.startsWith("cities_in_v") && f.name != DB_FILE
-                    }?.forEach { it.delete() }
+                // AssetManager transparently inflates the APK-deflated entry.
+                val size = context.assets.open(ASSET).use { it.available().toLong() }
+                val install = { installAtlas(out, size) { context.assets.open(ASSET) } }
+                install()
+                db = runCatching { openAtlas(out) }.getOrElse {
+                    out.delete()
+                    install()
+                    openAtlas(out)
                 }
-                db = SQLiteDatabase.openDatabase(out.path, null, SQLiteDatabase.OPEN_READONLY)
+                ready = true
+                // Reclaim space from superseded atlas versions.
+                context.filesDir.listFiles { f ->
+                    f.name.startsWith("cities_in_v") && f.name != DB_FILE
+                }?.forEach { it.delete() }
             }.onFailure { db = null }
         }.start()
+    }
+
+    /** Leaves a [file] of [size] bytes as it is; otherwise replaces it with a complete copy of [source]. */
+    internal fun installAtlas(file: File, size: Long, source: () -> InputStream) {
+        if (file.length() == size) return
+        file.delete()
+        val tmp = File(file.path + ".tmp")
+        try {
+            source().use { input ->
+                tmp.outputStream().use {
+                    input.copyTo(it)
+                    it.fd.sync()
+                }
+            }
+            if (tmp.length() != size || !tmp.renameTo(file)) throw IOException("Incomplete atlas copy")
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** Opens the atlas and reads from it, so that a damaged file fails here and not on a search. */
+    private fun openAtlas(file: File): SQLiteDatabase {
+        val atlas = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            atlas.rawQuery("SELECT 1 FROM place WHERE place MATCH 'chennai*' LIMIT 1", null)
+                .use { check(it.moveToFirst()) }
+        } catch (e: Exception) {
+            atlas.close()
+            throw e
+        }
+        return atlas
     }
 
     /**
