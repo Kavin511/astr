@@ -1,7 +1,10 @@
 package com.astroveda.app.ui.birth
 
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.sp
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.City
 import com.astroveda.core.BirthInput
@@ -107,6 +110,15 @@ class BirthEntryStateTest {
             assertEquals(shown, density.fontScale, 0f)
             assertEquals(2f, density.density, 0f)
         }
+    }
+
+    @Test
+    fun timePickerDigitsAreNotTightened() {
+        val app = Typography(displayLarge = TextStyle(fontSize = 48.sp, letterSpacing = (-0.5).sp))
+        val shown = timePickerTypography(app)
+        assertEquals(0.sp, shown.displayLarge.letterSpacing)
+        assertEquals(48.sp, shown.displayLarge.fontSize)
+        assertEquals(app.displayMedium, shown.displayMedium)
     }
 
     private fun saveAndRestore(state: BirthEntryState): BirthEntryState {
