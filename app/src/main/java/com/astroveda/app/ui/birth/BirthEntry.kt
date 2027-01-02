@@ -64,6 +64,7 @@ import com.astroveda.core.BirthInput
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.Cities
 import com.astroveda.app.data.City
+import com.astroveda.app.data.NativeCityNames
 import com.astroveda.app.ui.l10n.AppFormat
 import java.time.Instant
 import java.time.LocalDate
@@ -399,10 +400,18 @@ private fun BirthTimePickerDialog(
     onConfirm: (LocalTime) -> Unit,
 ) {
     val s = com.astroveda.app.ui.strings()
+    val context = LocalContext.current
+    val language = AstroSettings.language
+    val appLanguageContext = remember(context, language) {
+        context.createConfigurationContext(
+            Configuration(context.resources.configuration).apply { setLocale(AppFormat.locale(language)) },
+        )
+    }
+    val halves = if (is24Hour) null else AppFormat.dayHalves(language)
     val pickerState = rememberTimePickerState(
         initialHour = initial?.hour ?: 12,
         initialMinute = initial?.minute ?: 0,
-        is24Hour = is24Hour,
+        is24Hour = is24Hour || halves != null,
     )
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -423,8 +432,36 @@ private fun BirthTimePickerDialog(
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 ) {
-                    CompositionLocalProvider(LocalDensity provides timePickerDensity(LocalDensity.current)) {
+                    CompositionLocalProvider(
+                        LocalDensity provides timePickerDensity(LocalDensity.current),
+                        LocalContext provides appLanguageContext,
+                        LocalConfiguration provides appLanguageContext.resources.configuration,
+                    ) {
                         TimePicker(state = pickerState)
+                    }
+                }
+                if (halves != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(halves.first to false, halves.second to true).forEach { (label, afternoon) ->
+                            val selected = (pickerState.hour >= 12) == afternoon
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                },
+                                modifier = Modifier.clickable {
+                                    pickerState.hour = pickerState.hour % 12 + if (afternoon) 12 else 0
+                                },
+                            ) {
+                                Text(
+                                    label,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                )
+                            }
+                        }
                     }
                 }
                 Row(
@@ -462,6 +499,7 @@ fun CityPickerField(
     var results by remember { mutableStateOf<List<City>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     val t = BirthText.current()
+    val language = AstroSettings.language
     val resultsView = remember { BringIntoViewRequester() }
     val focusManager = LocalFocusManager.current
     LaunchedEffect(selected) { selected?.let { query = it.label } }
@@ -478,7 +516,7 @@ fun CityPickerField(
         searching = true
         kotlinx.coroutines.delay(220)
         results = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            Cities.search(query)
+            Cities.search(query).map { NativeCityNames.localized(it, language) }
         }
         searching = false
     }

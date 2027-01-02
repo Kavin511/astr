@@ -83,6 +83,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.astroveda.app.data.Analytics
 import com.astroveda.app.data.AstroSettings
 import com.astroveda.app.data.City
+import com.astroveda.app.data.NativeCityNames
 import com.astroveda.app.data.PanchangSettings
 import com.astroveda.app.data.PremiumStore
 import com.astroveda.app.data.ProfileStore
@@ -500,10 +501,11 @@ private fun PanchangCard(
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     var sharing by rememberSaveable { mutableStateOf(false) }
+    val cityLabel = NativeCityNames.localized(city, AstroSettings.language).label
     SectionCard(t.panchangTitle) {
         AssistChip(
             onClick = { picking = !picking },
-            label = { Text(city.label) },
+            label = { Text(cityLabel) },
             leadingIcon = { Icon(Icons.Filled.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp)) },
             trailingIcon = { Icon(Icons.Filled.Edit, contentDescription = t.changeCity, modifier = Modifier.size(16.dp)) },
         )
@@ -548,7 +550,7 @@ private fun PanchangCard(
     }
     if (sharing) {
         val footer = ShareText.current().todayShareFooter
-        PanchangShareSheet(panchangShareContent(t, p, city.label, locale, fmt, phrases, observances, footer)) { sharing = false }
+        PanchangShareSheet(panchangShareContent(t, p, cityLabel, locale, fmt, phrases, observances, footer)) { sharing = false }
     }
 }
 

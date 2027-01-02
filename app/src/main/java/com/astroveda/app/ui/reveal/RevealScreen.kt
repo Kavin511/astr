@@ -69,13 +69,11 @@ import com.astroveda.app.data.ValueMoments
 import com.astroveda.app.notif.DailyReminder
 import com.astroveda.app.notif.NotificationPermission
 import com.astroveda.app.notif.rememberNotificationPermissionRequester
+import com.astroveda.app.ui.l10n.AppFormat
 import com.astroveda.app.ui.strings
 import com.astroveda.core.CosmicProfile
 import java.time.Instant
 import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 
 private const val STEPS = 8
 private const val STEP_DELAY_MS = 140
@@ -329,10 +327,9 @@ private fun LuckyItem(label: String, modifier: Modifier = Modifier, value: @Comp
 private fun NotificationSoftAsk(t: RevealStrings, onYes: () -> Unit, onNotNow: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val language = AstroSettings.language
-    val time = remember(language) {
-        LocalTime.of(ReminderSettings.hour, ReminderSettings.minute).format(
-            DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale(language.code, "IN")),
-        )
+    val is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
+    val time = remember(language, is24Hour) {
+        AppFormat.time(LocalTime.of(ReminderSettings.hour, ReminderSettings.minute), is24Hour, language)
     }
     Box(
         Modifier
