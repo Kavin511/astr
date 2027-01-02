@@ -178,7 +178,7 @@ fun rememberBirthEntryState(
 @Composable
 fun BirthEntry(
     state: BirthEntryState,
-    title: String,
+    title: String?,
     modifier: Modifier = Modifier,
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
@@ -193,7 +193,7 @@ fun BirthEntry(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
 
             OutlinedTextField(
                 value = state.name,
