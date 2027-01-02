@@ -739,14 +739,8 @@ object VedicInterpreter {
             pick?.let { usedReasons += Triple(it.kind, it.planet, it.house) }
             sc.area to pick
         }
-        val computed = scored.map {
+        val scores = scored.map {
             if (it.area == LifeArea.OVERALL && dayScore != null) dayScore else areaScore(p, s, it, reasons[it.area])
-        }
-        val anyAreaFavourable = computed.any { it.area != LifeArea.OVERALL && it.band == Band.FAVOURABLE }
-        val scores = computed.map {
-            if (it.area == LifeArea.OVERALL && it.band == Band.FAVOURABLE && !anyAreaFavourable) {
-                it.copy(band = Band.MIXED)
-            } else it
         }
         val usedRemedies = mutableSetOf<String>()
 

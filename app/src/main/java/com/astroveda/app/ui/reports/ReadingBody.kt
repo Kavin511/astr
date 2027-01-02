@@ -52,8 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.astroveda.app.theme.Amber20
-import com.astroveda.app.theme.Saffron40
+import com.astroveda.app.ui.today.bandColor
 import com.astroveda.core.AreaScore
 import com.astroveda.core.Band
 import com.astroveda.core.LifeArea
@@ -72,14 +71,6 @@ internal class ReadingFormat(langCode: String) {
 
     /** [day] is 0 = Sunday … 6 = Saturday. */
     fun weekday(day: Int): String = DateFormatSymbols.getInstance(locale).weekdays[day + 1]
-}
-
-private val FavourableGreen = Color(0xFF2E7D32)
-
-private fun bandColor(band: Band): Color = when (band) {
-    Band.FAVOURABLE -> FavourableGreen
-    Band.MIXED -> Amber20
-    Band.CAREFUL -> Saffron40
 }
 
 private fun TextStyle.native(): TextStyle = copy(fontFamily = FontFamily.Default)
