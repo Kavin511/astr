@@ -449,7 +449,7 @@ private fun MatchCard(onOpenMatch: () -> Unit) {
 
 @Composable
 private fun GoodForCard(t: TodayStrings, day: MuhurtaDay) {
-    SectionCard(t.goodForTitle) {
+    SectionCard(t.goodForHeading(day)) {
         val reason = when {
             DayFlag.CHANDRASHTAMA in day.flags -> t.notTodayChandrashtama
             DayFlag.NAIDHANA_TARA in day.flags -> t.notTodayNaidhana

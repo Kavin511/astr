@@ -8,6 +8,7 @@ import com.astroveda.core.DayFactor
 import com.astroveda.core.DayFactorKind
 import com.astroveda.core.DayScore
 import com.astroveda.core.LifeArea
+import com.astroveda.core.MuhurtaDay
 import com.astroveda.core.Observance
 import com.astroveda.core.ObservanceDay
 import com.astroveda.core.Paksha
@@ -16,6 +17,8 @@ import com.astroveda.core.Phrases
 import com.astroveda.core.SadeSatiPhase
 import com.astroveda.core.Span
 import com.astroveda.core.TimeWindow
+import com.astroveda.core.suitsNewStarts
+import com.astroveda.core.transitLine
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -100,8 +103,11 @@ internal fun TodayStrings.tip(score: DayScore, phrases: Phrases): String {
         Band.MIXED -> tipMixed
         Band.CAREFUL -> tipCareful
     }
-    return "$advice ${phrases.transitHouse[score.moonHouse - 1]}"
+    return listOfNotNull(advice, phrases.transitLine(score.moonHouse, score.newStarts)).joinToString(" ")
 }
+
+/** The purposes card's title: it names a good day to start only when [day] suits one. */
+internal fun TodayStrings.goodForHeading(day: MuhurtaDay): String = if (day.suitsNewStarts) goodForTitle else today
 
 /** Nanda, Bhadra, Jaya, Rikta and Purna tithis at 0..4; Amavasya at 5. */
 private fun tithiGroup(tithi: Int): Int = if (tithi == 29) 5 else tithi % 15 % 5

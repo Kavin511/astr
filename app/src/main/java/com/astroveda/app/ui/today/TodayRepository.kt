@@ -13,6 +13,7 @@ import com.astroveda.core.Panchang
 import com.astroveda.core.PanchangEngine
 import com.astroveda.core.Place
 import com.astroveda.core.SwissEphemeris
+import com.astroveda.core.heldFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -53,13 +54,14 @@ internal object TodayRepository {
         cached(date, city, chart, config) ?: withContext(Dispatchers.Default) {
             val key = key(date, city, chart, config)
             val cal = calendar(key.day)
+            val muhurta = chart.planet("Moon").let { moon ->
+                Muhurta.score(Muhurta.facts(ephemeris(config), date, key.day.place), moon.signIndex, moon.nakshatraIndex)
+            }
             TodayData(
                 panchang = cal.panchang,
-                outlook = DailyOutlook.compute(ephemeris(config), chart, cal.panchang),
+                outlook = DailyOutlook.compute(ephemeris(config), chart, cal.panchang).heldFor(muhurta),
                 observances = cal.observances,
-                muhurta = chart.planet("Moon").let { moon ->
-                    Muhurta.score(Muhurta.facts(ephemeris(config), date, key.day.place), moon.signIndex, moon.nakshatraIndex)
-                },
+                muhurta = muhurta,
             ).also { store(key, it) }
         }
 

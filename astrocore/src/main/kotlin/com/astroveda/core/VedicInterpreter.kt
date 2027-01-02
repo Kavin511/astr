@@ -81,6 +81,8 @@ object VedicInterpreter {
      * @param dayScore the [DailyOutlook] day score at [now], already phrased;
      *   when given it is the Today horoscope's OVERALL score, so Today shows
      *   one number for the day. Other topics ignore it.
+     * @param newStarts false when the day does not suit new starts; the Today
+     *   horoscope then leaves out transit phrases that encourage one.
      */
     fun interpret(
         chart: Chart,
@@ -90,6 +92,7 @@ object VedicInterpreter {
         lang: String = "en",
         now: Instant = Instant.now(),
         dayScore: AreaScore? = null,
+        newStarts: Boolean = true,
     ): Reading {
         val p = phrasesFor(lang)
         val s = scorePhrasesFor(lang)
@@ -107,7 +110,7 @@ object VedicInterpreter {
             key.startsWith("dasha")       -> dasha(p, chart, ageYears, now)
             key.startsWith("mangal")      -> mangalDosha(p, chart)
             key.startsWith("sade")        -> sadeSati(p, chart, transit)
-            key.startsWith("today")       -> horoscope(p, s, chart, transit, Period.DAY, now, dayScore)
+            key.startsWith("today")       -> horoscope(p, s, chart, transit, Period.DAY, now, dayScore, newStarts)
             key.startsWith("week")        -> horoscope(p, s, chart, transit, Period.WEEK, now)
             key.startsWith("month")       -> horoscope(p, s, chart, transit, Period.MONTH, now)
             key.startsWith("year")        -> horoscope(p, s, chart, transit, Period.YEAR, now)
@@ -717,6 +720,7 @@ object VedicInterpreter {
         period: Period,
         now: Instant,
         dayScore: AreaScore? = null,
+        newStarts: Boolean = true,
     ): Reading {
         val label = when (period) {
             Period.DAY -> p.periodDay; Period.WEEK -> p.periodWeek
@@ -758,7 +762,7 @@ object VedicInterpreter {
                         "periodWord" to word, "planet" to pname(p, planet),
                         "ord" to ord(p, house), "area" to area(p, house),
                     )
-                    focus += p.transitHouse.getOrElse(house - 1) { "" }
+                    focus += p.transitLine(house, newStarts)
                 } else {
                     focus += s.driverAlso.fmt("planet" to pname(p, planet), "ord" to ord(p, house), "area" to area(p, house))
                 }

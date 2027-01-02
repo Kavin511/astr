@@ -55,6 +55,24 @@ data class MuhurtaDay(
     val scores: Map<Purpose, Int?>,
 )
 
+/** False on a blocked day, and when no purpose scores high enough to be listed. */
+val MuhurtaDay.suitsNewStarts: Boolean get() = !blocked && Muhurta.goodFor(this).isNotEmpty()
+
+/** On a day that does not suit new starts no segment reads as favourable; scores are unchanged. */
+fun DayOutlook.heldFor(day: MuhurtaDay): DayOutlook =
+    if (day.suitsNewStarts) this else copy(
+        segments = segments.map {
+            it.copy(band = if (it.band == Band.FAVOURABLE) Band.MIXED else it.band, newStarts = false)
+        },
+    )
+
+/** Moon houses whose transit phrase encourages starting something. */
+private val START_HOUSES = setOf(1, 3)
+
+/** The transit phrase for the Moon's [house], or null if it would encourage a start on a day without [newStarts]. */
+fun Phrases.transitLine(house: Int, newStarts: Boolean): String? =
+    transitHouse.getOrNull(house - 1)?.takeIf { newStarts || house !in START_HOUSES }
+
 object Muhurta {
 
     private const val VISHTI = 6

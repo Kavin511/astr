@@ -35,6 +35,7 @@ data class DayScore(
     val moonHouse: Int,
     val factors: List<DayFactor>,
     val why: DayFactor,
+    val newStarts: Boolean = true,
 )
 
 data class Hora(val lord: String, val window: TimeWindow)
