@@ -1,32 +1,10 @@
 {
- "date": "2026-12-29",
- "sha": "34ec7bc30bf8844d6af55fcf5de2e113236128fc",
+ "date": "2027-01-02",
+ "sha": "e31a4cc043a3121ce4bc96eccb3245da7330ea69",
  "room": "JeeveAstro",
- "cases": [
-  {
-   "name": "test_smoke::test_birth_details_give_known_chart",
-   "outcome": "passed",
-   "message": ""
-  },
-  {
-   "name": "test_smoke::test_kundli_tab_matches_profile",
-   "outcome": "passed",
-   "message": ""
-  },
-  {
-   "name": "test_smoke::test_free_reading_opens",
-   "outcome": "passed",
-   "message": ""
-  },
-  {
-   "name": "test_smoke::test_match_tab_opens",
-   "outcome": "passed",
-   "message": ""
-  }
- ],
+ "cases": [],
  "suite": "app",
- "result": "pass",
- "footage": 4,
- "summary": "4 case(s) passed",
+ "result": "error",
+ "summary": "the device or Appium failed before a case ran: WebDriverException: Message: An unknown server-side error occurred while processing the command. Original error: The instrumentation process cannot be initialized within 30000ms timeout. Make sure the",
  "tries": 3
 }
