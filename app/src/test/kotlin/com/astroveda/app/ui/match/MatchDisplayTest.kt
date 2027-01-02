@@ -75,8 +75,18 @@ class MatchDisplayTest {
         val t = MatchText.en
         for (groom in listOf(1, 3)) for (bride in listOf(7, 9)) {
             val m = GunaMilan.compute(0, 0, groom, 0, 9, bride)
-            assertEquals(m.mangal.verdict, MatchDisplay.mangalVerdict(m.mangal, t))
+            if (m.mangal.groomManglik == m.mangal.brideManglik) {
+                assertEquals(m.mangal.verdict, MatchDisplay.mangalVerdict(m.mangal, t))
+            }
         }
+        assertEquals(
+            "Groom manglik, partner not — dosha present.",
+            MatchDisplay.mangalVerdict(MangalResult(true, false, 1, 1, ""), t),
+        )
+        assertEquals(
+            "Bride manglik, partner not — dosha present.",
+            MatchDisplay.mangalVerdict(MangalResult(false, true, 1, 1, ""), t),
+        )
         val seen = mutableSetOf<MatchBand>()
         for (gSign in 0..11) for (bSign in 0..11) for (gNak in 0..26 step 2) {
             val m = GunaMilan.compute(gSign, gNak, 1, bSign, (gNak * 7) % 27, 1)
